@@ -1,0 +1,36 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+build/
+
+# Kotlin / Android
+.gradle/
+build/
+local.properties
+*.apk
+*.aab
+
+# Node
+node_modules/
+dist/
+.env
+.env.*
+!.env.example
+
+# Tooling / OS
+.wrangler/
+.DS_Store
+Thumbs.db
+*.log
+
+# Secrets and local data
+*.key
+*.keystore
+keys/
+MANIFEST.sha256.tmp.*
