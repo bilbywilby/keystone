@@ -21,6 +21,8 @@ templates/
 scripts/
   bootstrap_repo.sh          Render a template into a new project (dry-run by default)
   validate_workspace.py      Validate syntax, placeholders, permissions and secrets
+  droid_files.sh             Termux <-> Android ("droid") file toolkit: inventory,
+                             hooks audit (HOOK-001), adb pull/push, run-as pull
 MANIFEST.sha256              SHA-256 ledger of this workspace (self-excluding)
 ```
 
@@ -42,3 +44,5 @@ sha256sum -c MANIFEST.sha256
 
 All directories are `0700` and files `0600` (`0700` for executable scripts),
 matching the convention used across the Keystone projects.
+test change
+test change
