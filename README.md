@@ -8,7 +8,7 @@ This repository houses automation scripts and workflow definitions for interacti
 
 ## Repository Structure
 
-```
+```text
 .
 ├── .github/           - GitHub Actions and workflow configuration
 ├── docs/              - Documentation
@@ -16,10 +16,13 @@ This repository houses automation scripts and workflow definitions for interacti
 ├── PROJECT_INDEX.md   - Repository index
 ├── README.md          - This file
 ├── scripts/           - Browser automation scripts
-│   ├── browser_search.sh    - Search workflow
-│   ├── browser_login.sh     - Login workflow
-│   └── browser_scrape.sh    - Data extraction workflow
-└── templates/         - Project templates
+│   ├── browser_search.sh         - Perform web searches
+│   ├── browser_login.sh          - Log into websites
+│   ├── browser_scrape.sh         - Extract data from web pages
+│   ├── browser_upload.sh           - Upload files to websites
+│   └── browser_keyboard.sh       - Navigate pages using keyboard
+├── templates/         - Project templates
+└── .github/           - GitHub Actions and workflow configuration
 ```
 
 ## Quick Start
@@ -40,6 +43,12 @@ This repository houses automation scripts and workflow definitions for interacti
 
 # Scrape workflow
 ./scripts/browser_scrape.sh
+
+# Upload workflow (NEW)
+./scripts/browser_upload.sh "ref_*"
+
+# Keyboard navigation (NEW)
+./scripts/browser_keyboard.sh "https://example.com"
 ```
 
 ## Related Repositories
@@ -47,4 +56,4 @@ This repository houses automation scripts and workflow definitions for interacti
 - [`bilbywilby/Keystone_Health`](https://github.com/bilbywilby/Keystone_Health) - Main monorepo for the Keystone Health project
 - [`bilbywilby/keystone-audit`](https://github.com/bilbywilby/keystone-audit) - PA medical-debt audit engine
 - [`bilbywilby/keystone-mini-apps`](https://github.com/bilbywilby/keystone-mini-apps) - AntiGem mini apps for the patient workflow
-- [`bilbywilby/keystone-health-ui`](https://github.com/bilbywilby/keystone-health-ui) - Android Material 3 audit UI
+- [`bilbywilby/keystone-health-ui`](https://github.com/bilbywilby/keystone-health-ui) - Main monorepo with folded repos and Python audit engine
