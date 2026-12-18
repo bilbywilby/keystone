@@ -1,48 +1,50 @@
-# bilbywilby GitHub workspace
+# bilbywilby-github
 
-Reusable repository architecture for the bilbywilby GitHub account: profile
-README, project index, account-wide community files, per-stack project
-templates, and bootstrap/validation tooling.
+A collection of tooling, scripts, and automation files for the bilbywilby project.
 
-## Layout
+## Overview
 
-```text
-profile/                     GitHub profile README (bilbywilby/bilbywilby)
-PROJECT_INDEX.md             Catalog of repositories and their state
-docs/
-  REPOSITORY_ARCHITECTURE.md Conventions for every repository
-  SECURITY_CHECKLIST.md     Pre-release security review
-  OBSERVABILITY_BASELINE.md Minimum logging/metrics/alerting baseline
-.github/                     Community files to copy into a repository root
-templates/
-  base/                      Files every repository should have
-  python-cli/                Python CLI project template
-  kotlin-module/             Kotlin/JVM module template
-scripts/
-  bootstrap_repo.sh          Render a template into a new project (dry-run by default)
-  validate_workspace.py      Validate syntax, placeholders, permissions and secrets
-  droid_files.sh             Termux <-> Android ("droid") file toolkit: inventory,
-                             hooks audit (HOOK-001), adb pull/push, run-as pull
-MANIFEST.sha256              SHA-256 ledger of this workspace (self-excluding)
+This repository houses automation scripts and workflow definitions for interacting with websites via AntiGem's built-in browser using the `browser_*` MCP tools. It also includes related project infrastructure.
+
+## Repository Structure
+
+```
+.
+├── .github/           - GitHub Actions and workflow configuration
+├── docs/              - Documentation
+│   └── browser/       - Browser automation workflow documentation
+├── PROJECT_INDEX.md   - Repository index
+├── README.md          - This file
+├── scripts/           - Browser automation scripts
+│   ├── browser_search.sh    - Search workflow
+│   ├── browser_login.sh     - Login workflow
+│   └── browser_scrape.sh    - Data extraction workflow
+└── templates/         - Project templates
 ```
 
-## Usage
+## Quick Start
+
+### Prerequisites
+
+- AntiGem with Browser Automation MCP enabled
+- `browser_*` tools available in your AntiGem environment
+
+### Running a Workflow
 
 ```bash
-# Create a new project from a template (prints the plan first)
-scripts/bootstrap_repo.sh --template python-cli --name my-tool --dry-run
+# Search workflow
+./scripts/browser_search.sh "termux privacy"
 
-# Execute it once the plan looks right
-scripts/bootstrap_repo.sh --template python-cli --name my-tool --execute
+# Login workflow
+./scripts/browser_login.sh "username" "password"
 
-# Validate this workspace
-python3 scripts/validate_workspace.py
-
-# Verify file integrity
-sha256sum -c MANIFEST.sha256
+# Scrape workflow
+./scripts/browser_scrape.sh
 ```
 
-All directories are `0700` and files `0600` (`0700` for executable scripts),
-matching the convention used across the Keystone projects.
-test change
-test change
+## Related Repositories
+
+- [`bilbywilby/Keystone_Health`](https://github.com/bilbywilby/Keystone_Health) - Main monorepo for the Keystone Health project
+- [`bilbywilby/keystone-audit`](https://github.com/bilbywilby/keystone-audit) - PA medical-debt audit engine
+- [`bilbywilby/keystone-mini-apps`](https://github.com/bilbywilby/keystone-mini-apps) - AntiGem mini apps for the patient workflow
+- [`bilbywilby/keystone-health-ui`](https://github.com/bilbywilby/keystone-health-ui) - Android Material 3 audit UI
