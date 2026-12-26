@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Keystone Health — Triage (Top 3)</title>
+  <style>
+    :root { --bg:#0b1020; --card:#18233a; --text:#f5f7ff; --muted:#c7d2ea; --warn:#ffcc66; --bad:#ff8a8a; --ok:#8ee6a2; --accent:#8ecbff; }
+    body { margin:0; font-family: system-ui, -apple-system, sans-serif; background:var(--bg); color:var(--text); font-size:20px; line-height:1.4; }
+    main { max-width:900px; margin:0 auto; padding:16px; }
+    h1 { font-size:1.8rem; margin:0 0 8px; }
+    p { color:var(--muted); }
+    .row { display:flex; gap:12px; flex-wrap:wrap; margin:12px 0; }
+    button, .btn { min-height:48px; min-width:48px; padding:12px 18px; font-size:1rem; border-radius:12px; border:0; background:var(--accent); color:#08111f; font-weight:700; cursor:pointer; }
+    button.secondary { background:#334766; color:var(--text); }
+    textarea { width:100%; min-height:160px; font-size:16px; border-radius:12px; border:1px solid #445; background:#111a2d; color:var(--text); padding:12px; box-sizing:border-box; }
+    .cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:14px; margin-top:16px; }
+    .card { background:var(--card); border-radius:16px; padding:16px; border:2px solid #2e3f5f; }
+    .card h2 { font-size:1.1rem; margin:0 0 8px; }
+    .badge { display:inline-block; padding:6px 10px; border-radius:999px; font-size:0.85rem; font-weight:700; margin-bottom:8px; }
+    .hard { background:#5a1f1f; color:#ffd6d6; }
+    .soft { background:#5a4a1f; color:#ffe9b8; }
+    .ok { background:#1f5a35; color:#d8ffe4; }
+    .small { font-size:0.9rem; color:var(--muted); }
+    .lang { margin-left:auto; }
+    a { color: var(--accent); }
+  </style>
+</head>
+<body>
+<main>
+  <h1 id="title">Top 3 Blockers / Top 3 Variances</h1>
+  <p id="subtitle">Local only. Paste unknowns ledger JSONL/JSON or a variance summary JSON. No data leaves this device.</p>
+  <div class="row">
+    <button id="langBtn" class="secondary" aria-label="Toggle language">EN / ES</button>
+    <button id="loadSample" class="secondary">Load sample / Cargar ejemplo</button>
+    <a class="btn secondary" href="index.html" style="text-decoration:none;display:inline-flex;align-items:center;">Back / Volver</a>
+  </div>
+  <label id="inputLabel" for="input">Paste JSON or JSONL</label>
+  <textarea id="input" placeholder='{"unresolved_count":1,...} or JSONL lines'></textarea>
+  <div class="row">
+    <button id="renderBtn">Show Top 3 / Mostrar Top 3</button>
+    <button id="clearBtn" class="secondary">Clear / Limpiar</button>
+  </div>
+  <div id="status" class="small" aria-live="polite"></div>
+  <section><h2 id="blockersHdr">Top 3 Blockers</h2><div id="blockers" class="cards"></div></section>
+  <section><h2 id="variancesHdr">Top 3 Variances</h2><div id="variances" class="cards"></div></section>
+</main>
+<script>
+const I18N = {
+  en: {title:"Top 3 Blockers / Top 3 Variances", subtitle:"Local only. Paste unknowns ledger JSONL/JSON or a variance summary JSON. No data leaves this device.",
+    blockers:"Top 3 Blockers", variances:"Top 3 Variances", none:"No items found.", hard:"HARD BLOCK", soft:"SOFT BLOCK", ok:"OK",
+    reason:"Why blocked", action:"Next action", exposure:"Known exposure", unknown:"UNSPECIFIED"},
+  es: {title:"Top 3 Bloqueos / Top 3 Diferencias", subtitle:"Solo local. Pegue JSON/JSONL del ledger o un resumen de diferencias. Ningún dato sale de este dispositivo.",
+    blockers:"Top 3 Bloqueos", variances:"Top 3 Diferencias", none:"No se encontraron elementos.", hard:"BLOQUEO DURO", soft:"BLOQUEO SUAVE", ok:"OK",
+    reason:"Por qué está bloqueado", action:"Próximo paso", exposure:"Exposición conocida", unknown:"SIN ESPECIFICAR"}
+};
+let lang='en';
+function t(k){return I18N[lang][k]||k;}
+function setLang(){document.getElementById('title').textContent=t('title');document.getElementById('subtitle').textContent=t('subtitle');
+ document.getElementById('blockersHdr').textContent=t('blockers');document.getElementById('variancesHdr').textContent=t('variances');}
+function parseInput(text){
+  text=text.trim(); if(!text) return [];
+  try { const obj=JSON.parse(text); if(Array.isArray(obj)) return obj; if(obj.records) return obj.records; if(obj.sheets) return obj.sheets; if(obj.blockers) return obj.blockers; if(obj.items) return obj.items; return [obj]; }
+  catch(e){ return text.split(/\n+/).map(l=>l.trim()).filter(Boolean).map(l=>{try{return JSON.parse(l)}catch(_){return null}}).filter(Boolean); }
+}
+function money(cents, hasNull){ if(hasNull && (cents===0||cents==null)) return t('unknown'); const v=(Number(cents||0)/100).toFixed(2); return hasNull? `$${v} + ${t('unknown')}`:`$${v}`; }
+function blockerCard(rec){
+  const sev = rec.blocking_severity || rec.severity_max || 'SOFT_BLOCK';
+  const cls = sev==='HARD_BLOCK'?'hard':'soft';
+  const key = rec.vob_prompt_key || rec.term_domain || 'UNKNOWN';
+  const why = rec.code || rec.term_domain || 'UNVERIFIED_CONTRACT_TERM';
+  const action = rec.prompt_es && lang==='es' ? rec.prompt_es : (rec.prompt_en || `Verify ${key} (VoB call / EOC / SBC).`);
+  const exp = money(rec.estimated_exposure_cents ?? rec.total_known_exposure_cents, rec.estimated_exposure_cents==null || rec.has_null_exposure);
+  return `<div class="card"><span class="badge ${cls}">${sev==='HARD_BLOCK'?t('hard'):t('soft')}</span>
+    <h2>${key}</h2><div class="small">${t('reason')}: ${why}</div><p>${action}</p><div class="small">${t('exposure')}: ${exp}</div></div>`;
+}
+function varianceCard(rec, i){
+  const amt = rec.disputed_delta_cents ?? rec.delta_cents ?? rec.amount_cents;
+  const label = rec.label || rec.rule_id || rec.denial_code || `Variance ${i+1}`;
+  const exp = typeof amt==='number' ? `$${(amt/100).toFixed(2)}` : t('unknown');
+  return `<div class="card"><span class="badge ${typeof amt==='number'&&amt!==0?'hard':'ok'}">${t('variances')}</span>
+    <h2>${label}</h2><p class="small">${t('exposure')}: ${exp}</p></div>`;
+}
+function render(){
+  const items = parseInput(document.getElementById('input').value);
+  const blockers = items.filter(x=>x && (x.code==='UNVERIFIED_CONTRACT_TERM' || x.blocker_id || x.blocking_severity || x.vob_prompt_key && x.term_domain)).slice(0,3);
+  const variances = items.filter(x=>x && (x.disputed_delta_cents!=null || x.delta_cents!=null || x.variance_cents!=null)).slice(0,3);
+  document.getElementById('blockers').innerHTML = blockers.length? blockers.map(blockerCard).join('') : `<div class="card"><span class="badge ok">${t('ok')}</span><p>${t('none')}</p></div>`;
+  document.getElementById('variances').innerHTML = variances.length? variances.map(varianceCard).join('') : `<div class="card"><span class="badge ok">${t('ok')}</span><p>${t('none')}</p></div>`;
+  document.getElementById('status').textContent = `Items parsed: ${items.length} | blockers shown: ${Math.min(blockers.length,3)} | variances shown: ${Math.min(variances.length,3)}`;
+}
+document.getElementById('renderBtn').onclick=render;
+document.getElementById('clearBtn').onclick=()=>{document.getElementById('input').value=''; render();};
+document.getElementById('langBtn').onclick=()=>{lang=lang==='en'?'es':'en'; setLang(); render();};
+document.getElementById('loadSample').onclick=()=>{
+  document.getElementById('input').value = JSON.stringify([
+    {"code":"UNVERIFIED_CONTRACT_TERM","blocker_id":"BLK-EXAMPLE0000000001","blocking_severity":"HARD_BLOCK","term_domain":"COINSURANCE","vob_prompt_key":"outpatient_facility_coinsurance_cap","estimated_exposure_cents":null,"prompt_en":"Confirm outpatient coinsurance after deductible and PA SB 1071 cap.","prompt_es":"Confirme el coseguro ambulatorio después del deducible y el tope de PA SB 1071."},
+    {"label":"Underpaid allowed delta","disputed_delta_cents":12500}
+  ], null, 2);
+  render();
+};
+setLang(); render();
+</script>
+</body>
+</html>

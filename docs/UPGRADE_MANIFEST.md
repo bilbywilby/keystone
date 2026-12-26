@@ -8,10 +8,10 @@ Policy: Safe upgrades only; no behavior-breaking rewrites; tests/gates must pass
 
 ## Summary
 
-- Scripts inventoried: **29** (all listed below).
-- Key project files inventoried: **201** (all listed below).
+- Scripts inventoried: **30** (all listed below).
+- Key project files inventoried: **204** (all listed below).
 - Safe consistency upgrades applied where needed (headers/umask/links/status tooling).
-- New usable CLIs: `generate_vob_prompts.py`, `gate_unknowns_export.py`, `compact_unknowns_ledger.py`.
+- New usable CLIs: `generate_vob_prompts.py`, `gate_unknowns_export.py`, `compact_unknowns_ledger.py`, `promote_pack_check.sh`.
 - No destructive mass rewrite of passing engine logic; behavior-preserving changes only.
 
 ## Scripts (all)
@@ -32,6 +32,7 @@ Policy: Safe upgrades only; no behavior-breaking rewrites; tests/gates must pass
 | `scripts/peepaw_meemaw_check.sh` | reviewed | Reviewed: header/safety/contract consistent or no safe change needed this pass. |
 | `scripts/pii_salt_canary.py` | reviewed | Reviewed: header/safety/contract consistent or no safe change needed this pass. |
 | `scripts/project_status.sh` | upgraded | New read-only status script (added this pass). |
+| `scripts/promote_pack_check.sh` | upgraded | New fail-closed MPFS/GPCI/NCCI pack promotion preflight script. |
 | `scripts/refresh_manifest.sh` | reviewed | Reviewed: header/safety/contract consistent or no safe change needed this pass. |
 | `scripts/replay_pa_audit_deltas.py` | reviewed | Reviewed: header/safety/contract consistent or no safe change needed this pass. |
 | `scripts/run_all_checks.sh` | reviewed | Reviewed: header/safety/contract consistent or no safe change needed this pass. |
@@ -69,7 +70,7 @@ Policy: Safe upgrades only; no behavior-breaking rewrites; tests/gates must pass
 | `docs/PROJECT_ARCHITECTURE_STATUS.md` | upgraded | New architecture/status/mermaid/GitHub-tracking doc (added this pass). |
 | `docs/QUICK_REFERENCE.md` | reviewed | Reviewed: present/consistent; no safe content rewrite required this pass. |
 | `docs/README.md` | reviewed | Reviewed: present/consistent; no safe content rewrite required this pass. |
-| `docs/SCAFFOLD.md` | reviewed | Reviewed: present/consistent; no safe content rewrite required this pass. |
+| `docs/SCAFFOLD.md` | upgraded | Updated with new modules/scripts/triage view. |
 | `docs/UPGRADE_MANIFEST.md` | upgraded | New per-file upgrade/review manifest (this file). |
 | `docs/USE_CASES.md` | reviewed | Reviewed: present/consistent; no safe content rewrite required this pass. |
 | `docs/diagrams/gate_pipeline.mmd` | upgraded | New mermaid script (added this pass). |
@@ -102,8 +103,9 @@ Policy: Safe upgrades only; no behavior-breaking rewrites; tests/gates must pass
 | `docs/wiki/Troubleshooting.md` | reviewed | Reviewed: present/consistent; no safe content rewrite required this pass. |
 | `docs/wiki/Use-On-Phone-Termux.md` | reviewed | Reviewed: present/consistent; no safe content rewrite required this pass. |
 | `app/README.md` | reviewed | Reviewed: present/consistent; no safe content rewrite required this pass. |
-| `app/index.html` | reviewed | Reviewed: present/consistent; no safe content rewrite required this pass. |
+| `app/index.html` | upgraded | Upgraded with link to triage view. |
 | `app/sankey_delta.js` | reviewed | Reviewed: present/consistent; no safe content rewrite required this pass. |
+| `app/triage.html` | upgraded | New offline bilingual 48dp+ Top 3 Blockers / Top 3 Variances triage view. |
 | `.github/workflows/fixtures_manifest_gate.yml` | reviewed | Reviewed: present/consistent; no safe content rewrite required this pass. |
 | `.github/workflows/sync-wiki.yml` | reviewed | Reviewed: present/consistent; no safe content rewrite required this pass. |
 | `Health/CHANGELOG.md` | reviewed | Reviewed: present/consistent; no safe content rewrite required this pass. |
@@ -187,6 +189,7 @@ Policy: Safe upgrades only; no behavior-breaking rewrites; tests/gates must pass
 | `Health/src/cli_driver.py` | reviewed | Reviewed: present/consistent; no safe content rewrite required this pass. |
 | `Health/src/dedup_hashing.py` | reviewed | Reviewed: present/consistent; no safe content rewrite required this pass. |
 | `Health/src/denial_blacklist.py` | reviewed | Reviewed: present/consistent; no safe content rewrite required this pass. |
+| `Health/src/denial_blocker_matrix.py` | upgraded | New denial-code + blocker co-occurrence matrix with k-anonymity suppression (no telemetry). |
 | `Health/src/denial_sim.py` | reviewed | Reviewed: present/consistent; no safe content rewrite required this pass. |
 | `Health/src/differential_replay.py` | reviewed | Reviewed: present/consistent; no safe content rewrite required this pass. |
 | `Health/src/fixtures_manifest.schema.json` | reviewed | Reviewed: present/consistent; no safe content rewrite required this pass. |
@@ -221,6 +224,7 @@ Policy: Safe upgrades only; no behavior-breaking rewrites; tests/gates must pass
 | `Health/tests/test_cli_driver_contract.py` | reviewed | Reviewed: present/consistent; no safe content rewrite required this pass. |
 | `Health/tests/test_co16_and_cob_fixtures.py` | reviewed | Reviewed: present/consistent; no safe content rewrite required this pass. |
 | `Health/tests/test_compact_unknowns_cli.py` | upgraded | New tests for compact_unknowns_ledger.py CLI. |
+| `Health/tests/test_denial_blocker_matrix.py` | upgraded | New tests for denial/blocker co-occurrence matrix. |
 | `Health/tests/test_denial_sim_fixtures.py` | reviewed | Reviewed: present/consistent; no safe content rewrite required this pass. |
 | `Health/tests/test_fixtures_manifest.py` | reviewed | Reviewed: present/consistent; no safe content rewrite required this pass. |
 | `Health/tests/test_fixtures_manifest_cli_missing.py` | reviewed | Reviewed: present/consistent; no safe content rewrite required this pass. |

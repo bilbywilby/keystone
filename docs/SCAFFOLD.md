@@ -66,3 +66,9 @@ Stdlib-only experimental modules (scaffolded, test-smoke-covered):
 - `Health/tests/test_wilds_scaffold.py` — smoke tests
 - `Health/tests/test_unknowns_and_bunching.py` — unknowns/bunching tests
 - `Health/tests/test_adversarial_malformed_inputs.py` — malformed-input fail-closed tests
+
+## 2026-12 upgrades (this pass)
+- `Health/src/denial_blocker_matrix.py` — denial-code + blocker co-occurrence matrix with k-anonymity suppression (no telemetry)
+- `Health/tests/test_denial_blocker_matrix.py` — matrix tests
+- `scripts/promote_pack_check.sh` — fail-closed MPFS/GPCI/NCCI pack promotion preflight
+- `app/triage.html` — offline bilingual 48dp+ Top 3 Blockers / Top 3 Variances triage view (linked from app/index.html)
