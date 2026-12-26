@@ -46,6 +46,12 @@ See `Health/resources/` for PA/NSA/501(r)/FDCPA references, CPT/modifier and CAR
 
 ## Utilities
 ```sh
+# Peepaw & Meemaw easy check (plain English)
+sh scripts/peepaw_meemaw_check.sh
+
+# Plain-English summary for an audit JSON file
+python3 Health/src/plain_english_summary.py Health/fixtures/claim_fixtures_nsa_oon.json
+
 # Validate audit-output JSON files (structural, stdlib-only)
 python3 Health/src/validate_audit_json.py --json Health/fixtures/claim_fixtures_nsa_oon.json
 
@@ -55,6 +61,8 @@ sh scripts/refresh_manifest.sh
 # Run all local checks
 sh scripts/run_all_checks.sh
 ```
+
+For plain-language instructions, see `START_HERE.md`.
 
 
 ## Safety / scope
