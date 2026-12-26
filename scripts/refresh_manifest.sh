@@ -33,6 +33,7 @@ targets = [
     "scripts/pii_salt_canary.py",
     "scripts/apply_unknowns_patches.py",
     "scripts/project_status.sh",
+    "scripts/generate_vob_prompts.py",
     "scripts/hooks/pre-commit",
     "scripts/make_case_folder.sh",
     "scripts/make_report.sh",

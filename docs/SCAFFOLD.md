@@ -41,6 +41,8 @@ Stdlib-only experimental modules (scaffolded, test-smoke-covered):
 - `Health/src/unknowns_ledger_patch.py` — append-only VoB patch schema/applier (CAS, hash-bound evidence, deterministic patch_id)
 - `Health/src/vob_prompt_synth.py` — groups unresolved blockers into deterministic EN/ES VoB call-sheet plan (no PHI)
 - `Health/src/vob_prompt_generator.py` — deterministic VoB prompt sheets (Decimal USD formatting, null=UNSPECIFIED, stable VOB-* id, fail-closed validation)
+- `scripts/generate_vob_prompts.py` — CLI to generate PHI-free VoB prompt sheets (JSON/MD) from unknowns ledger
+- `Health/tests/test_generate_vob_prompts_cli.py` — CLI tests for VoB prompt generation
 - `Health/tests/test_vob_prompt_generator.py` — VoB generator tests
 - `Health/tests/test_unknowns_ledger_wildcards.py` — gate/compaction/synth/adversarial mutation tests
 - `Health/tests/test_unknowns_ledger_patch.py` — patch schema/apply/gate tests

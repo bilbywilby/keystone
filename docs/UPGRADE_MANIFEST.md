@@ -8,9 +8,10 @@ Policy: Safe upgrades only; no behavior-breaking rewrites; tests/gates must pass
 
 ## Summary
 
-- Scripts inventoried: **26** (all listed below).
-- Key project files inventoried: **198** (all listed below).
+- Scripts inventoried: **27** (all listed below).
+- Key project files inventoried: **199** (all listed below).
 - Safe consistency upgrades applied where needed (headers/umask/links/status tooling).
+- New usable CLI: `scripts/generate_vob_prompts.py` (VoB prompt sheets from unknowns ledger).
 - No destructive mass rewrite of passing engine logic; behavior-preserving changes only.
 
 ## Scripts (all)
@@ -21,6 +22,7 @@ Policy: Safe upgrades only; no behavior-breaking rewrites; tests/gates must pass
 | `scripts/check_action_pins.sh` | upgraded | Standardized Purpose/Use/Example/Note header (behavior unchanged). |
 | `scripts/check_my_file.sh` | reviewed | Reviewed: header/safety/contract consistent or no safe change needed this pass. |
 | `scripts/fold_all_in.sh` | reviewed | Reviewed: header/safety/contract consistent or no safe change needed this pass. |
+| `scripts/generate_vob_prompts.py` | upgraded | New CLI to generate PHI-free VoB prompt sheets (JSON/MD) from unknowns ledger. |
 | `scripts/hooks/pre-commit` | upgraded | Added umask 077 + Purpose/Use/Example header (behavior unchanged). |
 | `scripts/make_case_folder.sh` | reviewed | Reviewed: header/safety/contract consistent or no safe change needed this pass. |
 | `scripts/make_report.sh` | reviewed | Reviewed: header/safety/contract consistent or no safe change needed this pass. |
@@ -223,6 +225,7 @@ Policy: Safe upgrades only; no behavior-breaking rewrites; tests/gates must pass
 | `Health/tests/test_fixtures_manifest_cli_tamper.py` | reviewed | Reviewed: present/consistent; no safe content rewrite required this pass. |
 | `Health/tests/test_fixtures_manifest_cli_unsorted.py` | reviewed | Reviewed: present/consistent; no safe content rewrite required this pass. |
 | `Health/tests/test_fixtures_manifest_hardening.py` | reviewed | Reviewed: present/consistent; no safe content rewrite required this pass. |
+| `Health/tests/test_generate_vob_prompts_cli.py` | upgraded | New end-to-end tests for generate_vob_prompts.py CLI. |
 | `Health/tests/test_golden_claim_matrix.py` | reviewed | Reviewed: present/consistent; no safe content rewrite required this pass. |
 | `Health/tests/test_mpfs_gpci_ncci_pack_diff.py` | reviewed | Reviewed: present/consistent; no safe content rewrite required this pass. |
 | `Health/tests/test_negative_invariants_repo_compat.py` | reviewed | Reviewed: present/consistent; no safe content rewrite required this pass. |

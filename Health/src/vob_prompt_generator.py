@@ -86,9 +86,13 @@ class VoBPromptSheet:
         }
 
     def render_text(self) -> str:
-        exposure = f"${(Decimal(self.total_known_exposure_cents) / Decimal(100)).quantize(Decimal('0.01'), rounding=ROUND_HALF_UP)}"
-        if self.has_null_exposure:
-            exposure += " + UNSPECIFIED"
+        known = (Decimal(self.total_known_exposure_cents) / Decimal(100)).quantize(Decimal('0.01'), rounding=ROUND_HALF_UP)
+        if self.has_null_exposure and self.total_known_exposure_cents == 0:
+            exposure = "UNSPECIFIED"
+        elif self.has_null_exposure:
+            exposure = f"${known} + UNSPECIFIED"
+        else:
+            exposure = f"${known}"
         lines = [
             f"[{self.prompt_id}] key={self.vob_prompt_key} | artifact={self.artifact_type} | domain={self.term_domain}",
             f"  rating_area={self.rating_area} | severity={self.blocking_severity} | fallback={self.fallback_policy_used}",
