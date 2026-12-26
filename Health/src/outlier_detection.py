@@ -1,3 +1,15 @@
+# ==============================================================================
+# Health/src/outlier_detection.py
+# Multi-method outlier detection (SRC-04)
+# ------------------------------------------------------------------------------
+# Purpose:
+#   Guards against statistical baseline poisoning by requiring consensus across
+#   non-parametric methods (MAD, IQR, percentile-based). Avoids reliance on a
+#   single parametric Z-score method sensitive to extreme outliers.
+#
+# Run / verify:
+#   python3 -m compileall -q Health/src/outlier_detection.py
+# ==============================================================================
 #!/usr/bin/env python3
 """Multi-method outlier detection (SRC-04).
 

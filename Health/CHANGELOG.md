@@ -37,6 +37,11 @@
 # Changelog
 
 ## v1.1.0 (2026-12-26)
+- Added `Health/src/fixtures_manifest_tool.py` (stdlib) to populate/verify `Health/fixtures/fixtures_manifest.json` (sha256_raw_utf8 + byte_length, atomic writes, orphan refusal/sync, optional --schema cross-check, --json receipts, stream isolation).
+- Added `Health/fixtures/fixtures_manifest.json` + `Health/src/fixtures_manifest.schema.json`; added manifest contract tests and leak/manifest guard.
+- Added `scripts/verify_manifest_gate.sh` and `.github/workflows/fixtures_manifest_gate.yml` (read-only CI gate; no populate/--sync-orphans in CI).
+- Restored `Health/src/validation_summary.py` (zero-dep stderr formatter) and added contract tests.
+
 * Enhanced CLI driver with `appeal-packet` subcommand and Markdown help text
 * Added `cob_loop_2430` validation to schema and validator (zero-balance identities, strict integer-cent checks)
 * Added `record_id` and `fixture_family` support at root and metadata levels

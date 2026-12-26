@@ -1,3 +1,23 @@
+# ==============================================================================
+# Health/src/audit_engine.py
+# Statutory Audit Rules Engine (SRC-02)
+# ------------------------------------------------------------------------------
+# Purpose:
+#   Runs multi-statute Pennsylvania medical-debt forensic audit checks and emits
+#   structured findings for downstream packet rendering.
+#
+# Rules covered (per module docstring): PA SOL accrual, FDCPA/FCEUA practices,
+# NSA cost-sharing / network adequacy, 501(r) ECA moratorium, MPFS pricing
+# heuristics for OON/emergency claims.
+#
+# Inputs/outputs:
+#   - Input: normalized claim records (see schema.py) + rule/benchmark data
+#   - Output: audit findings/violations with severity and evidence fields
+#
+# Run / verify:
+#   python3 -m compileall -q Health/src/audit_engine.py
+#   python3 -m unittest Health.tests.test_sol_math -v
+# ==============================================================================
 #!/usr/bin/env python3
 """Statutory Audit Rules Engine (SRC-02).
 

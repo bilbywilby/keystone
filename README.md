@@ -1,0 +1,44 @@
+# Keystone Health Forensic Audit Engine
+
+Zero-dependency Python (stdlib-only) toolkit for forensic medical-claim audit workflows: schema validation, statutory-rule checks, appeal/IDR packet rendering, deterministic fixture manifests, and CI integrity gates.
+
+## What this repo contains
+- `Health/src/` — audit engine, schema/validator, CLI driver, appeal/IDR packet renderer + atomic IO, validation summary, fixture manifest tool.
+- `Health/tests/` — unittest contract suites (schema, fixtures, determinism, manifest/guard, CLI).
+- `Health/fixtures/` — JSON claim fixtures + `fixtures_manifest.json` (sha256/byte-length ledger).
+- `Health/resources/` — reference data (codes/rules/resources used by audit scenarios).
+- `Health/docs/` — CLI/contract notes.
+- `scripts/` — verification gate scripts.
+- `.github/workflows/` — read-only CI gate.
+
+## Quick start
+```sh
+# verify fixture manifest (read-only)
+python3 Health/src/fixtures_manifest_tool.py verify --json
+
+# run manifest/validation gate (Termux/POSIX)
+sh scripts/verify_manifest_gate.sh
+
+# run full test suite
+PYTHONPATH="Health:Health/src" python3 -m unittest discover -s Health/tests -p "test_*.py" -v
+
+# run manifest/leak guard
+python3 -m unittest test_manifest_and_leak_guard -v
+```
+
+## CLI (appeal packet)
+```sh
+cd Health
+python3 -m src.cli_driver appeal-packet fixtures/claim_fixtures.json -o /tmp/out.md --error-summary
+```
+- JSON receipt -> stdout
+- human validation summary -> stderr (`--error-summary`)
+
+## Integrity model
+- Integer cents (`*_cents`) for money (no float money).
+- Deterministic fixture manifest (`sha256_raw_utf8`, `byte_length`) with atomic writes.
+- `MANIFEST.sha256` ledger + `test_manifest_and_leak_guard.py`.
+- Pre-commit hook: `.git/hooks/pre-commit` (or tracked `scripts/hooks/pre-commit`).
+
+## Safety / scope
+This project is for audit-engineering and data-quality workflows. It is not legal or medical advice. Validate outputs against source records and applicable regulations before use.

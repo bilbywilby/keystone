@@ -1,3 +1,26 @@
+# ==============================================================================
+# Health/src/appeal_idr_packet.py
+# Appeal / IDR Evidence Packet renderer (zero-dependency, Python 3.12+)
+# ------------------------------------------------------------------------------
+# Purpose:
+#   Renders Appeal and Independent Dispute Resolution (IDR) Evidence Packets
+#   from audit findings + exhibits. Computes SHA-256 digests for referenced
+#   exhibits and produces deterministic packet bytes suitable for sidecar hashing.
+#
+# Key pieces:
+#   - Exhibit / Finding dataclasses (packet inputs)
+#   - resolve_exhibit_digest(): guarded digest resolution (base_dir containment,
+#     ".." rejection, symlink refusal, O_NOFOLLOW where available, S_ISREG check)
+#   - render_appeal_idr_packet(): deterministic markdown packet renderer
+#
+# Security / integrity:
+#   - Refuses symlinked or out-of-root exhibit paths ("Refusing..." errors)
+#   - Streams file reads in chunks for SHA-256 (no full-file memory load)
+#
+# Run / verify:
+#   python3 -m unittest Health.tests.test_appeal_idr_packet -v
+#   python3 -m unittest Health.tests.test_resolve_exhibit_digest -v
+# ==============================================================================
 """Zero-dependency Python 3.12 renderer for Appeal and IDR Evidence Packets."""
 
 from __future__ import annotations

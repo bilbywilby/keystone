@@ -1,3 +1,19 @@
+# ==============================================================================
+# Health/src/dedup_hashing.py
+# Deterministic SHA-256 hashing & idempotent ingestion (SRC-06)
+# ------------------------------------------------------------------------------
+# Purpose:
+#   Guards against re-ingestion/replay: deterministic SHA-256 hashing of file
+#   and record contents before ingestion, plus idempotency key guidance
+#   (policy_id + service_date + provider + billed_amount).
+#
+# Security/integrity:
+#   - Canonical resolved paths for self-exclusion (path-traversal defense)
+#   - Deterministic hashing for stable dedup keys
+#
+# Run / verify:
+#   python3 -m compileall -q Health/src/dedup_hashing.py
+# ==============================================================================
 #!/usr/bin/env python3
 """Deterministic SHA-256 hashing & idempotent ingestion (SRC-06).
 

@@ -1,0 +1,20 @@
+{
+  "resource": "cpt_modifier_reference",
+  "version": "1.0.0",
+  "disclaimer": "Reference only. Modifier applicability depends on CPT/HCPCS rules, payer policy, and clinical documentation.",
+  "modifiers": [
+    {"code": "26", "name": "Professional Component", "use": "Professional component of a service with separate professional/technical components."},
+    {"code": "TC", "name": "Technical Component", "use": "Technical component of a service with separate professional/technical components."},
+    {"code": "59", "name": "Distinct Procedural Service", "use": "Distinct procedural service; use only when documentation supports distinctness and no more specific modifier applies."},
+    {"code": "XE", "name": "Separate Encounter", "use": "Distinct service because it occurred during a separate encounter."},
+    {"code": "XS", "name": "Separate Structure", "use": "Distinct service because it was performed on a separate organ/structure."},
+    {"code": "XP", "name": "Separate Practitioner", "use": "Distinct service because it was performed by a different practitioner."},
+    {"code": "XU", "name": "Unusual Non-Overlapping Service", "use": "Distinct service because it does not overlap usual components of the main service."},
+    {"code": "25", "name": "Significant, Separately Identifiable E/M", "use": "Significant, separately identifiable E/M service by same physician/other QHP on same day as procedure."},
+    {"code": "91", "name": "Repeat Clinical Diagnostic Lab Test", "use": "Repeat clinical diagnostic laboratory test performed on same day to obtain subsequent result(s)."}
+  ],
+  "notes": [
+    "NCCI PTP edits may bundle services; modifiers like 59/XE/XS/XP/XU may be appropriate only when criteria are met.",
+    "Do not use 59 when a more descriptive X{EPSU} modifier applies."
+  ]
+}

@@ -1,3 +1,20 @@
+# ==============================================================================
+# Health/src/schema.py
+# PII Sanitizer & Data Schema (SRC-01)
+# ------------------------------------------------------------------------------
+# Purpose:
+#   Defines claim intake schema/dataclasses and HMAC-SHA256 salted
+#   pseudonymization for PII fields. Exports must contain tokens only (no raw
+#   PII in logs/files).
+#
+# Integrity / privacy:
+#   - HMAC-SHA256 keyed pseudonymization (salted/secret-keyed)
+#   - Zero-raw-PII export boundary
+#
+# Run / verify:
+#   python3 -m compileall -q Health/src/schema.py
+#   python3 -m unittest Health.tests.test_claim_fixtures_schema -v
+# ==============================================================================
 #!/usr/bin/env python3
 """PII Sanitizer & Data Schema (SRC-01).
 

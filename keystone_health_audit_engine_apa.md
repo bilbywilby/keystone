@@ -1,3 +1,10 @@
+<!--
+keystone_health_audit_engine_apa.md
+APA-style technical specification for the Keystone Health forensic audit engine.
+Normalized filename (was: KEPSTONE_HEALTH_AUDIT_ENGINE_APA.md).
+Covers: schema.py, audit_engine.py, HMAC-SHA256 PII sanitization, COB Loop 2430,
+integer-cent contracts, packet manifest/digest verification. Version 1.1.0.
+-->
 # Keystone Health Forensic Audit Engine: Technical Specification
 
 **Author:** Keystone Health Engineering & Audit Documentation  

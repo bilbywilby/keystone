@@ -1,0 +1,36 @@
+{
+  "resource": "sample_eob_835_reference",
+  "version": "1.0.0",
+  "disclaimer": "Synthetic example for testing/audit-engine development. No real PHI/PII.",
+  "eob_example": {
+    "claim_id": "CLM-2026-0001",
+    "payer": "Example Health Plan",
+    "patient_control_number": "PCN-1001",
+    "service_lines": [
+      {
+        "line": 1,
+        "cpt": "99213",
+        "modifiers": [],
+        "units": 1,
+        "billed_cents": 15000,
+        "allowed_cents": 9000,
+        "paid_cents": 7200,
+        "patient_responsibility_cents": 1800,
+        "adjustments": [
+          {"group": "CO", "reason_code": "45", "amount_cents": 6000},
+          {"group": "PR", "reason_code": "2", "amount_cents": 1800}
+        ]
+      }
+    ],
+    "totals": {
+      "billed_cents": 15000,
+      "allowed_cents": 9000,
+      "paid_cents": 7200,
+      "patient_responsibility_cents": 1800
+    }
+  },
+  "notes": [
+    "CO-45 commonly indicates contractual/allowed reduction; PR-2 commonly indicates coinsurance (verify official definitions).",
+    "All money values are integer cents."
+  ]
+}

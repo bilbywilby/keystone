@@ -1,0 +1,59 @@
+{
+  "resource": "pa_reference_data",
+  "version": "1.0.0",
+  "disclaimer": "Reference metadata only; not legal or medical advice. Confirm against current statutes/regulations/contracts before use.",
+  "jurisdiction": "Pennsylvania / US Federal",
+  "references": {
+    "pa_statute_of_limitations": {
+      "written_contract_general": {
+        "statute": "42 Pa.C.S. § 5525(a)(8)",
+        "period_years": 4,
+        "note": "General action upon a contract, obligation or liability founded upon a writing. Specific facts (account type, tolling, partial payments, judgments) can affect application."
+      },
+      "open_account_or_implied_contract": {
+        "statute": "42 Pa.C.S. § 5525(a)(3)",
+        "period_years": 4,
+        "note": "Often relevant to account/collection disputes; classification depends on facts and documentation."
+      }
+    },
+    "fdcpa": {
+      "name": "Fair Debt Collection Practices Act",
+      "citation": "15 U.S.C. § 1692 et seq.",
+      "key_points": [
+        "Applies to debt collectors as defined by statute (generally not original creditors collecting their own debts, with exceptions).",
+        "Prohibits false, deceptive, or misleading representations and certain unfair practices.",
+        "Time-barred debt collection communications can create compliance risk depending on representation and disclosure."
+      ]
+    },
+    "pa_fceua": {
+      "name": "Pennsylvania Fair Credit Extension Uniformity Act (FCEUA)",
+      "citation": "73 P.S. § 2270.1 et seq.",
+      "note": "Pennsylvania law addressing unfair/deceptive debt collection/credit extension practices; interaction with FDCPA depends on facts."
+    },
+    "no_surprises_act": {
+      "name": "No Surprises Act (NSA)",
+      "citation": "Public Law 116-260; 45 C.F.R. Part 149",
+      "key_points": [
+        "Protects patients in certain emergency and non-emergency out-of-network scenarios.",
+        "Patient cost-sharing generally limited to in-network amounts in covered scenarios.",
+        "Independent Dispute Resolution (IDR) processes apply for qualifying payment disputes."
+      ]
+    },
+    "section_501r": {
+      "name": "IRC Section 501(r) hospital requirements",
+      "citation": "26 U.S.C. § 501(r); 26 C.F.R. § 1.501(r)-1 et seq.",
+      "key_points": [
+        "Charitable hospitals must maintain written FAP and emergency medical care policies.",
+        "Limits on charges and certain collection actions before FAP eligibility determination (extraordinary collection actions)."
+      ]
+    }
+  },
+  "common_claim_timeline_fields": [
+    "date_of_service",
+    "date_of_bill",
+    "date_of_first_collection_notice",
+    "date_of_last_payment",
+    "date_of_denial",
+    "date_of_appeal"
+  ]
+}

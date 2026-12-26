@@ -1,0 +1,136 @@
+{
+  "manifest_version": "1.0.0",
+  "schema_version": "1.1.0",
+  "hash_algorithm": "sha256",
+  "fixtures_dir": "Health/fixtures",
+  "entries": [
+    {
+      "file": "claim_fixtures.json",
+      "fixture_family": "baseline",
+      "record_count": 3,
+      "byte_length": 884,
+      "sha256_raw_utf8": "f90d34a1ae4bd49d03ab5aa8c6857425d30965f93810729430d2f3c6527e4e80",
+      "summary": "Baseline 3-record fixture set (EXP-2023-001, NSA-2023-017, 501R-2023-042) for schema/CLI smoke checks.",
+      "assumptions": [
+        "All monetary amounts are integer cents (*_cents).",
+        "No COB Loop 2430 multi-payer reconciliation in baseline records."
+      ],
+      "expected_invariants": [
+        "record_id/family identifiers match schema patterns where present",
+        "integer-cent fields are strict ints (no bool/float)",
+        "baseline archetypes remain backward-compatible (root record_id optional)"
+      ],
+      "related_tests": [
+        "Health/tests/test_claim_fixtures_schema.py",
+        "Health/tests/test_claim_fixtures_disk_validation.py",
+        "Health/tests/test_claim_fixtures_cli_determinism.py"
+      ],
+      "sha256_canonical_jcs": "fe13d2549d799fd1e6135bd9b04771ab4a48e8958d9cb02baac82434cf46920e"
+    },
+    {
+      "file": "claim_fixtures_advanced_cob.json",
+      "fixture_family": "advanced_cob",
+      "record_count": 1,
+      "byte_length": 3800,
+      "sha256_raw_utf8": "50b216a70ebbe394f5d34cb2b972ff83f71b1149c5328bd4ecbacc66d33f3140",
+      "summary": "Advanced 3-payer Coordination of Benefits (COB) scenario exercising residual liability and reconciliation math.",
+      "assumptions": [
+        "Payer ordering is deterministic and represented in fixture chronology/adjudication fields."
+      ],
+      "expected_invariants": [
+        "cob_loop_2430 balances reconcile per schema/validator identities",
+        "integer-cent strictness (no bool/float)"
+      ],
+      "related_tests": [
+        "Health/tests/test_claim_fixtures_schema.py",
+        "Health/tests/test_claim_fixtures_disk_validation.py"
+      ],
+      "sha256_canonical_jcs": "49ed267b6bdd743ca9d56fbda1b2a9f4329a5dc5b453b4fd6844121fa84539fe"
+    },
+    {
+      "file": "claim_fixtures_fdpa_scenario.json",
+      "fixture_family": "fdpa_scenario",
+      "record_count": 1,
+      "byte_length": 2946,
+      "sha256_raw_utf8": "06f5ce6a086851b701df471e2e7e01cab227dad2be50688fffb8be02654c5578",
+      "summary": "FDCPA/time-barred debt scenario for dispute-trail and statute/collection compliance checks.",
+      "assumptions": [
+        "Dates are fixture-anchored for deterministic evaluation."
+      ],
+      "expected_invariants": [
+        "envelope/metadata fields conform to schema",
+        "integer-cent strictness (no bool/float)"
+      ],
+      "related_tests": [
+        "Health/tests/test_claim_fixtures_schema.py",
+        "Health/tests/test_claim_fixtures_disk_validation.py"
+      ],
+      "sha256_canonical_jcs": "6ec0a1d2dab6d2086cac27781e44ea4cd50fd90c333531a73e9d9bc8cabab1c1"
+    },
+    {
+      "file": "claim_fixtures_multiline.json",
+      "fixture_family": "multiline",
+      "record_count": 3,
+      "byte_length": 11109,
+      "sha256_raw_utf8": "51296aefc06d1c37bc57ba64b7ce45d4787f9525df642798d99a46507453c8e7",
+      "summary": "Three multiline records: split modifiers (-26/-TC) + duplicate global line, NCCI PTP bundling (29877 into 29881) with J3301 units, and COB secondary loop.",
+      "assumptions": [
+        "All monetary values are integer cents.",
+        "Chronology ref_ids follow <FAMILY>-ML-EVT-<N>."
+      ],
+      "expected_invariants": [
+        "billed_cents conservation across line items (e.g. 45000+95000+35000+20000=195000 for EXP-2023-001-ML)",
+        "NCCI PTP bundle suppressed when distinct-site modifier (59/XU) present",
+        "cob_loop_2430 zero-balance identities hold when present"
+      ],
+      "related_tests": [
+        "Health/tests/test_claim_fixtures_multiline.py",
+        "Health/tests/test_claim_fixtures_schema.py",
+        "Health/tests/test_claim_fixtures_cli_determinism.py"
+      ],
+      "sha256_canonical_jcs": "4222e3c7282415ba0ea1f55b51a8080a950829cb81aac1804b073b6ff29dd7c9"
+    },
+    {
+      "file": "claim_fixtures_multiline_reconciled.json",
+      "fixture_family": "multiline_reconciled",
+      "record_count": 1,
+      "byte_length": 3972,
+      "sha256_raw_utf8": "003b03f346904466431db097ac20c8ee34fcccd87d6e19dfe6ddb057c6879e18",
+      "summary": "Reconciled COB record (501R-2023-042 family) with explicit cob_loop_2430 values (SVD 43200, CO-45 32000, PR-2 10800, delta 0).",
+      "assumptions": [
+        "Single-hop reconciliation baseline for cob_loop_2430 identity checks."
+      ],
+      "expected_invariants": [
+        "unreconciled_delta_cents == 0",
+        "svd_primary_paid_cents == paid_cents",
+        "allowed_cents == billed_cents - cas_co_45_cents",
+        "billed_cents - cas_co_45_cents - paid_cents - cas_pr_2_cents == 0"
+      ],
+      "related_tests": [
+        "Health/tests/test_claim_fixtures_multiline.py",
+        "Health/tests/test_claim_fixtures_schema.py"
+      ],
+      "sha256_canonical_jcs": "4c871085b1bcbe5388e3f5208df0dda5adbebdbf60a0a5a69201cec428d75bbf"
+    },
+    {
+      "file": "claim_fixtures_zero_payment_doc.json",
+      "fixture_family": "zero_payment_doc",
+      "record_count": 1,
+      "byte_length": 2411,
+      "sha256_raw_utf8": "c2c52066912c62d1d4ce3f955522c5c1ef58d5c7c75abe2b129e4dbad0d8ea2a",
+      "summary": "Zero-payment adjudication with documented rationale (appeal-readiness/denial-integrity scenario).",
+      "assumptions": [
+        "Zero payment is accompanied by explicit documented rationale/codes."
+      ],
+      "expected_invariants": [
+        "paid_cents is 0 where applicable and rationale is present",
+        "integer-cent strictness (no bool/float)"
+      ],
+      "related_tests": [
+        "Health/tests/test_claim_fixtures_schema.py",
+        "Health/tests/test_claim_fixtures_disk_validation.py"
+      ],
+      "sha256_canonical_jcs": "f9d623bbc9957d8b5909efefc78182a92639b4049e52976317924f76f05df6cd"
+    }
+  ]
+}

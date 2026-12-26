@@ -1,3 +1,18 @@
+# ==============================================================================
+# Health/src/denial_blacklist.py
+# Vague denial reason blacklist & rationale integrity (SRC-05)
+# ------------------------------------------------------------------------------
+# Purpose:
+#   Enforces minimum rationale integrity: blacklists vague placeholders
+#   ("OTHER", "N/A", "MISCELLANEOUS", etc.), flags zero-payment without a
+#   formal denial code, and enforces minimum-length/explicit-code requirements.
+#
+# Used by: audit_engine.py / schema validation gates for denial integrity.
+#
+# Run / verify:
+#   python3 -m compileall -q Health/src/denial_blacklist.py
+#   python3 -m unittest discover -s Health/tests -p 'test_*schema*.py' -v
+# ==============================================================================
 #!/usr/bin/env python3
 """Vague denial reason blacklist & rationale integrity (SRC-05).
 

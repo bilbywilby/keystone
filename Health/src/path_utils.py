@@ -1,3 +1,19 @@
+# ==============================================================================
+# Health/src/path_utils.py
+# Path traversal & self-exclusion bug prevention (SRC-07)
+# ------------------------------------------------------------------------------
+# Purpose:
+#   Centralizes canonical-path handling for script self-exclusion and preflight
+#   checks. Rejects symlinked mirror/ancestor directory tricks and enforces
+#   resolved-path comparisons instead of basename string matching.
+#
+# Security:
+#   - Uses pathlib.Path.resolve() for canonicalization
+#   - Intended to block path traversal / symlink escape patterns
+#
+# Run / verify:
+#   python3 -m compileall -q Health/src/path_utils.py
+# ==============================================================================
 #!/usr/bin/env python3
 """Path traversal & self-exclusion bug prevention (SRC-07).
 

@@ -1,3 +1,22 @@
+# ==============================================================================
+# Health/src/appeal_packet_io.py
+# Atomic appeal-packet writer + SHA-256 sidecar (zero-dependency)
+# ------------------------------------------------------------------------------
+# Purpose:
+#   Writes rendered appeal packet bytes atomically and emits a deterministic
+#   "<name>.sha256" sidecar (or caller-specified sidecar path).
+#
+# Key pieces:
+#   - WriteReceipt dataclass (packet_path, bytes_written, packet_sha256, sidecar)
+#   - write_appeal_packet_with_sidecar(): atomic write + digest + sidecar write
+#
+# Integrity:
+#   - Uses temp-file + fsync + os.replace for atomic packet/sidecar writes
+#   - Sidecar format: "<hexsha256>  <filename>\n"
+#
+# Run / verify:
+#   python3 -m unittest Health.tests.test_appeal_packet_io -v
+# ==============================================================================
 """Zero-dependency Python 3.12 atomic writer for appeal packets and SHA-256 sidecars."""
 
 from __future__ import annotations

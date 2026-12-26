@@ -1,50 +1,9 @@
-# ==============================================================================
-# Health/src/audit_engine_output.schema.json
-# KeystoneHealthAuditEngineOutput JSON Schema (v1.1.0)
-# ==============================================================================
-#
-# Purpose:
-#   Validates audit_engine.py output payloads conforming to the
-#   KeystoneHealthAuditEngineOutput contract. Enforces integer-cent monetary
-#   fields, HMAC-SHA256 sanitized identifiers, and structured denial rationale
-#   gates. Supports optional cob_loop_2430 block for X12 837P Loop 2430
-#   CAS/SVD reconciliation.
-#
-# Schema Highlights:
-#   - Root: schema_version, generated_utc, engine_version, rule_pack_version,
-#     metadata, claim_summary, findings, (optional) record_id
-#   - metadata: claim_fingerprint_sha256, hmac_epoch, jurisdiction, optional
-#     record_id and fixture_family
-#   - claim_summary: dos_start, dos_end, pos_code, network_status, billed_cents,
-#     allowed_cents, paid_cents, qpa_or_fmv_cents, patient_resp_cents,
-#     disputed_delta_cents, (optional) cob_loop_2430
-#   - cob_loop_2430 (when present): svd_primary_paid_cents, cas_co_45_cents,
-#     cas_pr_2_cents, unreconciled_delta_cents (must be 0)
-#     Zero-balance identities:
-#       allowed == billed - cas_co_45_cents
-#       svd_primary_paid_cents == paid_cents
-#       billed - cas_co_45_cents - paid_cents - cas_pr_2_cents == 0
-#   - findings: finding_id, severity, rule_code, title, summary,
-#     denial_integrity_status, exhibit_ids
-#   - $defs: sha256Hex, nonNegativeIntCents, intCents, cobLoop2430, recordId
-#
-# Version: 1.1.0
-#   - Added cob_loop_2430 property and cobLoop2430 $defs
-#   - Added optional root record_id and metadata.fixture_family
-#   - Added recordId $defs with pattern validation
-#
-# Usage:
-#   import jsonschema
-#   jsonschema.validate(instance, schema)
-#   # or use tests.test_claim_fixtures_schema.validate_audit_payload(payload)
-#
-# ==============================================================================
-
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://keystone-health.local/schemas/audit-engine-output-v1.1.0.schema.json",
   "title": "KeystoneHealthAuditEngineOutput",
   "description": "KeystoneHealthAuditEngineOutput schema v1.1.0 - enhanced COB Loop 2430 validation, record_id/fixture_family support, strict integer-cent checks",
+  "$comment": "Purpose: contract for KeystoneHealthAuditEngineOutput. Run: python3 -m unittest Health.tests.test_claim_fixtures_schema -v",
   "type": "object",
   "additionalProperties": false,
   "required": [

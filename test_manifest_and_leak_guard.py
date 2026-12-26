@@ -1,1 +1,85 @@
-# (test content already placed)
+# ==============================================================================
+# test_manifest_and_leak_guard.py
+# Manifest integrity / leak-guard checks (root-level)
+# ------------------------------------------------------------------------------
+# Purpose:
+#   Guards release integrity:
+#   - MANIFEST.sha256 exists and includes key release artifacts
+#   - listed SHA-256 digests match current file bytes
+#   - basic leak guard: no obvious private-key/token markers in fixture JSONs
+#
+# Run:
+#   python3 -m unittest test_manifest_and_leak_guard -v
+# ==============================================================================
+
+from __future__ import annotations
+
+import hashlib
+import hmac
+import re
+import stat
+import unittest
+from pathlib import Path
+
+
+ROOT = Path(__file__).resolve().parent
+HEX64_RE = re.compile(r"^[0-9a-f]{64}$")
+REQUIRED_IN_MANIFEST = [
+    "Health/fixtures/fixtures_manifest.json",
+    "Health/src/fixtures_manifest.schema.json",
+    "Health/src/fixtures_manifest_tool.py",
+    "Health/src/validation_summary.py",
+    "Health/tests/test_fixtures_manifest.py",
+    "Health/tests/test_validation_summary.py",
+    ".github/workflows/fixtures_manifest_gate.yml",
+    "scripts/verify_manifest_gate.sh",
+    "scripts/hooks/pre-commit",
+]
+
+
+class TestManifestAndLeakGuard(unittest.TestCase):
+    def test_manifest_contains_required_entries_and_hashes_match(self) -> None:
+        manifest = ROOT / "MANIFEST.sha256"
+        self.assertTrue(manifest.is_file(), "MANIFEST.sha256 missing (generate after populate)")
+        self.assertFalse(manifest.is_symlink(), "Refusing symlinked MANIFEST.sha256")
+
+        entries: dict[str, str] = {}
+        for line_no, raw_line in enumerate(manifest.read_text(encoding="utf-8").splitlines(), start=1):
+            line = raw_line.rstrip("\r\n")
+            if not line.strip():
+                continue
+            self.assertIn("  ", line, f"MANIFEST.sha256:{line_no}: malformed entry (missing two-space separator)")
+            digest, name = line.split("  ", 1)
+            self.assertRegex(digest, HEX64_RE, f"MANIFEST.sha256:{line_no}: invalid sha256 digest")
+            self.assertTrue(name, f"MANIFEST.sha256:{line_no}: missing path")
+            self.assertNotIn(name, entries, f"Duplicate MANIFEST.sha256 entry: {name}")
+            entries[name] = digest
+
+        for req in REQUIRED_IN_MANIFEST:
+            self.assertIn(req, entries, f"required file missing from MANIFEST.sha256: {req}")
+            p = ROOT / req
+            self.assertTrue(p.exists(), f"manifest entry points to missing file: {req}")
+            st = p.lstat()
+            self.assertFalse(stat.S_ISLNK(st.st_mode), f"Refusing symlinked artifact: {req}")
+            self.assertTrue(stat.S_ISREG(st.st_mode), f"Artifact must be a regular file: {req}")
+            actual = hashlib.sha256(p.read_bytes()).hexdigest()
+            self.assertTrue(
+                hmac.compare_digest(entries[req], actual),
+                f"SHA-256 mismatch for {req}: recorded={entries[req]} actual={actual}",
+            )
+
+    def test_fixture_jsons_have_no_obvious_private_key_markers(self) -> None:
+        # Lightweight leak guard (not a substitute for full secret scanning).
+        markers = [
+            "-----BEGIN PRIVATE KEY-----",
+            "-----BEGIN RSA PRIVATE KEY-----",
+            "AKIA",  # AWS access key id prefix heuristic
+        ]
+        for p in (ROOT / "Health" / "fixtures").glob("*.json"):
+            text = p.read_text(encoding="utf-8", errors="ignore")
+            for m in markers:
+                self.assertNotIn(m, text, f"potential secret marker {m!r} found in {p}")
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,0 +1,83 @@
+name: Fixtures Manifest & Integrity Gate
+
+on:
+  pull_request:
+  push:
+
+jobs:
+  fixtures-manifest-gate:
+    name: Fixtures Manifest & Integrity Gate
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python (stdlib only)
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run manifest gate script and repository integrity guard
+        env:
+          REPO_ROOT: ${{ github.workspace }}
+          PYTHONPATH: ${{ github.workspace }}:${{ github.workspace }}/Health/src
+          TMPDIR: ${{ runner.temp }}
+        run: |
+          set -euo pipefail
+          DIAG_DIR="${RUNNER_TEMP}/fixtures_manifest_diag"
+          mkdir -p "${DIAG_DIR}"
+          chmod 0700 "${DIAG_DIR}"
+
+          set +e
+          sh scripts/verify_manifest_gate.sh \
+            > "${DIAG_DIR}/gate.stdout.log" \
+            2> "${DIAG_DIR}/gate.stderr.log"
+          gate_rc=$?
+          set -e
+
+          if [ "${gate_rc}" -ne 0 ]; then
+            python3 Health/src/fixtures_manifest_tool.py verify \
+              --summary-file "${DIAG_DIR}/fixtures_manifest_summary.txt" \
+              --json > "${DIAG_DIR}/fixtures_manifest_receipt.json" || true
+            cat "${DIAG_DIR}/gate.stderr.log" >&2 || true
+            exit "${gate_rc}"
+          fi
+
+          cat "${DIAG_DIR}/gate.stdout.log"
+
+          GUARD_DIR="Health/tests"
+          if [ -f "tests/test_manifest_and_leak_guard.py" ]; then
+            GUARD_DIR="tests"
+          fi
+
+          set +e
+          python3 -m unittest discover \
+            -s "${GUARD_DIR}" \
+            -p "test_manifest_and_leak_guard.py" \
+            -v \
+            > "${DIAG_DIR}/guard.stdout.log" \
+            2> "${DIAG_DIR}/guard.stderr.log"
+          guard_rc=$?
+          set -e
+
+          cat "${DIAG_DIR}/guard.stdout.log"
+          if [ "${guard_rc}" -ne 0 ]; then
+            cat "${DIAG_DIR}/guard.stderr.log" >&2 || true
+            exit "${guard_rc}"
+          fi
+
+      - name: Upload scratch diagnostics on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fixtures-manifest-diagnostics
+          path: |
+            ${{ runner.temp }}/fixtures_manifest_diag/gate.stdout.log
+            ${{ runner.temp }}/fixtures_manifest_diag/gate.stderr.log
+            ${{ runner.temp }}/fixtures_manifest_diag/guard.stdout.log
+            ${{ runner.temp }}/fixtures_manifest_diag/guard.stderr.log
+            ${{ runner.temp }}/fixtures_manifest_diag/fixtures_manifest_summary.txt
+            ${{ runner.temp }}/fixtures_manifest_diag/fixtures_manifest_receipt.json
+          if-no-files-found: ignore

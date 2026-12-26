@@ -1,3 +1,23 @@
+# ==============================================================================
+# Health/tests/test_claim_fixtures_cli_determinism_all_fixtures.py
+# CLI determinism test across all three base claim_fixtures.json records
+# ------------------------------------------------------------------------------
+# Purpose:
+#   Ensures `python -m src.cli_driver appeal-packet` produces byte-identical
+#   packet output and identical SHA-256 digests across repeated invocations for
+#   every record in claim_fixtures.json (EXP-2023-001, NSA-2023-017, 501R-2023-042).
+#
+# What it verifies:
+#   - 3 repeated CLI runs per fixture yield identical packet bytes + SHA-256
+#   - Sidecar digest matches packet bytes
+#   - Digests are distinct across different fixtures (no cross-fixture collision)
+#   - stdout JSON receipt is parseable and contains expected packet_sha256
+#
+# Run:
+#   python3 -m unittest Health.tests.test_claim_fixtures_cli_determinism_all_fixtures -v
+#   # from Health/ (with repo root on PYTHONPATH as test does internally):
+#   python3 -m unittest tests.test_claim_fixtures_cli_determinism_all_fixtures -v
+# ==============================================================================
 """Extended CLI digest determinism test covering all three records in claim_fixtures.json."""
 
 from __future__ import annotations

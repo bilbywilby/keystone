@@ -1,3 +1,23 @@
+# ==============================================================================
+# Health/tests/test_resolve_exhibit_digest.py
+# Tests for resolve_exhibit_digest path containment and symlink/O_NOFOLLOW safety
+# ------------------------------------------------------------------------------
+# Purpose:
+#   Verifies exhibit digest resolution refuses unsafe paths and computes the
+#   expected SHA-256 for valid in-root exhibit files.
+#
+# Coverage:
+#   - Accepts a regular file under base_dir and returns correct SHA-256
+#   - Refuses symlinked exhibit paths (path traversal / symlink escape guard)
+#   - Refuses ".." traversal segments
+#   - Refuses paths outside base_dir
+#   - Handles O_NOFOLLOW behavior (platform-dependent fallback where applicable)
+#
+# Run:
+#   python3 -m unittest Health.tests.test_resolve_exhibit_digest -v
+#   # from Health/:
+#   python3 -m unittest tests.test_resolve_exhibit_digest -v
+# ==============================================================================
 """Unit tests for resolve_exhibit_digest path containment, symlinks, and O_NOFOLLOW fallback."""
 
 from __future__ import annotations

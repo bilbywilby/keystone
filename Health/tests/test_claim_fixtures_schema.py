@@ -39,11 +39,11 @@
 
 from __future__ import annotations
 
-import pytest
-
+import ast
 import copy
 import re
 import unittest
+from pathlib import Path
 from typing import Any
 
 SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
@@ -104,44 +104,64 @@ def _is_strict_int(value: Any) -> bool:
     return isinstance(value, int) and not isinstance(value, bool)
 
 
+def _err(code: str, path: str, message: str) -> dict[str, str]:
+    return {"code": code, "path": path, "message": message}
+
+
 def _validate_cob_loop_2430(
     summary: dict[str, Any],
-    errors: list[str],
+    errors: list[dict[str, str]],
 ) -> None:
     """Validate claim_summary.cob_loop_2430 (X12 837P Loop 2430 CAS/SVD reconciliation)."""
     cob = summary.get("cob_loop_2430")
     if cob is None:
         return
     if not isinstance(cob, dict):
-        errors.append("claim_summary.cob_loop_2430: expected object")
+        errors.append(_err("CENT_TYPE_INVALID", "claim_summary.cob_loop_2430", "expected object"))
         return
 
-    for req in COB_LOOP_2430_REQUIRED_FIELDS - set(cob.keys()):
-        errors.append(f"claim_summary.cob_loop_2430: missing '{req}'")
-    for extra in set(cob.keys()) - COB_LOOP_2430_REQUIRED_FIELDS:
-        errors.append(f"claim_summary.cob_loop_2430: unexpected field '{extra}'")
+    for req in sorted(COB_LOOP_2430_REQUIRED_FIELDS - set(cob.keys())):
+        errors.append(_err("CENT_FIELD_MISSING", f"claim_summary.cob_loop_2430.{req}", f"missing '{req}'"))
+    for extra in sorted(set(cob.keys()) - COB_LOOP_2430_REQUIRED_FIELDS):
+        errors.append(_err("ENVELOPE_UNEXPECTED_KEY", f"claim_summary.cob_loop_2430.{extra}", f"unexpected field '{extra}'"))
 
-    for field in COB_LOOP_2430_NON_NEG_FIELDS:
+    for field in sorted(COB_LOOP_2430_NON_NEG_FIELDS):
         if field in cob:
             val = cob[field]
             if not _is_strict_int(val):
                 errors.append(
-                    f"claim_summary.cob_loop_2430.{field}: cents must be integer, not float/bool"
+                    _err(
+                        "CENT_TYPE_INVALID",
+                        f"claim_summary.cob_loop_2430.{field}",
+                        "cents must be integer, not float/bool",
+                    )
                 )
             elif not (0 <= val <= MAX_SAFE_INT):
                 errors.append(
-                    f"claim_summary.cob_loop_2430.{field}: out of non-negative safe int range"
+                    _err(
+                        "CENT_RANGE_INVALID",
+                        f"claim_summary.cob_loop_2430.{field}",
+                        "out of non-negative safe int range",
+                    )
                 )
 
     if "unreconciled_delta_cents" in cob:
         delta = cob["unreconciled_delta_cents"]
         if not _is_strict_int(delta) or not (-MAX_SAFE_INT <= delta <= MAX_SAFE_INT):
             errors.append(
-                "claim_summary.cob_loop_2430.unreconciled_delta_cents: must be safe integer"
+                _err(
+                    "CENT_TYPE_INVALID",
+                    "claim_summary.cob_loop_2430.unreconciled_delta_cents",
+                    "must be safe integer",
+                )
             )
         elif delta != 0:
             errors.append(
-                "claim_summary.cob_loop_2430.unreconciled_delta_cents: must equal 0"
+                _err(
+                    "COB_LOOP_2430_DELTA_NONZERO",
+                    "claim_summary.cob_loop_2430.unreconciled_delta_cents",
+                    "unreconciled_delta_cents must equal 0",
+                )
             )
 
     if COB_LOOP_2430_REQUIRED_FIELDS.issubset(cob.keys()) and {
@@ -159,27 +179,40 @@ def _validate_cob_loop_2430(
         if all(_is_strict_int(x) for x in (billed, allowed, paid, svd_paid, co_45, pr_2)):
             if allowed != billed - co_45:
                 errors.append(
-                    "claim_summary.cob_loop_2430: allowed_cents != billed_cents - cas_co_45_cents"
+                    _err(
+                        "COB_LOOP_2430_BALANCE_DRIFT",
+                        "claim_summary.cob_loop_2430.cas_co_45_cents",
+                        "allowed_cents != billed_cents - cas_co_45_cents",
+                    )
                 )
             if svd_paid != paid:
                 errors.append(
-                    "claim_summary.cob_loop_2430: svd_primary_paid_cents != paid_cents"
+                    _err(
+                        "COB_LOOP_2430_BALANCE_DRIFT",
+                        "claim_summary.cob_loop_2430.svd_primary_paid_cents",
+                        "svd_primary_paid_cents != paid_cents",
+                    )
                 )
             if billed - co_45 - paid - pr_2 != 0:
                 errors.append(
-                    "claim_summary.cob_loop_2430: CAS/SVD loop does not balance to zero"
+                    _err(
+                        "COB_LOOP_2430_BALANCE_DRIFT",
+                        "claim_summary.cob_loop_2430.cas_pr_2_cents",
+                        "CAS/SVD loop does not balance to zero",
+                    )
                 )
+
 
 def _validate_root_and_metadata_ids(
     payload: dict[str, Any],
     meta: dict[str, Any],
-    errors: list[str],
+    errors: list[dict[str, str]],
 ) -> None:
     """Validate optional root record_id and metadata fields consistency."""
     if "record_id" in payload:
         root_id = payload["record_id"]
         if not isinstance(root_id, str) or not RECORD_ID_RE.match(root_id):
-            errors.append("root record_id: invalid fixture record ID pattern")
+            errors.append(_err("RECORD_ID_INVALID", "record_id", "invalid fixture record ID pattern"))
 
     allowed_meta_keys = {
         "claim_fingerprint_sha256",
@@ -192,26 +225,33 @@ def _validate_root_and_metadata_ids(
         "record_id",
         "fixture_family",
     }
-    for extra in set(meta.keys()) - allowed_meta_keys:
-        errors.append(f"metadata: unexpected field '{extra}'")
+    for extra in sorted(set(meta.keys()) - allowed_meta_keys):
+        errors.append(_err("ENVELOPE_UNEXPECTED_KEY", f"metadata.{extra}", f"unexpected field '{extra}'"))
 
     if "record_id" in meta:
         meta_id = meta["record_id"]
         if not isinstance(meta_id, str) or not RECORD_ID_RE.match(meta_id):
-            errors.append("metadata.record_id: invalid fixture record ID pattern")
+            errors.append(_err("RECORD_ID_INVALID", "metadata.record_id", "invalid fixture record ID pattern"))
         elif "record_id" in payload and payload["record_id"] != meta_id:
-            errors.append("metadata.record_id: must match root record_id")
+            errors.append(_err("RECORD_ID_MISMATCH", "metadata.record_id", "must match root record_id"))
 
     if "fixture_family" in meta:
         family = meta["fixture_family"]
         if not isinstance(family, str) or not FIXTURE_FAMILY_RE.match(family):
-            errors.append("metadata.fixture_family: must be one of EXP-2023-001, NSA-2023-017, 501R-2023-042")
+            errors.append(
+                _err(
+                    "FIXTURE_FAMILY_INVALID",
+                    "metadata.fixture_family",
+                    "must be one of EXP-2023-001, NSA-2023-017, 501R-2023-042",
+                )
+            )
 
-def validate_audit_payload(payload: dict[str, Any]) -> list[str]:
+
+def validate_audit_payload(payload: dict[str, Any]) -> list[dict[str, str]]:
     """Zero-dependency stdlib validator mirroring KeystoneHealthAuditEngineOutput."""
-    errors: list[str] = []
+    errors: list[dict[str, str]] = []
     if not isinstance(payload, dict):
-        return ["root: expected object"]
+        return [_err("ENVELOPE_TYPE_INVALID", "root", "expected object")]
 
     expected_top_keys = {
         "schema_version",
@@ -223,41 +263,41 @@ def validate_audit_payload(payload: dict[str, Any]) -> list[str]:
         "findings",
     }
     optional_top_keys = {"chronology", "record_id"}
-    for key in expected_top_keys - set(payload.keys()):
-        errors.append(f"root: missing required field '{key}'")
-    for key in set(payload.keys()) - (expected_top_keys | optional_top_keys):
-        errors.append(f"root: unexpected field '{key}'")
+    for key in sorted(expected_top_keys - set(payload.keys())):
+        errors.append(_err("ENVELOPE_MISSING_KEY", key, f"missing required field '{key}'"))
+    for key in sorted(set(payload.keys()) - (expected_top_keys | optional_top_keys)):
+        errors.append(_err("ENVELOPE_UNEXPECTED_KEY", key, f"unexpected field '{key}'"))
 
     if payload.get("schema_version") != "1.0.0":
-        errors.append("schema_version: must equal '1.0.0'")
+        errors.append(_err("SCHEMA_VERSION_INVALID", "schema_version", "must equal '1.0.0'"))
     if not UTC_TS_RE.match(str(payload.get("generated_utc", ""))):
-        errors.append("generated_utc: invalid UTC timestamp")
+        errors.append(_err("FIELD_FORMAT_INVALID", "generated_utc", "invalid UTC timestamp"))
 
     meta = payload.get("metadata")
     if not isinstance(meta, dict):
-        errors.append("metadata: expected object")
+        errors.append(_err("ENVELOPE_TYPE_INVALID", "metadata", "expected object"))
     else:
         for req in ("claim_fingerprint_sha256", "hmac_epoch", "jurisdiction"):
             if req not in meta:
-                errors.append(f"metadata: missing '{req}'")
+                errors.append(_err("ENVELOPE_MISSING_KEY", f"metadata.{req}", f"missing '{req}'"))
         if "claim_fingerprint_sha256" in meta and not SHA256_RE.match(
             str(meta["claim_fingerprint_sha256"])
         ):
-            errors.append("metadata.claim_fingerprint_sha256: invalid sha256 hex")
+            errors.append(_err("FIELD_FORMAT_INVALID", "metadata.claim_fingerprint_sha256", "invalid sha256 hex"))
         if "hmac_epoch" in meta and not HMAC_EPOCH_RE.match(str(meta["hmac_epoch"])):
-            errors.append("metadata.hmac_epoch: invalid format")
+            errors.append(_err("FIELD_FORMAT_INVALID", "metadata.hmac_epoch", "invalid format"))
         if "rating_area" in meta and not RA_RE.match(str(meta["rating_area"])):
-            errors.append("metadata.rating_area: must match ^RA[1-9]$")
+            errors.append(_err("FIELD_FORMAT_INVALID", "metadata.rating_area", "must match ^RA[1-9]$"))
         if "patient_token_hmac" in meta and not SHA256_RE.match(
             str(meta["patient_token_hmac"])
         ):
-            errors.append("metadata.patient_token_hmac: invalid sha256 hex")
+            errors.append(_err("FIELD_FORMAT_INVALID", "metadata.patient_token_hmac", "invalid sha256 hex"))
 
-    _validate_root_and_metadata_ids(payload, meta, errors)
+    _validate_root_and_metadata_ids(payload, meta if isinstance(meta, dict) else {}, errors)
 
     summary = payload.get("claim_summary")
     if not isinstance(summary, dict):
-        errors.append("claim_summary: expected object")
+        errors.append(_err("ENVELOPE_TYPE_INVALID", "claim_summary", "expected object"))
     else:
         for req in (
             "dos_start",
@@ -268,35 +308,35 @@ def validate_audit_payload(payload: dict[str, Any]) -> list[str]:
             "patient_resp_cents",
         ):
             if req not in summary:
-                errors.append(f"claim_summary: missing '{req}'")
+                errors.append(_err("ENVELOPE_MISSING_KEY", f"claim_summary.{req}", f"missing '{req}'"))
         for date_field in ("dos_start", "dos_end"):
             if date_field in summary and not ISO_DATE_RE.match(str(summary[date_field])):
-                errors.append(f"claim_summary.{date_field}: invalid ISO date")
+                errors.append(_err("FIELD_FORMAT_INVALID", f"claim_summary.{date_field}", "invalid ISO date"))
         if "pos_code" in summary and not POS_RE.match(str(summary["pos_code"])):
-            errors.append("claim_summary.pos_code: invalid POS code")
-        for field in NON_NEG_CENT_FIELDS:
+            errors.append(_err("FIELD_FORMAT_INVALID", "claim_summary.pos_code", "invalid POS code"))
+        for field in sorted(NON_NEG_CENT_FIELDS):
             if field in summary:
                 val = summary[field]
                 if not _is_strict_int(val):
-                    errors.append(f"claim_summary.{field}: cents must be integer, not float/bool")
+                    errors.append(_err("CENT_TYPE_INVALID", f"claim_summary.{field}", "cents must be integer, not float/bool"))
                 elif not (-MAX_SAFE_INT <= val <= MAX_SAFE_INT) or val < 0:
-                    errors.append(f"claim_summary.{field}: out of non-negative safe int range")
-        for field in SIGNED_CENT_FIELDS:
+                    errors.append(_err("CENT_RANGE_INVALID", f"claim_summary.{field}", "out of non-negative safe int range"))
+        for field in sorted(SIGNED_CENT_FIELDS):
             if field in summary:
                 val = summary[field]
                 if not _is_strict_int(val) or not (-MAX_SAFE_INT <= val <= MAX_SAFE_INT):
-                    errors.append(f"claim_summary.{field}: cents must be safe integer")
+                    errors.append(_err("CENT_TYPE_INVALID", f"claim_summary.{field}", "cents must be safe integer"))
 
         _validate_cob_loop_2430(summary, errors)
 
     findings = payload.get("findings")
     if not isinstance(findings, list):
-        errors.append("findings: expected list")
+        errors.append(_err("ENVELOPE_TYPE_INVALID", "findings", "expected list"))
     else:
         for idx, finding in enumerate(findings):
             prefix = f"findings[{idx}]"
             if not isinstance(finding, dict):
-                errors.append(f"{prefix}: expected object")
+                errors.append(_err("ENVELOPE_TYPE_INVALID", prefix, "expected object"))
                 continue
             for req in (
                 "finding_id",
@@ -308,47 +348,57 @@ def validate_audit_payload(payload: dict[str, Any]) -> list[str]:
                 "exhibit_ids",
             ):
                 if req not in finding:
-                    errors.append(f"{prefix}: missing '{req}'")
+                    errors.append(_err("ENVELOPE_MISSING_KEY", f"{prefix}.{req}", f"missing '{req}'"))
             if "finding_id" in finding and not FINDING_ID_RE.match(str(finding["finding_id"])):
-                errors.append(f"{prefix}.finding_id: invalid pattern")
+                errors.append(_err("FIELD_FORMAT_INVALID", f"{prefix}.finding_id", "invalid pattern"))
             sev = finding.get("severity")
             if sev not in ALLOWED_SEVERITIES:
-                errors.append(f"{prefix}.severity: invalid enum '{sev}'")
+                errors.append(_err("FIELD_ENUM_INVALID", f"{prefix}.severity", f"invalid enum '{sev}'"))
             rule = finding.get("rule_code")
             if rule not in ALLOWED_RULE_CODES:
-                errors.append(f"{prefix}.rule_code: invalid enum '{rule}'")
+                errors.append(_err("FIELD_ENUM_INVALID", f"{prefix}.rule_code", f"invalid enum '{rule}'"))
             status = finding.get("denial_integrity_status")
             if status not in ALLOWED_DENIAL_STATUSES:
-                errors.append(f"{prefix}.denial_integrity_status: invalid enum '{status}'")
+                errors.append(_err("FIELD_ENUM_INVALID", f"{prefix}.denial_integrity_status", f"invalid enum '{status}'"))
 
             ex_ids = finding.get("exhibit_ids")
             if not isinstance(ex_ids, list):
-                errors.append(f"{prefix}.exhibit_ids: expected list")
+                errors.append(_err("ENVELOPE_TYPE_INVALID", f"{prefix}.exhibit_ids", "expected list"))
             else:
                 if len(ex_ids) != len(set(ex_ids)):
-                    errors.append(f"{prefix}.exhibit_ids: duplicate exhibit IDs")
+                    errors.append(_err("FIELD_CONSTRAINT_INVALID", f"{prefix}.exhibit_ids", "duplicate exhibit IDs"))
                 for eid in ex_ids:
                     if not EXHIBIT_ID_RE.match(str(eid)):
-                        errors.append(f"{prefix}.exhibit_ids: invalid ID '{eid}'")
+                        errors.append(_err("FIELD_FORMAT_INVALID", f"{prefix}.exhibit_ids", f"invalid ID '{eid}'"))
 
             for cent_field in ("observed_cents", "threshold_cents", "variance_cents"):
                 if cent_field in finding:
                     val = finding[cent_field]
                     if not _is_strict_int(val) or not (-MAX_SAFE_INT <= val <= MAX_SAFE_INT):
-                        errors.append(f"{prefix}.{cent_field}: cents must be safe integer")
+                        errors.append(_err("CENT_TYPE_INVALID", f"{prefix}.{cent_field}", "cents must be safe integer"))
 
             if sev == "HIGH" and status == "MISSING_RATIONALE":
                 if finding.get("denial_override_acknowledged") is not True:
                     errors.append(
-                        f"{prefix}: HIGH finding with MISSING_RATIONALE requires "
-                        "denial_override_acknowledged=True"
+                        _err(
+                            "DENIAL_OVERRIDE_REQUIRED",
+                            f"{prefix}.denial_override_acknowledged",
+                            "HIGH finding with MISSING_RATIONALE requires denial_override_acknowledged=True",
+                        )
                     )
 
             if status in {"FAIL_BLACKLIST", "FAIL_PA_ZERO_PAYMENT", "MISSING_RATIONALE"}:
                 if len(finding) < 8:
-                    errors.append(f"{prefix}: denial gate failure requires at least 8 fields")
+                    errors.append(
+                        _err(
+                            "FIELD_CONSTRAINT_INVALID",
+                            prefix,
+                            "denial gate failure requires at least 8 fields",
+                        )
+                    )
 
     return errors
+
 
 def _base_payload() -> dict[str, Any]:
     return {
@@ -425,7 +475,7 @@ class TestClaimFixturesSchemaValidation(unittest.TestCase):
             }
         )
         errors = validate_audit_payload(blocked)
-        self.assertTrue(any("denial_override_acknowledged=True" in err for err in errors))
+        self.assertTrue(any(err["code"] == "DENIAL_OVERRIDE_REQUIRED" for err in errors))
 
         overridden = copy.deepcopy(blocked)
         overridden["findings"][0]["denial_override_acknowledged"] = True
@@ -437,33 +487,33 @@ class TestClaimFixturesSchemaValidation(unittest.TestCase):
                 payload = _base_payload()
                 payload["claim_summary"][field] = 125.50
                 errors = validate_audit_payload(payload)
-                self.assertTrue(any(field in err for err in errors))
+                self.assertTrue(any(field in err.get("path", "") for err in errors))
 
         payload_signed = _base_payload()
         payload_signed["claim_summary"]["disputed_delta_cents"] = 10.25
         self.assertTrue(
-            any("disputed_delta_cents" in err for err in validate_audit_payload(payload_signed))
+            any("disputed_delta_cents" in err.get("path", "") for err in validate_audit_payload(payload_signed))
         )
 
         payload_finding = _base_payload()
         payload_finding["findings"][0]["observed_cents"] = 99.9
         self.assertTrue(
-            any("observed_cents" in err for err in validate_audit_payload(payload_finding))
+            any("observed_cents" in err.get("path", "") for err in validate_audit_payload(payload_finding))
         )
 
     def test_negative_non_negative_cents_and_duplicate_exhibits_rejected(self) -> None:
         neg = _base_payload()
         neg["claim_summary"]["allowed_cents"] = -1
-        self.assertTrue(any("allowed_cents" in err for err in validate_audit_payload(neg)))
+        self.assertTrue(any("allowed_cents" in err.get("path", "") for err in validate_audit_payload(neg)))
 
         dup = _base_payload()
         dup["findings"][0]["exhibit_ids"] = ["EX-01", "EX-01"]
-        self.assertTrue(any("duplicate exhibit IDs" in err for err in validate_audit_payload(dup)))
+        self.assertTrue(any(err.get("code") == "FIELD_CONSTRAINT_INVALID" and "exhibit_ids" in err.get("path", "") for err in validate_audit_payload(dup)))
 
         extra_key = _base_payload()
         extra_key["unexpected_root_field"] = True
         self.assertTrue(
-            any("unexpected field 'unexpected_root_field'" in err for err in validate_audit_payload(extra_key))
+            any(err.get("code") == "ENVELOPE_UNEXPECTED_KEY" and err.get("path") == "unexpected_root_field" for err in validate_audit_payload(extra_key))
         )
 
 def _base_payload_with_cob() -> dict[str, Any]:
@@ -554,6 +604,90 @@ class TestCobLoop2430Parameterized(unittest.TestCase):
                 payload["claim_summary"]["cob_loop_2430"][field] = None
                 errors = validate_audit_payload(payload)
                 self.assertTrue(errors, f"expected error for null {field}")
+
+
+
+class TestValidateAuditPayloadErrorDictContract(unittest.TestCase):
+    """Contract: every error dict has non-empty string code, path, and message."""
+
+    def test_every_error_dict_has_non_empty_code_path_and_message(self) -> None:
+        bad_cob = _base_payload()
+        bad_cob["claim_summary"]["cob_loop_2430"] = {
+            "svd_primary_paid_cents": True,          # bool -> CENT_TYPE_INVALID
+            "cas_co_45_cents": 130000.5,               # float -> CENT_TYPE_INVALID
+            "cas_pr_2_cents": 70000,
+            "unreconciled_delta_cents": 1,             # nonzero -> DELTA_NONZERO
+        }
+        bad_cob["record_id"] = "BAD"                   # invalid record id
+        bad_cob["metadata"]["fixture_family"] = "BAD"  # invalid family
+        bad_cob["metadata"]["record_id"] = "EXP-2023-001-ML"  # mismatch with root
+
+        mutated_payloads = [
+            {},
+            {"schema_version": "1.0.0"},
+            bad_cob,
+        ]
+
+        for idx, payload in enumerate(mutated_payloads):
+            with self.subTest(payload_index=idx):
+                errors = validate_audit_payload(payload)
+                self.assertIsInstance(errors, list)
+                self.assertGreater(len(errors), 0)
+                for err in errors:
+                    self.assertIsInstance(err, dict)
+                    for key in ("code", "path", "message"):
+                        self.assertIn(key, err)
+                        self.assertIsInstance(err[key], str)
+                        self.assertTrue(err[key].strip(), f"empty {key!r} in {err!r}")
+
+
+
+class TestValidateAuditPayloadNoRawStrAstGuard(unittest.TestCase):
+    """Static AST guard: validate_audit_payload must not append/return raw str errors."""
+
+    @staticmethod
+    def _is_str_expr(node: ast.AST) -> bool:
+        if isinstance(node, ast.Constant) and isinstance(node.value, str):
+            return True
+        if isinstance(node, ast.JoinedStr):
+            return True
+        if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id == "str":
+            return True
+        return False
+
+    @classmethod
+    def _seq_has_str_item(cls, node: ast.AST) -> bool:
+        if isinstance(node, (ast.List, ast.Tuple, ast.Set)):
+            return any(cls._is_str_expr(elt) for elt in node.elts)
+        return False
+
+    def test_validate_audit_payload_never_appends_or_returns_raw_str(self) -> None:
+        target = Path(__file__).resolve()
+        tree = ast.parse(target.read_text(encoding="utf-8"), filename=str(target))
+
+        target_names = {"validate_audit_payload", "_validate_audit_payload_legacy"}
+        violations: list[str] = []
+
+        for node in ast.walk(tree):
+            if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                continue
+            if node.name not in target_names:
+                continue
+            for inner in ast.walk(node):
+                if isinstance(inner, ast.Call) and isinstance(inner.func, ast.Attribute):
+                    attr = inner.func.attr
+                    if attr == "append" and inner.args and self._is_str_expr(inner.args[0]):
+                        violations.append(f"{node.name}:{inner.lineno}: append(str)")
+                    elif attr == "extend" and inner.args and self._seq_has_str_item(inner.args[0]):
+                        violations.append(f"{node.name}:{inner.lineno}: extend([...str...])")
+                elif isinstance(inner, ast.AugAssign) and isinstance(inner.op, ast.Add):
+                    if self._seq_has_str_item(inner.value):
+                        violations.append(f"{node.name}:{inner.lineno}: += [...str...]")
+                elif isinstance(inner, ast.Return) and inner.value is not None:
+                    if self._seq_has_str_item(inner.value):
+                        violations.append(f"{node.name}:{inner.lineno}: return [...str...]")
+
+        self.assertEqual(violations, [], f"Raw str error mutations found: {violations}")
 
 
 if __name__ == "__main__":

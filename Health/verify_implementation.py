@@ -1,3 +1,22 @@
+# ==============================================================================
+# Health/verify_implementation.py
+# Lightweight implementation smoke-check script
+# ------------------------------------------------------------------------------
+# Purpose:
+#   Quick local smoke check for core implementation artifacts (schema, validator,
+#   key modules) without running the full unittest suite.
+#
+# Use when:
+#   - doing a fast sanity check after edits
+#   - confirming imports/entry points resolve in the current environment
+#
+# Run:
+#   python3 Health/verify_implementation.py
+#
+# Note:
+#   This is a convenience script; authoritative verification is the unittest suite:
+#   cd "Keystone Health" && PYTHONPATH="Health:Health/src" python3 -m unittest discover -s Health/tests -p "test_*.py"
+# ==============================================================================
 #!/usr/bin/env python3
 """Quick verification script for schema and audit engine."""
 import sys

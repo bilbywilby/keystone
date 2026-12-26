@@ -1,0 +1,34 @@
+#!/bin/sh
+set -eu
+
+REPO_ROOT=$(git rev-parse --show-toplevel 2>/dev/null || pwd)
+cd "$REPO_ROOT"
+
+GATE_SCRIPT="scripts/verify_manifest_gate.sh"
+
+if [ ! -f "$GATE_SCRIPT" ]; then
+    echo "pre-commit: missing required gate script: $GATE_SCRIPT" >&2
+    exit 1
+fi
+
+if ! command -v python3 >/dev/null 2>&1; then
+    echo "pre-commit: python3 not found in PATH" >&2
+    exit 1
+fi
+
+echo "pre-commit: running $GATE_SCRIPT..."
+sh "$GATE_SCRIPT"
+
+# Guard lives at repo root in this repo; fall back to Health/tests or tests.
+GUARD_DIR="."
+GUARD_PATTERN="test_manifest_and_leak_guard*.py"
+if [ -f "tests/test_manifest_and_leak_guard.py" ]; then
+    GUARD_DIR="tests"
+elif [ -f "Health/tests/test_manifest_and_leak_guard.py" ]; then
+    GUARD_DIR="Health/tests"
+fi
+
+echo "pre-commit: running manifest/leak guard (discover -s $GUARD_DIR)..."
+python3 -m unittest discover -s "$GUARD_DIR" -p "$GUARD_PATTERN" -v
+
+echo "pre-commit: manifest gate and guard tests passed."

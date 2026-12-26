@@ -1,0 +1,18 @@
+# Fixtures
+
+JSON fixtures used by schema/CLI/manifest tests.
+
+## Files
+- `claim_fixtures.json` — baseline 3-record fixtures.
+- `claim_fixtures_multiline.json` — multiline scenarios (split modifiers, NCCI/PTP bundling, COB).
+- `claim_fixtures_multiline_reconciled.json` — reconciled COB variant.
+- `claim_fixtures_advanced_cob.json` — advanced COB scenario.
+- `claim_fixtures_zero_payment_doc.json` — zero-payment with documented rationale.
+- `claim_fixtures_fdpa_scenario.json` — FDCPA/time-barred scenario.
+- `fixtures_manifest.json` — byte/sha256 ledger for fixture files (managed by `Health/src/fixtures_manifest_tool.py`).
+
+## Verify
+```sh
+python3 Health/src/fixtures_manifest_tool.py verify --json
+sh scripts/verify_manifest_gate.sh
+```

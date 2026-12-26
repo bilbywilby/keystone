@@ -1,0 +1,19 @@
+{
+  "resource": "denial_reason_codes_reference",
+  "version": "1.0.0",
+  "disclaimer": "Examples only. CARC/RARC code definitions are maintained by X12/WPC and payer policies; confirm exact meanings in current official code lists.",
+  "carc_examples": [
+    {"code": "45", "category": "contractual", "meaning": "Charge exceeds fee schedule/maximum allowable or contracted/legislated fee arrangement (payer-specific application)."},
+    {"code": "96", "category": "non_covered", "meaning": "Non-covered charge(s)."},
+    {"code": "97", "category": "bundling", "meaning": "Payment adjusted because benefit for this service is included in payment/allowance for another service/procedure."},
+    {"code": "197", "category": "authorization", "meaning": "Precertification/authorization/notification absent."},
+    {"code": "29", "category": "timely_filing", "meaning": "Time limit for filing has expired."},
+    {"code": "16", "category": "missing_info", "meaning": "Claim/service lacks information needed for adjudication."}
+  ],
+  "rarc_examples": [
+    {"code": "N130", "meaning": "Consult plan benefit documents/guidelines for information about restrictions for this service."},
+    {"code": "N390", "meaning": "This service cannot be billed separately."},
+    {"code": "M15", "meaning": "Separately billed services/tests have been bundled as they are considered components of the same procedure."}
+  ],
+  "zero_payment_integrity_rule": "A zero-payment outcome should include an explicit denial/adjustment rationale (code + human-readable reason) and not a vague placeholder."
+}
