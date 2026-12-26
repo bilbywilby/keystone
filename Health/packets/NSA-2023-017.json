@@ -1,0 +1,11 @@
+{
+  "record_id": "NSA-2023-017",
+  "policy_id": "POL-OON-4451",
+  "service_date": "2023-06-20",
+  "billed_amount": 9800,
+  "allowed_amount": 3500,
+  "paid_amount": 2100,
+  "denial_reason": "out-of-network benefit not available",
+  "rules_version": "1.0",
+  "audit_run_id": "RUN-2026-12-01"
+}

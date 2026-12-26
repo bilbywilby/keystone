@@ -1,0 +1,72 @@
+[
+  {
+    "schema_version": "1.0.0",
+    "generated_utc": "2026-12-25T22:00:00Z",
+    "engine_version": "2.1.0",
+    "rule_pack_version": "PA-PY2027-v1",
+    "metadata": {
+      "claim_fingerprint_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "hmac_epoch": "epoch-2026-q4",
+      "patient_token_hmac": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb01",
+      "jurisdiction": "PA",
+      "rating_area": "RA1",
+      "payer_id": "PA_ZERO_DOC",
+      "plan_type": "COMMERCIAL"
+    },
+    "claim_summary": {
+      "dos_start": "2026-10-10",
+      "dos_end": "2026-10-10",
+      "pos_code": "22",
+      "network_status": "INN",
+      "billed_cents": 50000,
+      "allowed_cents": 0,
+      "paid_cents": 0,
+      "qpa_or_fmv_cents": 0,
+      "patient_resp_cents": 50000,
+      "disputed_delta_cents": 50000
+    },
+    "chronology": [
+      {
+        "date": "2026-10-10",
+        "event_type": "SERVICE_RENDERED",
+        "actor": "RADIOLOGY_CENTER",
+        "ref_id": "ZP-2026-010",
+        "impact": "Service rendered with zero payment - rationale documented",
+        "exhibit_ref": "EX-01"
+      }
+    ],
+    "findings": [
+      {
+        "finding_id": "F-ZP-2026-010",
+        "severity": "HIGH",
+        "rule_code": "PA_ZERO_PAYMENT",
+        "title": "Zero payment with documented rationale",
+        "summary": "Service billed at 50000 cents with zero payment; payer issued denial with documented clinical review reference number CR-2026-010",
+        "statute_citation": "PA SB 1071; CMS NCCI Column 1 Edit",
+        "denial_integrity_status": "FAIL_PA_ZERO_PAYMENT",
+        "denial_override_acknowledged": true,
+        "payer_denial_text_redacted": "Service not separately payable. Clinical review reference CR-2026-010 on file.",
+        "observed_cents": 0,
+        "threshold_cents": 0,
+        "variance_cents": 0,
+        "benchmark_or_method": "N/A",
+        "line_items": [
+          {
+            "line": 1,
+            "code": "71010",
+            "modifiers": "",
+            "units": 1,
+            "billed_cents": 50000,
+            "benchmark_cents": 0,
+            "delta_cents": 50000,
+            "exhibit_ref": "EX-01"
+          }
+        ],
+        "exhibit_ids": [
+          "EX-01"
+        ],
+        "required_action": "Document clinical review rationale and resubmit with supporting documentation attached."
+      }
+    ]
+  }
+]

@@ -1,0 +1,329 @@
+[
+  {
+    "schema_version": "1.0.0",
+    "generated_utc": "2026-12-25T21:45:00Z",
+    "engine_version": "2.1.0",
+    "rule_pack_version": "PA-PY2027-v1",
+    "metadata": {
+      "claim_fingerprint_sha256": "1111111111111111111111111111111111111111111111111111111111111101",
+      "hmac_epoch": "epoch-2026-q4",
+      "patient_token_hmac": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa01",
+      "jurisdiction": "PA",
+      "rating_area": "RA3",
+      "payer_id": "PA_COMM_SPLIT_MOD",
+      "plan_type": "COMMERCIAL",
+      "record_id": "EXP-2023-001-ML",
+      "fixture_family": "EXP-2023-001"
+    },
+    "claim_summary": {
+      "dos_start": "2026-08-12",
+      "dos_end": "2026-08-12",
+      "pos_code": "22",
+      "network_status": "OON",
+      "billed_cents": 195000,
+      "allowed_cents": 78500,
+      "paid_cents": 52000,
+      "qpa_or_fmv_cents": 68000,
+      "patient_resp_cents": 26500,
+      "disputed_delta_cents": 10500
+    },
+    "chronology": [
+      {
+        "date": "2026-08-12",
+        "event_type": "SERVICE_RENDERED",
+        "actor": "FACILITY_AND_RADIOLOGY",
+        "ref_id": "EXP-2023-001-ML-EVT-1",
+        "impact": "Split-billed imaging (global vs. -26/-TC) and distinct-site modifier -59",
+        "exhibit_ref": "EX-01"
+      },
+      {
+        "date": "2026-09-02",
+        "event_type": "EOB_ISSUED",
+        "actor": "PRIMARY_PAYER",
+        "ref_id": "EXP-2023-001-ML-EVT-2",
+        "impact": "Partial payment with duplicate-component denial on global line",
+        "exhibit_ref": "EX-02"
+      }
+    ],
+    "findings": [
+      {
+        "finding_id": "F-EXP-2023-001-ML",
+        "severity": "HIGH",
+        "rule_code": "MPFS_GPCI_VARIANCE",
+        "title": "Split-modifier duplication: global imaging billed alongside -26/-TC components",
+        "summary": "CPT 74177 was billed as global alongside separate -26 (professional) and -TC (technical) lines, exceeding the MPFS RA3 GPCI-adjusted benchmark by 10500 cents.",
+        "statute_citation": "45 CFR 149.410; CMS NCCI Split-Component Rule",
+        "denial_integrity_status": "PASS",
+        "observed_cents": 78500,
+        "threshold_cents": 68000,
+        "variance_cents": 10500,
+        "benchmark_or_method": "MPFS_GPCI",
+        "line_items": [
+          {
+            "line": 1,
+            "code": "74177",
+            "modifiers": "26",
+            "units": 1,
+            "billed_cents": 45000,
+            "benchmark_cents": 12000,
+            "delta_cents": 33000,
+            "exhibit_ref": "EX-01"
+          },
+          {
+            "line": 2,
+            "code": "74177",
+            "modifiers": "TC",
+            "units": 1,
+            "billed_cents": 95000,
+            "benchmark_cents": 42000,
+            "delta_cents": 53000,
+            "exhibit_ref": "EX-01"
+          },
+          {
+            "line": 3,
+            "code": "74177",
+            "modifiers": "",
+            "units": 1,
+            "billed_cents": 35000,
+            "benchmark_cents": 0,
+            "delta_cents": 35000,
+            "exhibit_ref": "EX-02"
+          },
+          {
+            "line": 4,
+            "code": "99214",
+            "modifiers": "25",
+            "units": 1,
+            "billed_cents": 20000,
+            "benchmark_cents": 14000,
+            "delta_cents": 6000,
+            "exhibit_ref": "EX-02"
+          }
+        ],
+        "exhibit_ids": [
+          "EX-01",
+          "EX-02"
+        ],
+        "required_action": "Remove duplicate global CPT 74177 line and re-adjudicate -26/-TC components against RA3 MPFS benchmark."
+      }
+    ],
+    "record_id": "EXP-2023-001-ML"
+  },
+  {
+    "schema_version": "1.0.0",
+    "generated_utc": "2026-12-25T21:45:00Z",
+    "engine_version": "2.1.0",
+    "rule_pack_version": "PA-PY2027-v1",
+    "metadata": {
+      "claim_fingerprint_sha256": "2222222222222222222222222222222222222222222222222222222222222202",
+      "hmac_epoch": "epoch-2026-q4",
+      "patient_token_hmac": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb02",
+      "jurisdiction": "PA",
+      "rating_area": "RA8",
+      "payer_id": "PA_ACA_BUNDLE_TEST",
+      "plan_type": "ACA",
+      "record_id": "NSA-2023-017-ML",
+      "fixture_family": "NSA-2023-017"
+    },
+    "claim_summary": {
+      "dos_start": "2026-09-10",
+      "dos_end": "2026-09-10",
+      "pos_code": "24",
+      "network_status": "INN",
+      "billed_cents": 412000,
+      "allowed_cents": 148000,
+      "paid_cents": 118400,
+      "qpa_or_fmv_cents": 122000,
+      "patient_resp_cents": 29600,
+      "disputed_delta_cents": 26000
+    },
+    "chronology": [
+      {
+        "date": "2026-09-10",
+        "event_type": "SERVICE_RENDERED",
+        "actor": "AMBULATORY_SURG_CENTER",
+        "ref_id": "NSA-2023-017-ML-EVT-1",
+        "impact": "Primary procedure billed with bundled Column 2 code and unattached add-on",
+        "exhibit_ref": "EX-03"
+      },
+      {
+        "date": "2026-09-28",
+        "event_type": "DENIAL_ISSUED",
+        "actor": "PRIMARY_PAYER",
+        "ref_id": "NSA-2023-017-ML-EVT-2",
+        "impact": "Bundled line denied without CARC/RARC specificity (zero payment)",
+        "exhibit_ref": "EX-04"
+      }
+    ],
+    "findings": [
+      {
+        "finding_id": "F-NSA-2023-017-ML",
+        "severity": "HIGH",
+        "rule_code": "PA_ZERO_PAYMENT",
+        "title": "NCCI PTP bundled CPT/HCPCS edit with unsubstantiated zero-payment denial",
+        "summary": "Column 2 code 29877 and HCPCS J3301 were billed separately with primary arthroscopy 29881 without modifier -59/-XU; payer issued a vague zero-payment denial on line 2.",
+        "statute_citation": "PA SB 1071; CMS NCCI PTP Edit Table",
+        "denial_integrity_status": "FAIL_PA_ZERO_PAYMENT",
+        "denial_override_acknowledged": false,
+        "payer_denial_text_redacted": "Service not separately payable.",
+        "observed_cents": 148000,
+        "threshold_cents": 122000,
+        "variance_cents": 26000,
+        "benchmark_or_method": "NCCI_PTP",
+        "line_items": [
+          {
+            "line": 1,
+            "code": "29881",
+            "modifiers": "RT",
+            "units": 1,
+            "billed_cents": 295000,
+            "benchmark_cents": 115000,
+            "delta_cents": 180000,
+            "exhibit_ref": "EX-03"
+          },
+          {
+            "line": 2,
+            "code": "29877",
+            "modifiers": "RT",
+            "units": 1,
+            "billed_cents": 92000,
+            "benchmark_cents": 0,
+            "delta_cents": 92000,
+            "exhibit_ref": "EX-04"
+          },
+          {
+            "line": 3,
+            "code": "J3301",
+            "modifiers": "",
+            "units": 2,
+            "billed_cents": 25000,
+            "benchmark_cents": 7000,
+            "delta_cents": 18000,
+            "exhibit_ref": "EX-03"
+          }
+        ],
+        "exhibit_ids": [
+          "EX-03",
+          "EX-04"
+        ],
+        "required_action": "Demand itemized NCCI PTP rationale and modifier-exception review before patient billing."
+      }
+    ],
+    "record_id": "NSA-2023-017-ML"
+  },
+  {
+    "schema_version": "1.0.0",
+    "generated_utc": "2026-12-25T21:45:00Z",
+    "engine_version": "2.1.0",
+    "rule_pack_version": "PA-PY2027-v1",
+    "metadata": {
+      "claim_fingerprint_sha256": "3333333333333333333333333333333333333333333333333333333333333303",
+      "hmac_epoch": "epoch-2026-q4",
+      "patient_token_hmac": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc03",
+      "jurisdiction": "PA",
+      "rating_area": "RA1",
+      "payer_id": "PA_COB_SECONDARY_LOOP",
+      "plan_type": "ERISA",
+      "record_id": "501R-2023-042-ML",
+      "fixture_family": "501R-2023-042"
+    },
+    "claim_summary": {
+      "dos_start": "2026-10-04",
+      "dos_end": "2026-10-04",
+      "pos_code": "11",
+      "network_status": "INN",
+      "billed_cents": 86000,
+      "allowed_cents": 54000,
+      "paid_cents": 43200,
+      "qpa_or_fmv_cents": 54000,
+      "patient_resp_cents": 0,
+      "disputed_delta_cents": 10800,
+      "cob_loop_2430": {
+        "svd_primary_paid_cents": 43200,
+        "cas_co_45_cents": 32000,
+        "cas_pr_2_cents": 10800,
+        "unreconciled_delta_cents": 0
+      }
+    },
+    "chronology": [
+      {
+        "date": "2026-10-04",
+        "event_type": "SERVICE_RENDERED",
+        "actor": "OUTPATIENT_CLINIC",
+        "ref_id": "501R-2023-042-ML-EVT-1",
+        "impact": "Dual-coverage encounter routed to primary then secondary payer",
+        "exhibit_ref": "EX-05"
+      },
+      {
+        "date": "2026-10-20",
+        "event_type": "PRIMARY_EOB_ISSUED",
+        "actor": "PRIMARY_PAYER",
+        "ref_id": "501R-2023-042-ML-EVT-2",
+        "impact": "Allowed 54000 cents; paid 43200 cents (80%); coinsurance 10800 cents",
+        "exhibit_ref": "EX-05"
+      },
+      {
+        "date": "2026-11-05",
+        "event_type": "SECONDARY_CROSSOVER_REVERSED",
+        "actor": "SECONDARY_PAYER",
+        "ref_id": "501R-2023-042-ML-EVT-3",
+        "impact": "Secondary payer denied crossover citing missing primary paid amount loop (Loop 2430)",
+        "exhibit_ref": "EX-06"
+      }
+    ],
+    "findings": [
+      {
+        "finding_id": "F-501R-2023-042-ML",
+        "severity": "MEDIUM",
+        "rule_code": "DENIAL_RATIONALE_INTEGRITY",
+        "title": "COB secondary payer loop mismatch: primary contractual write-off vs. crossover residual",
+        "summary": "Primary payer adjudicated 54000 cents allowed with 32000 cents contractual adjustment (CO-45) and 10800 cents coinsurance (PR-2); secondary payer rejected crossover without citing X12 837P Loop 2430 SVD/CAS values.",
+        "statute_citation": "PA Act 252-2023; X12 837P Loop 2320/2430 COB",
+        "denial_integrity_status": "FAIL_BLACKLIST",
+        "payer_denial_text_redacted": "Processed according to other carrier benefits.",
+        "observed_cents": 10800,
+        "threshold_cents": 0,
+        "variance_cents": 10800,
+        "benchmark_or_method": "QPA",
+        "line_items": [
+          {
+            "line": 1,
+            "code": "99215",
+            "modifiers": "",
+            "units": 1,
+            "billed_cents": 52000,
+            "benchmark_cents": 34000,
+            "delta_cents": 18000,
+            "exhibit_ref": "EX-05"
+          },
+          {
+            "line": 2,
+            "code": "93000",
+            "modifiers": "",
+            "units": 1,
+            "billed_cents": 19000,
+            "benchmark_cents": 11000,
+            "delta_cents": 8000,
+            "exhibit_ref": "EX-05"
+          },
+          {
+            "line": 3,
+            "code": "80053",
+            "modifiers": "",
+            "units": 1,
+            "billed_cents": 15000,
+            "benchmark_cents": 9000,
+            "delta_cents": 6000,
+            "exhibit_ref": "EX-06"
+          }
+        ],
+        "exhibit_ids": [
+          "EX-05",
+          "EX-06"
+        ],
+        "required_action": "Resubmit secondary COB claim with populated primary paid cents (43200), CO-45 (32000), and PR-2 (10800)."
+      }
+    ],
+    "record_id": "501R-2023-042-ML"
+  }
+]

@@ -1,0 +1,11 @@
+{
+  "record_id": "501R-2023-042",
+  "policy_id": "POL-ECA-9912",
+  "service_date": "2021-05-10",
+  "billed_amount": 7200,
+  "allowed_amount": 2800,
+  "paid_amount": 2800,
+  "denial_reason": null,
+  "rules_version": "1.0",
+  "audit_run_id": "RUN-2026-12-01"
+}

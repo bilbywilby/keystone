@@ -1,0 +1,11 @@
+{
+  "record_id": "EXP-2023-001",
+  "policy_id": "POL-HEALTH-8823",
+  "service_date": "2020-01-15",
+  "billed_amount": 12500,
+  "allowed_amount": 8500,
+  "paid_amount": 0,
+  "denial_reason": "other",
+  "rules_version": "1.0",
+  "audit_run_id": "RUN-2026-12-01"
+}

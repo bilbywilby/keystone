@@ -1,0 +1,117 @@
+[
+  {
+    "schema_version": "1.0.0",
+    "generated_utc": "2026-12-25T21:45:00Z",
+    "engine_version": "2.1.0",
+    "rule_pack_version": "PA-PY2027-v1",
+    "metadata": {
+      "claim_fingerprint_sha256": "3333333333333333333333333333333333333333333333333333333333333303",
+      "hmac_epoch": "epoch-2026-q4",
+      "patient_token_hmac": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc03",
+      "jurisdiction": "PA",
+      "rating_area": "RA1",
+      "payer_id": "PA_COB_SECONDARY_LOOP",
+      "plan_type": "ERISA",
+      "record_id": "501R-2023-042-ML",
+      "fixture_family": "501R-2023-042"
+    },
+    "claim_summary": {
+      "dos_start": "2026-10-04",
+      "dos_end": "2026-10-04",
+      "pos_code": "11",
+      "network_status": "INN",
+      "billed_cents": 86000,
+      "allowed_cents": 54000,
+      "paid_cents": 43200,
+      "qpa_or_fmv_cents": 54000,
+      "patient_resp_cents": 10800,
+      "disputed_delta_cents": 10800,
+      "cob_loop_2430": {
+        "svd_primary_paid_cents": 43200,
+        "cas_co_45_cents": 32000,
+        "cas_pr_2_cents": 10800,
+        "unreconciled_delta_cents": 0
+      }
+    },
+    "chronology": [
+      {
+        "date": "2026-10-04",
+        "event_type": "SERVICE_RENDERED",
+        "actor": "OUTPATIENT_CLINIC",
+        "ref_id": "501R-2023-042-ML-EVT-1",
+        "impact": "Dual-coverage encounter routed to primary then secondary payer",
+        "exhibit_ref": "EX-05"
+      },
+      {
+        "date": "2026-10-20",
+        "event_type": "PRIMARY_EOB_ISSUED",
+        "actor": "PRIMARY_PAYER",
+        "ref_id": "501R-2023-042-ML-EVT-2",
+        "impact": "Billed 86000; CO-45 write-off 32000; allowed 54000; paid 43200; PR-2 residual 10800",
+        "exhibit_ref": "EX-05"
+      },
+      {
+        "date": "2026-11-05",
+        "event_type": "SECONDARY_CROSSOVER_REVERSED",
+        "actor": "SECONDARY_PAYER",
+        "ref_id": "501R-2023-042-ML-EVT-3",
+        "impact": "Secondary payer rejected crossover citing missing Loop 2430 SVD/CAS values",
+        "exhibit_ref": "EX-06"
+      }
+    ],
+    "findings": [
+      {
+        "finding_id": "F-501R-2023-042-ML",
+        "severity": "MEDIUM",
+        "rule_code": "DENIAL_RATIONALE_INTEGRITY",
+        "title": "COB secondary payer loop mismatch: missing Loop 2430 SVD/CAS crossover attestation",
+        "summary": "Primary adjudication reconciles to zero (86000 billed - 32000 CO-45 - 43200 paid - 10800 PR-2 = 0), but secondary payer issued a blacklisted rationale without citing Loop 2430.",
+        "statute_citation": "PA Act 252-2023; X12 837P Loop 2320/2430 COB",
+        "denial_integrity_status": "FAIL_BLACKLIST",
+        "payer_denial_text_redacted": "Processed according to other carrier benefits.",
+        "observed_cents": 10800,
+        "threshold_cents": 0,
+        "variance_cents": 10800,
+        "benchmark_or_method": "QPA",
+        "line_items": [
+          {
+            "line": 1,
+            "code": "99215",
+            "modifiers": "",
+            "units": 1,
+            "billed_cents": 52000,
+            "benchmark_cents": 34000,
+            "delta_cents": 18000,
+            "exhibit_ref": "EX-05"
+          },
+          {
+            "line": 2,
+            "code": "93000",
+            "modifiers": "",
+            "units": 1,
+            "billed_cents": 19000,
+            "benchmark_cents": 11000,
+            "delta_cents": 8000,
+            "exhibit_ref": "EX-05"
+          },
+          {
+            "line": 3,
+            "code": "80053",
+            "modifiers": "",
+            "units": 1,
+            "billed_cents": 15000,
+            "benchmark_cents": 9000,
+            "delta_cents": 6000,
+            "exhibit_ref": "EX-06"
+          }
+        ],
+        "exhibit_ids": [
+          "EX-05",
+          "EX-06"
+        ],
+        "required_action": "Resubmit secondary COB claim with Loop 2430 SVD (43200), CAS*CO*45 (32000), and CAS*PR*2 (10800)."
+      }
+    ],
+    "record_id": "501R-2023-042-ML"
+  }
+]

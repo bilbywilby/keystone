@@ -1,0 +1,486 @@
+#!/usr/bin/env python3
+"""Statutory Audit Rules Engine (SRC-02).
+
+Multi-statute compliance checks for Pennsylvania medical debt forensic audits.
+
+Rules covered:
+  - PA 4-year statute of limitations accrual (SOL)
+  - FDCPA Track A vs. FCEUA Track B debt collection practices
+  - NSA cost-sharing caps (network adequacy)
+  - 501(r) ECA moratorium on balance billing
+  - MPFS pricing heuristics for out-of-network / emergency claims
+"""
+
+from __future__ import annotations
+
+import json
+from dataclasses import dataclass, field
+from datetime import date, datetime
+from pathlib import Path
+from typing import Any, Dict, List, NamedTuple, Optional
+
+from src.schema import ClaimRecord, sanitize_claims_json, VAGUE_DENIAL_REASONS
+
+# ---------------------------------------------------------------------------
+# Rule-benchmark container
+# ---------------------------------------------------------------------------
+
+
+class RuleBenchmark(NamedTuple):
+    """Static rule parameters loaded from a JSON benchmark file."""
+
+    pa_sol_start_date: date          # DATE from which the 4-year SOL clock starts
+    fdcpa_track_a_enabled: bool
+    fceua_track_b_enabled: bool
+    nsa_max_cost_share_pct: float       # Max patient cost-sharing % for in-network
+    nsa_max_cost_share_out_pct: float   # Max patient cost-sharing % for out-of-network
+    fifty_one_r_eca_start: date        # ECA moratorium start date (typically ACA enactment)
+    fifty_one_r_eca_end: Optional[date] # End date or None = permanent
+    mpfs_allowed_factor_in_network: float   # Multiplying factor for in-network allowed
+    mpfs_allowed_factor_out_network: float  # Multiplying factor for out-of-network allowed
+
+
+# ---------------------------------------------------------------------------
+# Rule evaluation results
+# ---------------------------------------------------------------------------
+
+
+class AuditViolation(NamedTuple):
+    """A single flagged violation found during audit evaluation."""
+
+    rule_name: str
+    severity: str  # "high", "medium", "low", "info"
+    message: str
+    claim_field: Optional[str] = None  # Which field triggered the rule
+
+
+@dataclass
+class AuditReport:
+    """Structured audit report for a single claim."""
+
+    claim_record: ClaimRecord
+    violations: List[AuditViolation] = field(default_factory=list)
+    summary: str = ""
+
+    def flagged_count(self) -> int:
+        return len(self.violations)
+
+    def high_severity_count(self) -> int:
+        return sum(1 for v in self.violations if v.severity == "high")
+
+
+# ---------------------------------------------------------------------------
+# Engine – multi-statute evaluation
+# ---------------------------------------------------------------------------
+
+
+class AuditEngine:
+    """Evaluates a ClaimRecord against the current rule benchmark."""
+
+    def __init__(self, benchmark: RuleBenchmark) -> None:
+        self.benchmark = benchmark
+
+    # ------------------------------------------------------------------
+    # PA Statute of Limitations (4-year accrual)
+    # ------------------------------------------------------------------
+    def check_pa_sol(self, record: ClaimRecord) -> List[AuditViolation]:
+        """PA 4-year SOL: accrual starts on date of service.
+
+        If Date_of_Service + 4 years < today → time-barred (high).
+        If within the window → info.
+        """
+        violations: List[AuditViolation] = []
+        dos = record.service_date
+        sol_deadline = date(dos.year + 4, dos.month, dos.day)
+
+        today = date.today()
+        if today > sol_deadline:
+            violations.append(
+                AuditViolation(
+                    rule_name="PA_SOL_4YEAR",
+                    severity="high",
+                    message=f"Claim is time-barred: date of service {dos.isoformat()} + 4YR = {sol_deadline.isoformat()}, today is {today.isoformat()}",
+                    claim_field="service_date",
+                )
+            )
+        else:
+            # Optional: compute remaining months
+            remaining = (sol_deadline - today).days // 30
+            if remaining > 0:
+                violations.append(
+                    AuditViolation(
+                        rule_name="PA_SOL_4YEAR",
+                        severity="info",
+                        message=f"PA SOL window remains {remaining} months",
+                    )
+                )
+        return violations
+
+    # ------------------------------------------------------------------
+    # FDCPA vs. FCEUA debt collection tracking
+    # ------------------------------------------------------------------
+    def check_fdcpa_fceua(
+        self, record: ClaimRecord
+    ) -> List[AuditViolation]:
+        """FDCPA Track A / FCEUA Track B compliance.
+
+        - FDCPA Track A applies to original creditors; Track B to third-party
+          debt collectors.  We flag missing/placeholder denial reasons as
+          potential FDCPA violations.
+        - FCEUA Track B has specific requirements for notice content.
+        """
+        violations: List[AuditViolation] = []
+
+        # Flag vague denial reasons (potential FDCPA/FCEUA misrepresentation)
+        if record.denial_reason is not None:
+            normalized = record.denial_reason.strip().lower()
+            if normalized in VAGUE_DENIAL_REASONS:
+                violations.append(
+                    AuditViolation(
+                        rule_name="FDCPA_FCEUA_VAGUE_DENIAL",
+                        severity="medium",
+                        message=f"Vague denial reason detected: '{record.denial_reason}' — may not satisfy FDCPA/FCEUA rationale requirements",
+                        claim_field="denial_reason",
+                    )
+                )
+
+        # Check for zero-payment without formal denial code (PA_ZERO_PAYMENT
+        # style guard)
+        if (
+            record.allowed_amount > 0
+            and record.paid_amount == 0
+            and record.denial_reason is None
+        ):
+            violations.append(
+                AuditViolation(
+                    rule_name="PA_ZERO_PAYMENT",
+                    severity="high",
+                    message="Zero payment with no formal denial code — potential FDCPA/FCEUA violation",
+                    claim_field="paid_amount",
+                )
+            )
+
+        return violations
+
+    # ------------------------------------------------------------------
+    # NSA cost-sharing caps
+    # ------------------------------------------------------------------
+    def check_nsa_cost_sharing(self, record: ClaimRecord) -> List[AuditViolation]:
+        """NSA cost-sharing caps — flag if patient share exceeds benchmark.
+
+        Applies to both in-network and out-of-network claims depending on
+        plan type (not modeled here; we check both thresholds).
+        """
+        violations: List[AuditViolation] = []
+
+        # Patient cost-sharing % = paid / allowed (if allowed > 0)
+        if record.allowed_amount > 0:
+            # Note: this is a simplified %; real NSA checks use allowed/billed
+            # or specific plan-specific cost-sharing percentages.
+            # We'll flag if paid/allowed exceeds the out-of-network cap as a
+            # proxy for further investigation.
+            if record.billed_amount > 0:
+                pct_in = (record.paid_amount / record.allowed_amount) * 100 if record.allowed_amount else 0
+                pct_out = (record.paid_amount / record.billed_amount) * 100
+
+                if pct_out > self.benchmark.nsa_max_cost_share_out_pct:
+                    violations.append(
+                        AuditViolation(
+                            rule_name="NSA_COST_SHARE_OUT",
+                            severity="medium",
+                            message=f"Out-of-network cost-sharing {pct_out:.1f}% exceeds NSA cap "
+                                    f"{self.benchmark.nsa_max_cost_share_out_pct:.1f}%",
+                            claim_field="paid_amount",
+                        )
+                    )
+                if pct_in > self.benchmark.nsa_max_cost_share_pct:
+                    violations.append(
+                        AuditViolation(
+                            rule_name="NSA_COST_SHARE_IN",
+                            severity="low",
+                            message=f"In-network cost-sharing {pct_in:.1f}% exceeds NSA cap "
+                                    f"{self.benchmark.nsa_max_cost_share_pct:.1f}%",
+                            claim_field="paid_amount",
+                        )
+                    )
+        return violations
+
+    # ------------------------------------------------------------------
+    # 501(r) ECA moratorium check
+    # ------------------------------------------------------------------
+    def check_fifty_one_r_eca(self, record: ClaimRecord) -> List[AuditViolation]:
+        """501(r) ECA moratorium: balance billing prohibitions during ECA period.
+
+        During the ECA (Enhanced Consumer Awareness), providers cannot balance-bill
+        patients for emergency services at in-network rates.  If the service date
+        falls within the moratorium window and billed > allowed, that's a flag.
+        """
+        violations: List[AuditViolation] = []
+
+        dos = record.service_date
+        eca_start = self.benchmark.fifty_one_r_eca_start
+        eca_end = self.benchmark.fifty_one_r_eca_end
+
+        # Check if service date falls within ECA window
+        in_eca = False
+        if dos >= eca_start:
+            if eca_end is None or dos <= eca_end:
+                in_eca = True
+
+        if in_eca and record.allowed_amount > 0 and record.billed_amount > record.allowed_amount:
+            # Balance billing during ECA — potential 501(r) violation
+            violations.append(
+                AuditViolation(
+                    rule_name="FIFTY_ONE_R_ECA",
+                    severity="high",
+                    message=f"Balance billing during 501(r) ECA period: billed ${record.billed_amount/100:.2f} "
+                            f"vs allowed ${record.allowed_amount/100:.2f} (service date {dos.isoformat()} within ECA)",
+                    )
+                )
+        elif in_eca:
+            violations.append(
+                AuditViolation(
+                    rule_name="FIFTY_ONE_R_ECA",
+                    severity="info",
+                    message=f"Claim within 501(r) ECA window but no balance billing detected",
+                )
+            )
+
+        return violations
+
+    # ------------------------------------------------------------------
+    # MPFS pricing heuristics
+    # ------------------------------------------------------------------
+    def check_mpfs_heuristics(self, record: ClaimRecord) -> List[AuditViolation]:
+        """MPFS (Medicare Physician Fee Schedule) pricing heuristics.
+
+        Heuristics:
+          - In-network: allowed ≈ billed * mpfs_allowed_factor_in_network
+          - Out-of-network: allowed ≈ billed * mpfs_allowed_factor_out_network
+        Flags significant deviations as potential pricing anomalies.
+        """
+        violations: List[AuditViolation] = []
+
+        if record.allowed_amount == 0 or record.billed_amount == 0:
+            return violations
+
+        # Expected allowed based on factor
+        expected_in = int(record.billed_amount * self.benchmark.mpfs_allowed_factor_in_network)
+        expected_out = int(record.billed_amount * self.benchmark.mpfs_allowed_factor_out_network)
+
+        # In-network check
+        if record.billed_amount > 0:
+            delta_in = abs(record.allowed_amount - expected_in)
+            ratio_in = delta_in / record.billed_amount * 100
+            if ratio_in > 5:  # >5% deviation from MPFS heuristic
+                violations.append(
+                    AuditViolation(
+                        rule_name="MPFS_IN_NETWORK_DEVIATION",
+                        severity="low",
+                        message=f"In-network allowed amount deviates {ratio_in:.1f}% from MPFS heuristic "
+                                f"(billed={record.billed_amount}, expected≈{expected_in}, actual={record.allowed_amount})",
+                    )
+                )
+
+            # Out-of-network check
+            delta_out = abs(record.allowed_amount - expected_out)
+            ratio_out = delta_out / record.billed_amount * 100
+            if ratio_out > 5:
+                violations.append(
+                    AuditViolation(
+                        rule_name="MPFS_OUT_NETWORK_DEVIATION",
+                        severity="low",
+                        message=f"Out-of-network allowed amount deviates {ratio_out:.1f}% from MPFS heuristic "
+                                f"(billed={record.billed_amount}, expected≈{expected_out}, actual={record.allowed_amount})",
+                    )
+                )
+
+        return violations
+
+    # ------------------------------------------------------------------
+    # Policy ID format validation (PII fields are tokenized after sanitization,
+    # so only non-PII identifiers like policy_id are checked here).
+    # ------------------------------------------------------------------
+    def _validate_id_format(self, record: ClaimRecord) -> List[AuditViolation]:
+        """Flag policy IDs that don't match expected patterns.
+
+        Heuristics:
+          - policy_id should not be empty and should contain alphanumeric characters
+        """
+        violations: List[AuditViolation] = []
+
+        # Policy ID: should not be empty and should have some format
+        if not record.policy_id:
+            violations.append(
+                AuditViolation(
+                    rule_name="ID_FORMAT_EMPTY",
+                    severity="info",
+                    message="Policy ID is empty — missing identifier for audit trail",
+                    claim_field="policy_id",
+                )
+            )
+        # Simple format check: at least some alphanumeric characters
+        elif not any(c.isalnum() for c in record.policy_id):
+            violations.append(
+                AuditViolation(
+                    rule_name="ID_FORMAT_POLICY",
+                    severity="low",
+                    message=f"Policy ID '{record.policy_id}' contains no alphanumeric characters",
+                    claim_field="policy_id",
+                )
+            )
+
+        return violations
+
+    # ------------------------------------------------------------------
+    # Full evaluation pipeline
+    # ------------------------------------------------------------------
+    def audit(self, record: ClaimRecord) -> AuditReport:
+        """Run the full multi-statute evaluation pipeline and return an AuditReport."""
+        all_violations: List[AuditViolation] = []
+
+        all_violations.extend(self.check_pa_sol(record))
+        all_violations.extend(self.check_fdcpa_fceua(record))
+        all_violations.extend(self.check_nsa_cost_sharing(record))
+        all_violations.extend(self.check_fifty_one_r_eca(record))
+        all_violations.extend(self.check_mpfs_heuristics(record))
+        all_violations.extend(self._validate_id_format(record))
+
+        # De-duplicate by message text (simple approach)
+        seen = set()
+        unique_violations: List[AuditViolation] = []
+        for v in all_violations:
+            key = (v.rule_name, v.message)
+            if key not in seen:
+                seen.add(key)
+                unique_violations.append(v)
+
+        # Sort: high → medium → low → info
+        severity_order = {"high": 0, "medium": 1, "low": 2, "info": 3}
+        unique_violations.sort(key=lambda v: severity_order.get(v.severity, 9))
+
+        summary_parts: List[str] = []
+        for v in unique_violations:
+            summary_parts.append(f"[{v.severity.upper()}] {v.rule_name}: {v.message}")
+
+        summary = " | ".join(summary_parts) if summary_parts else "No violations found."
+
+        return AuditReport(
+            claim_record=record,
+            violations=unique_violations,
+            summary=summary,
+        )
+
+
+# ---------------------------------------------------------------------------
+# Benchmark loading / defaults
+# ---------------------------------------------------------------------------
+
+
+DEFAULT_BENCHMARK_PATH = Path(__file__).parent.parent / "benchmarks" / "default.json"
+
+INITIAL_RULE_BENCHMARK: RuleBenchmark = RuleBenchmark(
+    pa_sol_start_date=date(2020, 1, 1),          # SOL starts at DOS for claims post-2020
+    fdcpa_track_a_enabled=True,
+    fceua_track_b_enabled=True,
+    nsa_max_cost_share_pct=20.0,       # 20% max in-network patient cost-sharing
+    nsa_max_cost_share_out_pct=40.0,   # 40% max out-of-network patient cost-sharing
+    fifty_one_r_eca_start=date(2010, 3, 23),  # ACA Section 501(r) effective date
+    fifty_one_r_eca_end=None,          # Permanent (no sunset in original law)
+    mpfs_allowed_factor_in_network=0.85,     # Rough in-network % of billed
+    mpfs_allowed_factor_out_network=0.65,    # Rough out-of-network % of billed
+)
+
+
+def load_benchmark(path: Path | str | None = None) -> RuleBenchmark:
+    """Load a RuleBenchmark from a JSON file, falling back to defaults.
+
+    Expected JSON keys (all optional, defaults applied for missing):
+      pa_sol_start_date (str, YYYY-MM-DD)
+      fdcpa_track_a_enabled (bool)
+      fceua_track_b_enabled (bool)
+      ns_a_max_cost_share_pct (float)
+      ns_a_max_cost_share_out_pct (float)
+      fifty_one_r_eca_start (str, YYYY-MM-DD)
+      fifty_one_r_eca_end (str or null)
+      mpfs_allowed_factor_in_network (float)
+      mpfs_allowed_factor_out_network (float)
+    """
+    target = DEFAULT_BENCHMARK_PATH if path is None else Path(path)
+    if not target.is_file():
+        return INITIAL_RULE_BENCHMARK
+    data = json.loads(target.read_text(encoding="utf-8"))
+    # Parse dates
+    def _parse_date_key(d: Any) -> date:
+        if isinstance(d, date):
+            return d
+        if isinstance(d, str):
+            try:
+                return datetime.strptime(d, "%Y-%m-%d").date()
+            except ValueError:
+                return INITIAL_RULE_BENCHMARK.pa_sol_start_date
+        return INITIAL_RULE_BENCHMARK.pa_sol_start_date
+
+    return RuleBenchmark(
+        pa_sol_start_date=_parse_date_key(data.get("pa_sol_start_date")),
+        fdcpa_track_a_enabled=data.get("fdcpa_track_a_enabled", True),
+        fceua_track_b_enabled=data.get("fceua_track_b_enabled", True),
+        nsa_max_cost_share_pct=float(data.get("nsa_max_cost_share_pct", 20.0)),
+        nsa_max_cost_share_out_pct=float(data.get("nsa_max_cost_share_out_pct", 40.0)),
+        fifty_one_r_eca_start=_parse_date_key(data.get("fifty_one_r_eca_start")),
+        fifty_one_r_eca_end=None
+        if data.get("fifty_one_r_eca_end") is None
+        else _parse_date_key(data.get("fifty_one_r_eca_end")),
+        mpfs_allowed_factor_in_network=float(data.get("mpfs_allowed_factor_in_network", 0.85)),
+        mpfs_allowed_factor_out_network=float(
+            data.get("mpfs_allowed_factor_out_network", 0.65)
+        ),
+    )
+
+
+# ---------------------------------------------------------------------------
+# CLI entry point (quick smoke test)
+# ---------------------------------------------------------------------------
+
+def _cli_main() -> None:
+    """Quick CLI: audit a single claim JSON file and print the markdown report."""
+    import sys
+    from datetime import date
+
+    if len(sys.argv) < 2:
+        print("Usage: python -m src.audit_engine <claim_json_path>")
+        sys.exit(1)
+
+    claim_path = Path(sys.argv[1])
+    if not claim_path.is_file():
+        print(f"Error: file not found: {claim_path}")
+        sys.exit(1)
+
+    # Load claim record
+    raw = json.loads(claim_path.read_text(encoding="utf-8"))
+    record = ClaimRecord.from_raw_json(raw)
+
+    # Load benchmark and audit
+    benchmark = load_benchmark()
+    engine = AuditEngine(benchmark)
+    report = engine.audit(record)
+
+    # Print markdown summary
+    print(f"# Audit Report: {record.record_id[:8]}…")
+    print()
+    print(report.summary)
+    print()
+    if report.violations:
+        print("## Flagged Violations")
+        for v in report.violations:
+            print(f"- **{v.rule_name}** ({v.severity}): {v.message}")
+            if v.claim_field:
+                print(f"  - Field: `{v.claim_field}`")
+    else:
+        print("No violations found — claim passes all rule checks.")
+    print()
+    print(f"*Audit run ID: {record.audit_run_id or 'n/a'}  |  Rules version: {record.rules_version}")
+
+
+if __name__ == "__main__":
+    _cli_main()

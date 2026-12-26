@@ -1,0 +1,113 @@
+[
+  {
+    "schema_version": "1.0.0",
+    "generated_utc": "2026-12-25T22:00:00Z",
+    "engine_version": "2.1.0",
+    "rule_pack_version": "PA-PY2027-v1",
+    "metadata": {
+      "claim_fingerprint_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+      "hmac_epoch": "epoch-2026-q4",
+      "patient_token_hmac": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa01",
+      "jurisdiction": "PA",
+      "rating_area": "RA2",
+      "payer_id": "PA_MULTI_COB",
+      "plan_type": "COMMERCIAL"
+    },
+    "claim_summary": {
+      "dos_start": "2026-11-15",
+      "dos_end": "2026-11-15",
+      "pos_code": "23",
+      "network_status": "INN",
+      "billed_cents": 86000,
+      "allowed_cents": 54000,
+      "paid_cents": 43200,
+      "qpa_or_fmv_cents": 54000,
+      "patient_resp_cents": 10800,
+      "disputed_delta_cents": 10800,
+      "cob_loop_2430": {
+        "svd_primary_paid_cents": 43200,
+        "cas_co_45_cents": 32000,
+        "cas_pr_2_cents": 10800,
+        "unreconciled_delta_cents": 0
+      }
+    },
+    "chronology": [
+      {
+        "date": "2026-11-15",
+        "event_type": "SERVICE_RENDERED",
+        "actor": "MULTI_PAYER_CLINIC",
+        "ref_id": "COB-2026-1115-001",
+        "impact": "Triple-coverage encounter: primary, secondary, and tertiary payers",
+        "exhibit_ref": "EX-01"
+      },
+      {
+        "date": "2026-11-25",
+        "event_type": "PRIMARY_EOB_ISSUED",
+        "actor": "PRIMARY_PAYER",
+        "ref_id": "PRI-EOB-1115-001",
+        "impact": "Primary adjudicated 54000 allowed, 43200 paid, 32000 CO-45 write-off",
+        "exhibit_ref": "EX-01"
+      },
+      {
+        "date": "2026-12-05",
+        "event_type": "SECONDARY_CROSSOVER",
+        "actor": "SECONDARY_PAYER",
+        "ref_id": "SEC-EOB-1115-001",
+        "impact": "Secondary paid 10800 citing CO-45 and PR-2 residuals",
+        "exhibit_ref": "EX-02"
+      },
+      {
+        "date": "2026-12-15",
+        "event_type": "TERTIARY_CROSSOVER",
+        "actor": "TERTIARY_PAYER",
+        "ref_id": "TER-EOB-1115-001",
+        "impact": "Tertiary denied without Loop 2430 attestation",
+        "exhibit_ref": "EX-03"
+      }
+    ],
+    "findings": [
+      {
+        "finding_id": "F-COB-2026-1115",
+        "severity": "MEDIUM",
+        "rule_code": "DENIAL_RATIONALE_INTEGRITY",
+        "title": "Multi-payer COB loop mismatch: tertiary denial without Loop 2430 attestation",
+        "summary": "Primary: 54000 allowed/43200 paid/32000 CO-45; Secondary: 10800 paid with PR-2 10800; Tertiary denied without citing Loop 2430 SVD/CAS values",
+        "statute_citation": "PA Act 252-2023; X12 837P Loop 2320/2430 COB",
+        "denial_integrity_status": "FAIL_BLACKLIST",
+        "payer_denial_text_redacted": "Processed according to other carrier benefits.",
+        "observed_cents": 10800,
+        "threshold_cents": 0,
+        "variance_cents": 10800,
+        "benchmark_or_method": "QPA",
+        "line_items": [
+          {
+            "line": 1,
+            "code": "99214",
+            "modifiers": "",
+            "units": 1,
+            "billed_cents": 52000,
+            "benchmark_cents": 34000,
+            "delta_cents": 18000,
+            "exhibit_ref": "EX-01"
+          },
+          {
+            "line": 2,
+            "code": "80047",
+            "modifiers": "",
+            "units": 1,
+            "billed_cents": 34000,
+            "benchmark_cents": 20000,
+            "delta_cents": 14000,
+            "exhibit_ref": "EX-02"
+          }
+        ],
+        "exhibit_ids": [
+          "EX-01",
+          "EX-02",
+          "EX-03"
+        ],
+        "required_action": "Resubmit tertiary COB claim with complete Loop 2430 SVD/CAS attestation including primary paid (43200), CO-45 (32000), and PR-2 (10800)."
+      }
+    ]
+  }
+]

@@ -1,0 +1,89 @@
+[
+  {
+    "schema_version": "1.0.0",
+    "generated_utc": "2026-12-25T22:00:00Z",
+    "engine_version": "2.1.0",
+    "rule_pack_version": "PA-PY2027-v1",
+    "metadata": {
+      "claim_fingerprint_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+      "hmac_epoch": "epoch-2026-q4",
+      "patient_token_hmac": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff01",
+      "jurisdiction": "PA",
+      "rating_area": "RA1",
+      "payer_id": "PA_FDCPA_TEST",
+      "plan_type": "COMMERCIAL"
+    },
+    "claim_summary": {
+      "dos_start": "2026-07-01",
+      "dos_end": "2026-07-01",
+      "pos_code": "24",
+      "network_status": "OON",
+      "billed_cents": 125000,
+      "allowed_cents": 30000,
+      "paid_cents": 5000,
+      "qpa_or_fmv_cents": 25000,
+      "patient_resp_cents": 15000,
+      "disputed_delta_cents": 85000
+    },
+    "chronology": [
+      {
+        "date": "2026-07-01",
+        "event_type": "SERVICE_RENDERED",
+        "actor": "OUTPATIENT_FACILITY",
+        "ref_id": "FDCPA-2026-0701",
+        "impact": "Alleged FDCPA exposure: repeated collection attempts on time-barred debt",
+        "exhibit_ref": "EX-01"
+      },
+      {
+        "date": "2026-08-01",
+        "event_type": "DEMAND_ISSUED",
+        "actor": "COLLECTION_AGENCY",
+        "ref_id": "FDCPA-2026-0801",
+        "impact": "Collection demand sent beyond statute of limitations window",
+        "exhibit_ref": "EX-02"
+      }
+    ],
+    "findings": [
+      {
+        "finding_id": "F-FDCPA-2026-0701",
+        "severity": "HIGH",
+        "rule_code": "FDCPA_FCEUA_EXPOSURE",
+        "title": "FDCPA/FCEUA exposure: time-barred debt collection attempt",
+        "summary": "Claim accrued 2022-07-01; statute of limitations 4 years expired 2026-07-01; collection agency issued demand letter on 2026-08-01 beyond limitations window",
+        "statute_citation": "18 Pa.C.S. \u00a7 2301; FDCPA 15 U.S.C. \u00a7 1692c",
+        "denial_integrity_status": "FAIL_BLACKLIST",
+        "observed_cents": 5000,
+        "threshold_cents": 0,
+        "variance_cents": 5000,
+        "benchmark_or_method": "N/A",
+        "line_items": [
+          {
+            "line": 1,
+            "code": "99213",
+            "modifiers": "",
+            "units": 1,
+            "billed_cents": 50000,
+            "benchmark_cents": 25000,
+            "delta_cents": 25000,
+            "exhibit_ref": "EX-01"
+          },
+          {
+            "line": 2,
+            "code": "J0702",
+            "modifiers": "",
+            "units": 2,
+            "billed_cents": 75000,
+            "benchmark_cents": 30000,
+            "delta_cents": 45000,
+            "exhibit_ref": "EX-02"
+          }
+        ],
+        "exhibit_ids": [
+          "EX-01",
+          "EX-02"
+        ],
+        "required_action": "Cease collection attempts on time-barred debt; validate statute of limitations calculation; issue corrected EOB."
+      }
+    ]
+  }
+]

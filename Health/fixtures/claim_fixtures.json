@@ -1,0 +1,35 @@
+[
+  {
+    "record_id": "EXP-2023-001",
+    "policy_id": "POL-HEALTH-8823",
+    "service_date": "2020-01-15",
+    "billed_amount": 12500,
+    "allowed_amount": 8500,
+    "paid_amount": 0,
+    "denial_reason": "other",
+    "rules_version": "1.0",
+    "audit_run_id": "RUN-2026-12-01"
+  },
+  {
+    "record_id": "NSA-2023-017",
+    "policy_id": "POL-OON-4451",
+    "service_date": "2023-06-20",
+    "billed_amount": 9800,
+    "allowed_amount": 3500,
+    "paid_amount": 2100,
+    "denial_reason": "out-of-network benefit not available",
+    "rules_version": "1.0",
+    "audit_run_id": "RUN-2026-12-01"
+  },
+  {
+    "record_id": "501R-2023-042",
+    "policy_id": "POL-ECA-9912",
+    "service_date": "2021-05-10",
+    "billed_amount": 7200,
+    "allowed_amount": 2800,
+    "paid_amount": 2800,
+    "denial_reason": null,
+    "rules_version": "1.0",
+    "audit_run_id": "RUN-2026-12-01"
+  }
+]
