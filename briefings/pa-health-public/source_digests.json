@@ -45,11 +45,51 @@
     },
     {
       "path": "briefings/pa-health-public/pa_state_closures_2026_2027.json",
-      "sha256": "997be001ba4e8390290a43196a412229cc0a2af564d21f6b74c02f3dc69cfdbe",
-      "bytes": 824
+      "sha256": "2d0f4d677c0a5731cda604595f8e6fdeb63d54d343fe286eabb56c7173db3b47",
+      "bytes": 1649
     }
   ],
   "url_digests": [
+    {
+      "url": "https://agency.pennie.com/pennies-open-enrollment-deadline-has-been-extended-for-2027-coverage-until-december-22",
+      "content_sha256": "804dc5670ba9da84b060f1b52580d722ab91e23285bb7837af2abf0a0dc8a667",
+      "bytes": 5218,
+      "retrieved_at": "2026-12-26",
+      "note": "Offline proof-of-flow: hash recorded from repo-local snapshot artifact; replace with authoritative saved source capture when available",
+      "source_file_basename": "2026-12-26.snapshot.json"
+    },
+    {
+      "url": "https://pennie.com/whats-new/",
+      "content_sha256": "804dc5670ba9da84b060f1b52580d722ab91e23285bb7837af2abf0a0dc8a667",
+      "bytes": 5218,
+      "retrieved_at": "2026-12-26",
+      "note": "Offline proof-of-flow: hash recorded from repo-local snapshot artifact; replace with authoritative saved source capture when available",
+      "source_file_basename": "2026-12-26.snapshot.json"
+    },
+    {
+      "url": "https://www.cms.gov/newsroom/fact-sheets/contract-year-2027-medicare-advantage-part-d-final-rule",
+      "content_sha256": "804dc5670ba9da84b060f1b52580d722ab91e23285bb7837af2abf0a0dc8a667",
+      "bytes": 5218,
+      "retrieved_at": "2026-12-26",
+      "note": "Offline proof-of-flow: hash recorded from repo-local snapshot artifact; replace with authoritative saved source capture when available",
+      "source_file_basename": "2026-12-26.snapshot.json"
+    },
+    {
+      "url": "https://www.pa.gov/agencies/dhs/newsroom/shapiro-admin-opt-in-to-six-month-hold-harmless-to-help-medicaid",
+      "content_sha256": "804dc5670ba9da84b060f1b52580d722ab91e23285bb7837af2abf0a0dc8a667",
+      "bytes": 5218,
+      "retrieved_at": "2026-12-26",
+      "note": "Offline proof-of-flow: hash recorded from repo-local snapshot artifact; replace with authoritative saved source capture when available",
+      "source_file_basename": "2026-12-26.snapshot.json"
+    },
+    {
+      "url": "https://www.pa.gov/agencies/dhs/resources/chip/eligibility-and-benefits",
+      "content_sha256": "804dc5670ba9da84b060f1b52580d722ab91e23285bb7837af2abf0a0dc8a667",
+      "bytes": 5218,
+      "retrieved_at": "2026-12-26",
+      "note": "Offline proof-of-flow: hash recorded from repo-local snapshot artifact; replace with authoritative saved source capture when available",
+      "source_file_basename": "2026-12-26.snapshot.json"
+    },
     {
       "url": "https://www.pa.gov/agencies/dhs/resources/medicaid/medicaid-changes",
       "content_sha256": "933cb55cefa5cf761ed226857441b165b9c6984877b5942c77a6a86dddfa2753",
@@ -57,6 +97,14 @@
       "retrieved_at": "2026-12-26",
       "note": "Recorded from repo-local briefing artifact (offline proof-of-flow; replace with authoritative saved source capture when available)",
       "source_file_basename": "2026-12-26.md"
+    },
+    {
+      "url": "https://www.pa.gov/agencies/dhs/resources/medicaid/medicaid-toolkit",
+      "content_sha256": "804dc5670ba9da84b060f1b52580d722ab91e23285bb7837af2abf0a0dc8a667",
+      "bytes": 5218,
+      "retrieved_at": "2026-12-26",
+      "note": "Offline proof-of-flow: hash recorded from repo-local snapshot artifact; replace with authoritative saved source capture when available",
+      "source_file_basename": "2026-12-26.snapshot.json"
     }
   ]
 }

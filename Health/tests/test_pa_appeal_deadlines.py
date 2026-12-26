@@ -81,5 +81,17 @@ class TestPaAppealDeadlines(unittest.TestCase):
         o = json.loads(p.stdout)
         self.assertGreaterEqual(o['extra_closures_loaded'], 1)
 
+    def test_pa_day_after_thanksgiving_reference_closure(self):
+        closure = ROOT / 'briefings/pa-health-public/pa_state_closures_2026_2027.json'
+        # 2027-10-27 + 30d = 2027-11-26 (Fri, day after Thanksgiving; PA reference closure) -> rolls to 2027-11-29
+        p = subprocess.run([sys.executable, str(SCRIPT), '--program','MEDICAID_MA','--event','eligibility_appeal','--notice-date','2027-10-27','--roll-forward','business_day','--closures-file',str(closure)], capture_output=True, text=True)
+        self.assertEqual(p.returncode, 0, p.stderr)
+        o = json.loads(p.stdout)
+        self.assertEqual(o['due_date'], '2027-11-26')
+        self.assertEqual(o['due_date_adjusted'], '2027-11-29')
+        p2 = subprocess.run([sys.executable, str(SCRIPT), '--program','MEDICAID_MA','--event','eligibility_appeal','--notice-date','2027-10-27','--roll-forward','business_day'], capture_output=True, text=True)
+        o2 = json.loads(p2.stdout)
+        self.assertEqual(o2['due_date_adjusted'], '2027-11-26')  # without PA dataset, Friday is business day
+
 if __name__ == '__main__':
     unittest.main()
