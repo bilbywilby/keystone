@@ -62,8 +62,18 @@
 - What exact field was missing? (NPI, diagnosis, modifier, COB info, accident info)
 - Was it actually missing or payer processing error?
 **Do next:** Correct and resubmit/appeal with proof.
+**Related:** `Health/fixtures/claim_fixtures_missing_info_denial.json`
 
-## 8) Not covered / benefit exclusion — CO-96
+## 8) Coordination of benefits (COB) / secondary payer
+**What it means:** More than one insurance is involved; wrong order or missing primary EOB can cause denial/underpayment.
+**Check:**
+- Which plan is primary vs secondary?
+- Was primary EOB/RA sent to secondary?
+- Do paid/allowed/patient responsibility amounts reconcile across payers?
+**Do next:** Submit primary EOB to secondary; ask for COB reconsideration.
+**Related:** `Health/fixtures/claim_fixtures_advanced_cob.json`, `Health/fixtures/claim_fixtures_medicare_cob_secondary.json`
+
+## 9) Not covered / benefit exclusion — CO-96
 **What it means:** Payer says service not covered.
 **Check:**
 - Exact exclusion/benefit citation in plan.

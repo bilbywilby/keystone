@@ -18,6 +18,8 @@ JSON fixtures used by schema/CLI/manifest tests.
 - `claim_fixtures_sb1071_coinsurance.json` — PA SB1071 coinsurance discrepancy scenario.
 - `claim_fixtures_clean_pass.json` — clean in-network example with no findings (reconciles).
 - `claim_fixtures_noncovered_denial.json` — non-covered denial (CO-96) example (verify benefit/coding).
+- `claim_fixtures_missing_info_denial.json` — missing-info denial (CO-16) example (correct/resubmit with documentation).
+- `claim_fixtures_medicare_cob_secondary.json` — Medicare primary + secondary COB coordination (reconciled).
 - `fixtures_manifest.json` — byte/sha256 ledger for fixture files (managed by `Health/src/fixtures_manifest_tool.py`).
 
 ## Verify

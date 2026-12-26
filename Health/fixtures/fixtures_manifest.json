@@ -140,6 +140,42 @@
       "sha256_canonical_jcs": "6ec0a1d2dab6d2086cac27781e44ea4cd50fd90c333531a73e9d9bc8cabab1c1"
     },
     {
+      "file": "claim_fixtures_medicare_cob_secondary.json",
+      "fixture_family": "medicare_cob_secondary",
+      "record_count": 1,
+      "byte_length": 2030,
+      "sha256_raw_utf8": "78a0649878808147fcb213aac3ab183ea9d9644371217f5694901b648718cafa",
+      "summary": "Medicare primary + secondary COB coordination example (reconciled; no disputed delta).",
+      "expected_invariants": [
+        "integer-cent strictness (no bool/float)",
+        "chronology ref_ids follow <FAMILY>-COBSEC-EVT-<N> pattern",
+        "primary+secondary paid amounts reconcile to patient responsibility",
+        "findings empty (reconciled coordination)"
+      ],
+      "related_tests": [
+        "Health/tests/test_claim_fixtures_schema.py",
+        "Health/tests/test_claim_fixtures_disk_validation.py"
+      ]
+    },
+    {
+      "file": "claim_fixtures_missing_info_denial.json",
+      "fixture_family": "missing_info_denial",
+      "record_count": 1,
+      "byte_length": 2279,
+      "sha256_raw_utf8": "e7df3bb6c6896d1831a88402f3b1865a1f74da7d1e2b3e9263534a4cef950868",
+      "summary": "Missing-information denial (CO-16) example; correct missing modifier/documentation and resubmit timely.",
+      "expected_invariants": [
+        "integer-cent strictness (no bool/float)",
+        "chronology ref_ids follow <FAMILY>-MI-EVT-<N> pattern",
+        "disputed_delta_cents matches billed_cents for denied amount",
+        "finding cites CO-16 missing-info remediation path"
+      ],
+      "related_tests": [
+        "Health/tests/test_claim_fixtures_schema.py",
+        "Health/tests/test_claim_fixtures_disk_validation.py"
+      ]
+    },
+    {
       "file": "claim_fixtures_multiline.json",
       "fixture_family": "multiline",
       "record_count": 3,

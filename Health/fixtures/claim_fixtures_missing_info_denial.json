@@ -1,0 +1,67 @@
+[
+  {
+    "schema_version": "1.0.0",
+    "generated_utc": "2026-12-26T00:00:00Z",
+    "engine_version": "1.1.0",
+    "rule_pack_version": "2026.1",
+    "record_id": "EXP-2023-001-MI",
+    "metadata": {
+      "claim_fingerprint_sha256": "c1d2e3f4a5b697887766554433221100ffeeddccbbaa99887766554433221100",
+      "hmac_epoch": "2026-12",
+      "jurisdiction": "PA",
+      "payer_id": "PAYER-PA-001",
+      "plan_type": "COMMERCIAL",
+      "record_id": "EXP-2023-001-MI",
+      "fixture_family": "EXP-2023-001"
+    },
+    "claim_summary": {
+      "dos_start": "2025-07-08",
+      "dos_end": "2025-07-08",
+      "pos_code": "11",
+      "network_status": "IN",
+      "billed_cents": 42500,
+      "allowed_cents": 0,
+      "paid_cents": 0,
+      "qpa_or_fmv_cents": 28000,
+      "patient_resp_cents": 0,
+      "disputed_delta_cents": 42500
+    },
+    "chronology": [
+      {
+        "ref_id": "EXP-2023-001-MI-EVT-1",
+        "event_type": "SERVICE_DATE",
+        "event_date": "2025-07-08",
+        "description": "Office service performed; modifier/documentation required by payer."
+      },
+      {
+        "ref_id": "EXP-2023-001-MI-EVT-2",
+        "event_type": "CLAIM_SUBMITTED",
+        "event_date": "2025-07-12",
+        "description": "Claim submitted without required attachment/modifier."
+      },
+      {
+        "ref_id": "EXP-2023-001-MI-EVT-3",
+        "event_type": "DENIAL_RECEIVED",
+        "event_date": "2025-07-28",
+        "description": "Denied CO-16 (claim/service lacks information). Payer requested missing documentation/modifier (N130/M123)."
+      }
+    ],
+    "findings": [
+      {
+        "finding_id": "F-EXP-2023-001-MI-01",
+        "severity": "MEDIUM",
+        "rule_code": "PA_BILLING_ACCURACY_MISSING_INFO",
+        "title": "Missing-information denial requires corrected resubmission (CO-16)",
+        "summary": "Payer denied CO-16 (missing information/documentation/modifier). Verify the exact missing item (N130/M123), correct the claim or attach documentation, and resubmit within timely-filing limits.",
+        "denial_integrity_status": "PASS",
+        "exhibit_ids": [
+          "EX-MI-001",
+          "EX-MI-002"
+        ],
+        "observed_cents": 42500,
+        "threshold_cents": 0,
+        "variance_cents": 42500
+      }
+    ]
+  }
+]

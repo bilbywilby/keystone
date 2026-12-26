@@ -15,6 +15,8 @@ These are safe example files you can practice with.
 | Zero-payment documented | `Health/fixtures/claim_fixtures_zero_payment_doc.json` | $0 paid but denial reason must be clear. |
 | COB/multiline scenarios | `Health/fixtures/claim_fixtures_multiline*.json` / `claim_fixtures_advanced_cob.json` | Coordination of benefits and line-level reconciliation. |
 | Non-covered denial (CO-96) | `Health/fixtures/claim_fixtures_noncovered_denial.json` | Service denied as non-covered; verify plan exclusion/coding/appeal route. |
+| Missing info denial (CO-16) | `Health/fixtures/claim_fixtures_missing_info_denial.json` | Claim missing info/modifier/documentation; correct and resubmit/appeal. |
+| Medicare COB secondary (reconciled) | `Health/fixtures/claim_fixtures_medicare_cob_secondary.json` | Medicare primary + secondary coordination reconciles to patient responsibility. |
 | Clean pass (no issues) | `Health/fixtures/claim_fixtures_clean_pass.json` | Example where amounts reconcile and no findings are listed. |
 
 ## Try one

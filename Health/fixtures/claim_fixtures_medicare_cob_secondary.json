@@ -1,0 +1,57 @@
+[
+  {
+    "schema_version": "1.0.0",
+    "generated_utc": "2026-12-26T00:00:00Z",
+    "engine_version": "1.1.0",
+    "rule_pack_version": "2026.1",
+    "record_id": "EXP-2023-001-COBSEC",
+    "metadata": {
+      "claim_fingerprint_sha256": "d1e2f3a4b5c697887766554433221100ffeeddccbbaa99887766554433221100",
+      "hmac_epoch": "2026-12",
+      "jurisdiction": "PA",
+      "payer_id": "PAYER-MEDICARE-001",
+      "plan_type": "MEDICARE",
+      "record_id": "EXP-2023-001-COBSEC",
+      "fixture_family": "EXP-2023-001"
+    },
+    "claim_summary": {
+      "dos_start": "2025-08-14",
+      "dos_end": "2025-08-14",
+      "pos_code": "11",
+      "network_status": "IN",
+      "billed_cents": 120000,
+      "allowed_cents": 85000,
+      "paid_cents": 80000,
+      "qpa_or_fmv_cents": 85000,
+      "patient_resp_cents": 5000,
+      "disputed_delta_cents": 0
+    },
+    "chronology": [
+      {
+        "ref_id": "EXP-2023-001-COBSEC-EVT-1",
+        "event_type": "SERVICE_DATE",
+        "event_date": "2025-08-14",
+        "description": "Office service performed; patient has Medicare primary and commercial secondary coverage."
+      },
+      {
+        "ref_id": "EXP-2023-001-COBSEC-EVT-2",
+        "event_type": "PRIMARY_ADJUDICATION",
+        "event_date": "2025-08-30",
+        "description": "Medicare primary adjudicated: allowed 85000 cents, paid 68000 cents, patient responsibility 17000 cents (deductible/coinsurance)."
+      },
+      {
+        "ref_id": "EXP-2023-001-COBSEC-EVT-3",
+        "event_type": "SECONDARY_SUBMITTED",
+        "event_date": "2025-09-05",
+        "description": "Claim submitted to secondary payer with primary EOB/RA attached."
+      },
+      {
+        "ref_id": "EXP-2023-001-COBSEC-EVT-4",
+        "event_type": "SECONDARY_ADJUDICATION",
+        "event_date": "2025-09-20",
+        "description": "Secondary payer adjudicated: paid 12000 cents toward remaining patient responsibility; patient owes 5000 cents. OA-23 impact applied per coordination rules."
+      }
+    ],
+    "findings": []
+  }
+]
