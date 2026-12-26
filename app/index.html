@@ -56,6 +56,7 @@
         <button id="downloadBtn" type="button">Download report (.md)</button>
       </div>
       <div id="summary"><p class="muted">No file loaded yet.</p></div>
+      <div id="moneyFlow" style="margin-top:12px;overflow:auto;"></div>
     </div>
 
     <div class="card">
@@ -184,16 +185,37 @@ function summarize(payload) {
 
 function stat(k,v){ return `<div class="stat"><div class="k">${esc(k)}</div><div class="v">${esc(v)}</div></div>`; }
 
+function renderMoneyFlow(data) {
+  const el = document.getElementById('moneyFlow');
+  if (!el) return;
+  const rec = Array.isArray(data) ? data[0] : data;
+  const s = rec && rec.claim_summary;
+  if (!s || !window.__mountMoneyFlowSankey) { el.innerHTML = ''; return; }
+  const vals = ['billed_cents','allowed_cents','paid_cents','patient_resp_cents'];
+  if (!vals.every(k => Number.isInteger(s[k]))) { el.innerHTML = ''; return; }
+  try {
+    window.__mountMoneyFlowSankey(el, {
+      billed: s.billed_cents,
+      allowed: s.allowed_cents,
+      planPaid: s.paid_cents,
+      patientResp: s.patient_resp_cents,
+      disputedCents: Number.isInteger(s.disputed_delta_cents) ? s.disputed_delta_cents : 0
+    }, {width: 760, height: 280});
+  } catch (e) { el.innerHTML = '<p class="muted">Money flow unavailable for this file.</p>'; }
+}
+
 function renderPayload(data, name) {
   const container = document.getElementById('summary');
   if (Array.isArray(data)) {
     if (data.length === 0) { container.innerHTML = '<p class="bad">The file has an empty list.</p>'; return; }
     container.innerHTML = data.map((item, idx) => `<h3>Record ${idx+1}</h3>` + summarize(item)).join('<hr>');
     setLastReport(data, name);
+    renderMoneyFlow(data);
     return;
   }
   container.innerHTML = summarize(data);
   setLastReport(data, name);
+  renderMoneyFlow(data);
 }
 
 document.getElementById('fileInput').addEventListener('change', async (e) => {
@@ -291,6 +313,10 @@ document.getElementById('loadPaste').addEventListener('click', () => {
     status.innerHTML = '<span class="bad">There was a problem reading the JSON.</span>';
   }
 });
+</script>
+<script src="./sankey_delta.js"></script>
+<script>
+  if (window.KeystoneSankey) window.__mountMoneyFlowSankey = window.KeystoneSankey.mountMoneyFlowSankey;
 </script>
 </body>
 </html>
