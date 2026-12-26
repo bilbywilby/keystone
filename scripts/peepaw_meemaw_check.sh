@@ -29,7 +29,16 @@ PYTHONPATH="Health:Health/src" python3 -m unittest discover -s Health/tests -p "
 echo "  [OK] Example claim files look good."
 echo ""
 
-echo "Step 3/3: Checking the main safety guard..."
+echo "Step 3/4: Checking the easy app file..."
+if [ -f "app/index.html" ]; then
+  echo "  [OK] Easy app is here (app/index.html)."
+else
+  echo "  [PROBLEM] app/index.html is missing."
+  exit 1
+fi
+echo ""
+
+echo "Step 4/4: Checking the main safety guard..."
 python3 -m unittest test_manifest_and_leak_guard -v >${TMPDIR:-/tmp}/keystone_guard.txt 2>&1 || {
   echo "  [PROBLEM] Safety guard failed."
   tail -20 ${TMPDIR:-/tmp}/keystone_guard.txt 2>/dev/null || true

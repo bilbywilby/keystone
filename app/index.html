@@ -209,6 +209,19 @@ document.getElementById('loadExample').addEventListener('click', () => {
   document.getElementById('status').innerHTML = '<span class="ok">Example loaded.</span>';
 });
 document.getElementById('printBtn').addEventListener('click', () => window.print());
+document.getElementById('loadPaste').addEventListener('click', () => {
+  const status = document.getElementById('status');
+  const text = document.getElementById('pasteInput').value;
+  if (!text.trim()) { status.innerHTML = '<span class="bad">Paste JSON first.</span>'; return; }
+  try {
+    const data = JSON.parse(text);
+    renderPayload(data);
+    status.innerHTML = '<span class="ok">Pasted JSON loaded.</span> This stayed on your device.';
+  } catch (err) {
+    document.getElementById('summary').innerHTML = '<p class="bad">Could not read pasted JSON.</p><pre>' + esc(err.message) + '</pre>';
+    status.innerHTML = '<span class="bad">There was a problem reading the JSON.</span>';
+  }
+});
 </script>
 </body>
 </html>
