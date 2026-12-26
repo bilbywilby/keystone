@@ -85,3 +85,5 @@ Stdlib-only experimental modules (scaffolded, test-smoke-covered):
 - `Health/src/contradiction_detector.py` — fail-closed contradiction checks (cents mismatch / unresolved hard-block export block)
 - `Health/tests/test_wildcard_scaffold_2.py` — tests for action queue/deadline/contradiction
 - `scripts/action_queue_report.py` — action queue CLI
+- `scripts/check_contradictions.py` — fail-closed contradiction check CLI (claim/ledger/packet)
+- `scripts/reality_pack_runner.sh` — representative real-world case-audit smoke regression runner
