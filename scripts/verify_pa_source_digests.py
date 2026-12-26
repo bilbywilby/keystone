@@ -44,9 +44,25 @@ def sha256_hex(b: bytes) -> str:
     return hashlib.sha256(b).hexdigest()
 
 
+def _collect_snapshot_urls(snapshot_path: Path) -> set[str]:
+    if not snapshot_path.exists() or snapshot_path.is_symlink():
+        return set()
+    obj = json.loads(_read_regular_nofollow(snapshot_path).decode("utf-8"))
+    recs = obj if isinstance(obj, list) else [obj]
+    urls=set()
+    for rec in recs:
+        if not isinstance(rec, dict): continue
+        for src in rec.get("source_urls", []) or []:
+            if isinstance(src, dict) and isinstance(src.get("url"), str):
+                urls.add(src["url"])
+    return urls
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--manifest", default="briefings/pa-health-public/source_digests.json")
+    ap.add_argument("--snapshot", action="append", default=[], help="Snapshot JSON to require url_digests coverage for (repeatable)")
+    ap.add_argument("--require-snapshot-coverage", action="store_true", help="Fail if snapshot source_urls are missing from url_digests")
     args = ap.parse_args(argv)
     manifest = (ROOT / args.manifest).resolve()
     findings = []
@@ -110,7 +126,26 @@ def main(argv=None) -> int:
         if capture_type not in {"proof_of_flow","authoritative_offline_capture"}:
             findings.append({"code":"BAD_CAPTURE_TYPE","message":f"url_digests[{i}] capture_type must be proof_of_flow|authoritative_offline_capture"})
 
-    out = {"ok": len(findings) == 0, "manifest": str(manifest.relative_to(ROOT)) if manifest.is_relative_to(ROOT) else str(manifest), "files_checked": len(files), "url_digests_checked": len(url_digests), "findings": findings}
+    # Optional cross-check: snapshot source_urls covered by url_digests entries.
+    snapshot_paths = [Path(x) for x in (args.snapshot or [])]
+    if not snapshot_paths:
+        default_snap = ROOT / "briefings/pa-health-public/2026-12-26.snapshot.json"
+        if default_snap.exists():
+            snapshot_paths = [default_snap]
+    covered = {e.get("url") for e in url_digests if isinstance(e, dict)}
+    missing_coverage = []
+    for sp in snapshot_paths:
+        try:
+            for url in sorted(_collect_snapshot_urls(sp)):
+                if url not in covered:
+                    missing_coverage.append({"snapshot": str(sp.relative_to(ROOT)) if sp.is_relative_to(ROOT) else str(sp), "url": url})
+        except Exception as e:
+            findings.append({"code":"SNAPSHOT_READ_FAILED","message":f"{sp}: {e}"})
+    if args.require_snapshot_coverage and missing_coverage:
+        for m in missing_coverage:
+            findings.append({"code":"MISSING_URL_DIGEST_COVERAGE","message":f"snapshot source URL missing url_digests entry: {m['url']}", "snapshot": m["snapshot"]})
+
+    out = {"ok": len(findings) == 0, "manifest": str(manifest.relative_to(ROOT)) if manifest.is_relative_to(ROOT) else str(manifest), "files_checked": len(files), "url_digests_checked": len(url_digests), "snapshot_coverage_missing": missing_coverage, "findings": findings}
     print(json.dumps(out, indent=2, ensure_ascii=False))
     return 0 if out["ok"] else 1
 
