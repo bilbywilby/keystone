@@ -37,6 +37,7 @@ targets = [
     "scripts/gate_unknowns_export.py",
     "scripts/compact_unknowns_ledger.py",
     "scripts/promote_pack_check.sh",
+    "scripts/run_case_audit.sh",
     "scripts/hooks/pre-commit",
     "scripts/make_case_folder.sh",
     "scripts/make_report.sh",

@@ -72,3 +72,4 @@ Stdlib-only experimental modules (scaffolded, test-smoke-covered):
 - `Health/tests/test_denial_blocker_matrix.py` — matrix tests
 - `scripts/promote_pack_check.sh` — fail-closed MPFS/GPCI/NCCI pack promotion preflight
 - `app/triage.html` — offline bilingual 48dp+ Top 3 Blockers / Top 3 Variances triage view (linked from app/index.html)
+- `scripts/run_case_audit.sh` — one-command real-world case audit (validate + plain report + optional unknowns gate/VoB prompts + receipt; fail-closed on HARD_BLOCKs)

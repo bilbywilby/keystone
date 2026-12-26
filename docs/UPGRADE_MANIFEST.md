@@ -8,10 +8,10 @@ Policy: Safe upgrades only; no behavior-breaking rewrites; tests/gates must pass
 
 ## Summary
 
-- Scripts inventoried: **30** (all listed below).
+- Scripts inventoried: **31** (all listed below).
 - Key project files inventoried: **204** (all listed below).
 - Safe consistency upgrades applied where needed (headers/umask/links/status tooling).
-- New usable CLIs: `generate_vob_prompts.py`, `gate_unknowns_export.py`, `compact_unknowns_ledger.py`, `promote_pack_check.sh`.
+- New usable CLIs: `generate_vob_prompts.py`, `gate_unknowns_export.py`, `compact_unknowns_ledger.py`, `promote_pack_check.sh`, `run_case_audit.sh`.
 - No destructive mass rewrite of passing engine logic; behavior-preserving changes only.
 
 ## Scripts (all)
@@ -36,6 +36,7 @@ Policy: Safe upgrades only; no behavior-breaking rewrites; tests/gates must pass
 | `scripts/refresh_manifest.sh` | reviewed | Reviewed: header/safety/contract consistent or no safe change needed this pass. |
 | `scripts/replay_pa_audit_deltas.py` | reviewed | Reviewed: header/safety/contract consistent or no safe change needed this pass. |
 | `scripts/run_all_checks.sh` | reviewed | Reviewed: header/safety/contract consistent or no safe change needed this pass. |
+| `scripts/run_case_audit.sh` | upgraded | New one-command real-world case audit (validate+report+optional unknowns gate+VoB prompts+receipt). |
 | `scripts/run_manifest_negative_tests.sh` | reviewed | Reviewed: header/safety/contract consistent or no safe change needed this pass. |
 | `scripts/sync_wiki.sh` | reviewed | Reviewed: header/safety/contract consistent or no safe change needed this pass. |
 | `scripts/test_branch_detection.sh` | upgraded | Added Purpose/Use/Example header (behavior unchanged). |
