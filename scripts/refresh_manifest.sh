@@ -25,6 +25,7 @@ targets = [
     "Health/tests/test_validate_pa_snapshots.py",
     "Health/tests/test_pa_health_briefing_diff.py",
     "Health/tests/test_pa_appeal_deadlines.py",
+    "Health/tests/test_pa_snapshot_schema_consistency.py",
     "Health/tests/test_pa_next_steps.py",
     "Health/tests/test_resources_integrity.py",
     "Health/tests/test_validation_summary.py",

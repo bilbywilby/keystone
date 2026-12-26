@@ -34,5 +34,21 @@ class TestPaAppealDeadlines(unittest.TestCase):
         self.assertEqual(o['due_date'], '2027-02-07')   # Sunday
         self.assertEqual(o['due_date_adjusted'], '2027-02-08')  # Monday
 
+    def test_month_end_clamp_non_leap_and_leap(self):
+        p = subprocess.run([sys.executable, str(SCRIPT), '--program','PENNIE','--event','external_review','--notice-date','2025-10-31'], capture_output=True, text=True)
+        self.assertEqual(p.returncode, 0, p.stderr)
+        self.assertEqual(json.loads(p.stdout)['due_date'], '2026-02-28')
+        p2 = subprocess.run([sys.executable, str(SCRIPT), '--program','PENNIE','--event','external_review','--notice-date','2027-10-31'], capture_output=True, text=True)
+        self.assertEqual(p2.returncode, 0, p2.stderr)
+        self.assertEqual(json.loads(p2.stdout)['due_date'], '2028-02-29')
+
+    def test_observed_holiday_roll_forward(self):
+        # 2027-06-05 + 30d = 2027-07-05 (Independence Day observed, 2027-07-04 is Sunday) => rolls to 2027-07-06
+        p = subprocess.run([sys.executable, str(SCRIPT), '--program','MEDICAID_MA','--event','eligibility_appeal','--notice-date','2027-06-05','--roll-forward','business_day'], capture_output=True, text=True)
+        self.assertEqual(p.returncode, 0, p.stderr)
+        o = json.loads(p.stdout)
+        self.assertEqual(o['due_date'], '2027-07-05')
+        self.assertEqual(o['due_date_adjusted'], '2027-07-06')
+
 if __name__ == '__main__':
     unittest.main()
