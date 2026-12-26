@@ -171,6 +171,44 @@ class PackDiffVerifierTests(unittest.TestCase):
             with self.assertRaises(self.mod.PackDiffError):
                 self.mod.run_verifier(old_dir, new_dir, base / "report.json", self.mod.GateConfig())
 
+    def test_missing_required_table_fails_closed(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            old_dir = base / "old"
+            new_dir = base / "new"
+            write_pack(old_dir, SAMPLE_MPFS, SAMPLE_GPCI, SAMPLE_NCCI)
+            write_pack(new_dir, SAMPLE_MPFS, SAMPLE_GPCI, SAMPLE_NCCI)
+            # remove required table but keep manifest stale -> mismatch or missing
+            (new_dir / "ncci_ptp.jsonl").unlink()
+            with self.assertRaises(self.mod.PackDiffError):
+                self.mod.run_verifier(old_dir, new_dir, base / "report.json", self.mod.GateConfig())
+
+    def test_invalid_hcpcs_rejected(self) -> None:
+        bad = [{**SAMPLE_MPFS[0], "hcpcs_code": "BAD"}]
+        with self.assertRaises(self.mod.PackDiffError):
+            self.mod.index_mpfs(bad)
+
+    def test_gpci_out_of_bounds_rejected(self) -> None:
+        bad = [{**SAMPLE_GPCI[0], "work_gpci": "3.00"}]
+        with self.assertRaises(self.mod.PackDiffError):
+            self.mod.index_gpci(bad)
+
+    def test_negative_rvu_rejected(self) -> None:
+        bad = [{**SAMPLE_MPFS[0], "work_rvu": "-1.0"}]
+        with self.assertRaises(self.mod.PackDiffError):
+            self.mod.index_mpfs(bad)
+
+    def test_nan_decimal_rejected(self) -> None:
+        with self.assertRaises(self.mod.PackDiffError):
+            self.mod.parse_decimal("NaN", "work_rvu")
+        with self.assertRaises(self.mod.PackDiffError):
+            self.mod.parse_decimal("Infinity", "work_rvu")
+
+    def test_duplicate_key_rejected(self) -> None:
+        dup = [SAMPLE_MPFS[0], {**SAMPLE_MPFS[0]}]
+        with self.assertRaises(self.mod.PackDiffError):
+            self.mod.index_mpfs(dup)
+
 
 if __name__ == "__main__":
     unittest.main()

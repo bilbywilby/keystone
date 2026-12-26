@@ -68,6 +68,10 @@ jobs:
             exit "${guard_rc}"
           fi
 
+      - name: Verify GitHub Actions are SHA-pinned
+        run: |
+          sh scripts/check_action_pins.sh
+
       - name: Verify MPFS/GPCI/NCCI PTP pack diff gate
         env:
           PYTHONDONTWRITEBYTECODE: "1"
