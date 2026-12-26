@@ -95,7 +95,7 @@ Pennsylvania’s public and publicly subsidized health coverage operates across 
 
 To keep automated audits deterministic across annual updates, isolate codified citations from mutable policy parameters:
 
-* **Stable Statutory & Regulatory Authorities:** `P.L. 119-21`, `40 P.S. § 991`, `40 P.S. § 991.2164e` (PA Act 146 of 2022), `55 Pa. Code §§ 275.3–275.4`, `42 CFR § 405.942`, `42 CFR § 435.916`, `45 CFR § 147.136`, `45 CFR Part 149`, `45 CFR §§ 155.500–155.555`, `29 U.S.C. § 1132`. *(Note: Do **not** cite `45 CFR § 155.1025` for external review; use `45 CFR § 147.136`.)*
+* **Stable Statutory & Regulatory Authorities:** `P.L. 119-21`, `40 P.S. § 991`, `40 P.S. § 991.2164e` (PA Act 146 of 2022), `55 Pa. Code §§ 275.3–275.4`, `42 CFR § 405.942`, `42 CFR § 435.916`, `45 CFR § 147.136`, `45 CFR Part 149`, `45 CFR §§ 155.500–155.555`, `29 U.S.C. § 1132`. *(Note: For external review, use `45 CFR § 147.136` / `40 P.S. § 991.2164e`; do not use an unpinned citation.)*
 * **Mutable Thresholds (version by `effective_date`):** FPL dollar charts, OEP/SEP cutoffs, 2027 hold-harmless window dates (`2027-01-01` to `2027-06-30`), Medicare Level 5 AIC (`$1,960` vs. `$2,000`), and MCO/carrier directories.
 
 ---

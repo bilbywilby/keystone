@@ -3,7 +3,8 @@
 
 Purpose:
   Prevent briefing drift: enforce dated/latest parity (bytes/SHA-256), validate the
-  canonical dated snapshot JSON, and ensure key 2027 EN/ES/threshold markers remain.
+  canonical dated snapshot JSON, ensure key 2027 EN/ES/threshold markers remain,
+  and flag lifecycle/expired hold-harmless windows.
 Use case:
   python3 scripts/check_pa_briefing.py --as-of 2026-12-26
 """
@@ -37,6 +38,9 @@ REQUIRED_MARKERS = (
     "45 CFR § 147.136",
     "$2,000** for requests filed on/after **January 1, 2027**",
     "Sobre Rosado",
+)
+BANNED_MARKERS = (
+    "45 CFR § 155.1025",  # unpinned for external review context; use 45 CFR § 147.136 / 40 P.S. § 991.2164e
 )
 
 
@@ -82,6 +86,59 @@ def _check_parity(dated: Path, latest: Path, label: str, findings: list[dict]) -
     return dated_bytes
 
 
+def _snapshot_threshold_markers(records: list[dict]) -> list[str]:
+    """Derive deterministic markdown markers from canonical snapshot parameters."""
+    markers: list[str] = []
+    for rec in records:
+        params = rec.get("parameters") if isinstance(rec.get("parameters"), dict) else {}
+        sid = rec.get("snapshot_id")
+        if rec.get("program") == "MEDICAID_MA" and rec.get("effective_date") == "2027-01-01":
+            if params.get("retroactive_months_expansion") == 1:
+                markers.append("1 month** for expansion adults")
+            if params.get("retroactive_months_other") == 2:
+                markers.append("2 months** for other Medicaid recipients")
+            if params.get("work_hours_per_month") == 80:
+                markers.append("80 hours/month")
+        if sid == "medicare-2027-level5-aic" and params.get("level5_aic_usd") == 2000:
+            markers.append("$2,000** for requests filed on/after **January 1, 2027**")
+        if rec.get("status") == "HOLD_HARMLESS":
+            if rec.get("expiration_date") == "2027-06-30":
+                markers.append("2027-06-30")
+            if rec.get("enforcement_start_date") == "2027-07-01":
+                markers.append("July 1, 2027")
+    # de-dupe preserve order
+    out = []
+    seen = set()
+    for m in markers:
+        if m not in seen:
+            seen.add(m); out.append(m)
+    return out
+
+
+def _lifecycle_findings(records: list[dict], as_of: dt.date) -> list[dict]:
+    findings: list[dict] = []
+    for rec in records:
+        sid = str(rec.get("snapshot_id", "<missing>"))
+        status = rec.get("status")
+        exp = rec.get("expiration_date")
+        enf = rec.get("enforcement_start_date")
+        if status == "HOLD_HARMLESS" and isinstance(exp, str):
+            try:
+                exp_d = dt.date.fromisoformat(exp)
+            except ValueError:
+                continue
+            if as_of > exp_d:
+                findings.append({"code": "HOLD_HARMLESS_WINDOW_ELAPSED", "severity": "WARN", "file": sid, "message": f"hold-harmless expired on {exp} (as_of {as_of.isoformat()}); verify transition to enforcement/ACTIVE state"})
+        if isinstance(enf, str):
+            try:
+                enf_d = dt.date.fromisoformat(enf)
+            except ValueError:
+                continue
+            if as_of >= enf_d and status == "HOLD_HARMLESS":
+                findings.append({"code": "ENFORCEMENT_DATE_REACHED", "severity": "WARN", "file": sid, "message": f"enforcement_start_date {enf} reached but status is HOLD_HARMLESS; verify lifecycle transition"})
+    return findings
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--as-of", default="2026-12-26")
@@ -90,7 +147,7 @@ def main(argv=None) -> int:
     args = ap.parse_args(argv)
 
     try:
-        dt.date.fromisoformat(args.as_of)
+        as_of = dt.date.fromisoformat(args.as_of)
     except ValueError:
         print(json.dumps({"valid": False, "error": f"invalid --as-of: {args.as_of}"}, indent=2))
         return 2
@@ -114,6 +171,7 @@ def main(argv=None) -> int:
 
     # 2) Validate only the canonical dated snapshot so duplicate-ID detection stays intact.
     validator = ROOT / "scripts" / "validate_pa_snapshots.py"
+    snap_records: list[dict] = []
     if validator.is_file() and dated_snap.exists() and not any(f["severity"] == "ERROR" and f["code"] in {"READ_FAILED", "PARITY_MISMATCH"} for f in findings):
         cmd = [sys.executable, str(validator), str(dated_snap), "--as-of", args.as_of, "--max-age-days", str(args.max_age_days)]
         proc = subprocess.run(cmd, capture_output=True, text=True)
@@ -127,18 +185,34 @@ def main(argv=None) -> int:
             for f in payload.get("findings", []):
                 if f.get("severity") == "WARN":
                     findings.append(f)
+        # Load records for derived checks (already parity-checked as regular file).
+        try:
+            raw = json.loads(_read_regular_nofollow(dated_snap).decode("utf-8"))
+            snap_records = raw if isinstance(raw, list) else [raw]
+        except Exception:
+            pass
 
-    # 3) Required EN/ES + threshold markers in canonical markdown.
+    # 3) Lifecycle warnings (effective-date/hold-harmless transitions).
+    findings.extend(_lifecycle_findings(snap_records, as_of))
+
+    # 4) Required EN/ES + threshold markers in canonical markdown (static + snapshot-derived).
     if md_bytes:
         md_text = md_bytes.decode("utf-8", errors="replace")
-        for marker in REQUIRED_MARKERS:
+        markers = list(REQUIRED_MARKERS)
+        for m in _snapshot_threshold_markers(snap_records):
+            if m not in markers:
+                markers.append(m)
+        for marker in markers:
             if marker not in md_text:
                 findings.append({"code": "MISSING_MARKER", "severity": "ERROR", "file": str(dated_md.relative_to(ROOT)), "message": f"missing required marker: {marker}"})
+        for banned in BANNED_MARKERS:
+            if banned in md_text:
+                findings.append({"code": "BANNED_CITATION", "severity": "ERROR", "file": str(dated_md.relative_to(ROOT)), "message": f"banned/unpinned citation present: {banned}"})
 
     valid = not any(f.get("severity") == "ERROR" for f in findings)
     out = {
         "valid": valid,
-        "as_of": args.as_of,
+        "as_of": as_of.isoformat(),
         "files_checked": [str(p.relative_to(ROOT)) if p.is_relative_to(ROOT) else str(p) for p in files_checked],
         "findings": findings,
     }
