@@ -386,5 +386,47 @@ class TestFixturesManifestTool(unittest.TestCase):
         self.assertEqual(receipt["entries"], 1)
         self.assertEqual(stderr_buf.getvalue(), "")
 
+
+    def test_verify_fails_when_manifest_entries_unsorted(self) -> None:
+        _write_fixture(self.fixtures_dir, "claim_fixtures_b.json", [{"id": "b"}])
+        _write_fixture(self.fixtures_dir, "claim_fixtures_a.json", [{"id": "a"}])
+        manifest = _base_manifest([
+            {
+                "file": "claim_fixtures_b.json",
+                "fixture_family": "b",
+                "record_count": 1,
+                "sha256_raw_utf8": "0" * 64,
+                "byte_length": 0,
+                "summary": "b",
+                "expected_invariants": ["record_count == 1"],
+            },
+            {
+                "file": "claim_fixtures_a.json",
+                "fixture_family": "a",
+                "record_count": 1,
+                "sha256_raw_utf8": "0" * 64,
+                "byte_length": 0,
+                "summary": "a",
+                "expected_invariants": ["record_count == 1"],
+            },
+        ])
+        key = "entries" if "entries" in manifest else "fixtures"
+        raw_a = (self.fixtures_dir / "claim_fixtures_a.json").read_bytes()
+        raw_b = (self.fixtures_dir / "claim_fixtures_b.json").read_bytes()
+        manifest[key][0]["sha256_raw_utf8"] = hashlib.sha256(raw_b).hexdigest()
+        manifest[key][0]["byte_length"] = len(raw_b)
+        manifest[key][1]["sha256_raw_utf8"] = hashlib.sha256(raw_a).hexdigest()
+        manifest[key][1]["byte_length"] = len(raw_a)
+        self.manifest_path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+        stdout_buf = io.StringIO()
+        stderr_buf = io.StringIO()
+        with redirect_stdout(stdout_buf), redirect_stderr(stderr_buf):
+            rc = TOOL.main(["--fixtures-dir", str(self.fixtures_dir), "--manifest", str(self.manifest_path), "verify", "--json"])
+        self.assertEqual(rc, 1)
+        receipt = json.loads(stdout_buf.getvalue())
+        self.assertFalse(receipt["ok"])
+        self.assertTrue(any("sorted" in e.get("message", "") for e in receipt["errors"]))
+
+
 if __name__ == "__main__":
     unittest.main()

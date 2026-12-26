@@ -434,6 +434,11 @@ def validate_manifest(fixtures_dir: Path, manifest_path: Path, check_canonical: 
 
         _schema_family_record_id_checks(entry, parsed, schema, issues, rel_file)
 
+    # Deterministic ordering
+    names = [e.get("file") for e in entries if isinstance(e, dict) and isinstance(e.get("file"), str)]
+    if names != sorted(names):
+        add(entries_key, "entries must be sorted by file name (run populate to normalize)")
+
     # Orphan/missing-on-disk detection (only claim_fixtures*.json, exclude manifest itself)
     try:
         disk_fixtures = _list_disk_fixtures(fixtures_dir)
