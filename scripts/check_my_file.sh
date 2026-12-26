@@ -2,6 +2,9 @@
 set -eu
 umask 077
 
+# Purpose: Validate one JSON file and print a plain-English summary (safe, no PHI).
+# Use case: "I have one claim/bill JSON file — tell me what it means."
+# Example: sh scripts/check_my_file.sh Health/fixtures/claim_fixtures_missing_info_denial.json
 REPO_ROOT="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
 cd "$REPO_ROOT"
 

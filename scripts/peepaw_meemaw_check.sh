@@ -2,6 +2,9 @@
 set -eu
 umask 077
 
+# Purpose: One-command friendly check (runs key checks + plain-English output).
+# Use case: "Just make sure this works" for Peepaw/Meemaw.
+# Example: sh scripts/peepaw_meemaw_check.sh
 REPO_ROOT="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
 cd "$REPO_ROOT"
 TMPDIR="${TMPDIR:-/tmp}"

@@ -2,6 +2,9 @@
 set -eu
 umask 077
 
+# Purpose: Create a safe case folder (input/notes/summary) for one claim.
+# Use case: "I want to organize one real-world dispute without mixing files."
+# Example: sh scripts/make_case_folder.sh "my-claim-2026" Health/fixtures/claim_fixtures_sample.json
 REPO_ROOT="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
 
 if [ $# -lt 1 ]; then

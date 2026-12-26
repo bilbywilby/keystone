@@ -76,3 +76,11 @@ See: `Health/resources/appeal_checklist_reference.json` and `Health/resources/ca
 ## More help
 - `docs/USE_CASES.md` — real-world step-by-step examples
 - `docs/FILE_GUIDE.md` — what each file is for
+## Common errors (quick fixes)
+- **"command not found: python3"** — install Python 3, then run the command again.
+- **"No such file"** — check the path. Run commands from the repo root (`Keystone Health/`).
+- **JSON error / "invalid JSON"** — the file may have a missing comma/quote. Use a sample fixture first to confirm the tool works.
+- **"FAIL" or exit code 2** — integrity/input problem (bad manifest, tampered file, bad format). Fix the input; do not trust the result.
+- **"No diff/violations" but numbers look wrong** — the tool only checks what the file contains. Confirm the source EOB/bill values.
+- **Worried about privacy** — do not paste SSNs, full DOBs, member IDs, or addresses. Use de-identified data.
+

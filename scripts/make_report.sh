@@ -2,6 +2,9 @@
 set -eu
 umask 077
 
+# Purpose: Create a printable plain-English Markdown report from a JSON file.
+# Use case: "I need something to print/share with family or keep in my case folder."
+# Example: sh scripts/make_report.sh Health/fixtures/claim_fixtures_nsa_emergency.json /tmp/report.md
 REPO_ROOT="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
 cd "$REPO_ROOT"
 

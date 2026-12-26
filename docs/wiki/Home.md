@@ -30,6 +30,7 @@ Welcome. This wiki explains Keystone Health in plain language and technical deta
 
 ## Technical
 - [Project Map](Project-Map.md)
+- [File Guide](File-Guide.md)
 - [Integrity and Safety](Integrity-and-Safety.md)
 - [Fixtures and Resources](Fixtures-and-Resources.md)
 - [CLI and Scripts](CLI-and-Scripts.md)

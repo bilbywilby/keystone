@@ -2,6 +2,9 @@
 set -eu
 umask 077
 
+# Purpose: Validate all fixture JSON files (audit-output + raw claim input).
+# Use case: Maintainer check before commit/CI.
+# Example: sh scripts/validate_all_fixtures.sh
 REPO_ROOT="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
 cd "$REPO_ROOT"
 
