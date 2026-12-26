@@ -13,6 +13,9 @@ Zero-dependency Python (stdlib-only) toolkit for forensic medical-claim audit wo
 
 ## Quick start
 ```sh
+# one-command maintainer fold-in (checks + tests + wiki validation)
+sh scripts/fold_all_in.sh
+
 # verify fixture manifest (read-only)
 python3 Health/src/fixtures_manifest_tool.py verify --json
 

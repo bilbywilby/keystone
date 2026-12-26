@@ -25,6 +25,7 @@ targets = [
     ".github/workflows/fixtures_manifest_gate.yml",
     "scripts/check_action_pins.sh",
     "scripts/check_my_file.sh",
+    "scripts/fold_all_in.sh",
     "scripts/hooks/pre-commit",
     "scripts/make_case_folder.sh",
     "scripts/make_report.sh",

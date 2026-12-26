@@ -1,20 +1,31 @@
 # Contributing
 
-## Guardrails
-- Stdlib-only Python (no new runtime dependencies).
-- Keep JSON fixtures/resources strict JSON (no comments/BOM).
-- Use integer cents for money (`*_cents`); no float money.
-- Preserve deterministic outputs and existing contracts/tests.
+Thanks for helping improve Keystone Health.
 
-## Local checks (before commit/push)
+## Safety rules (required)
+- **No PHI** in issues, commits, fixtures, logs, or screenshots (no SSNs, full DOBs, member IDs, addresses, phone/email).
+- **No secrets** (tokens/keys/passwords).
+- Keep changes **stdlib-only** (no new dependencies).
+- Money is **integer cents** only (`*_cents`); no float money.
+- JSON fixtures/resources must be strict JSON (no BOM, no duplicate keys, no comments).
+
+## Before opening a PR / pushing
+Run:
 ```sh
-python3 Health/src/fixtures_manifest_tool.py verify --json
-sh scripts/verify_manifest_gate.sh
-PYTHONPATH="Health:Health/src" python3 -m unittest discover -s Health/tests -p "test_*.py" -v
-python3 -m unittest test_manifest_and_leak_guard -v
+PYTHONDONTWRITEBYTECODE=1 sh scripts/run_all_checks.sh
 ```
 
-If you change tracked gate/manifest artifacts, refresh ledger:
+If you changed guarded files/manifests, refresh locally:
 ```sh
 sh scripts/refresh_manifest.sh
 ```
+
+## Good contributions
+- Schema-valid real-world fixtures (de-identified) + tests + golden-matrix updates
+- Plain-language docs for Peepaw/Meemaw
+- Fail-closed validation/gate hardening
+- Deterministic, auditable reports
+
+## Commit style
+- Small, focused commits
+- Include evidence (tests/gate output summary)

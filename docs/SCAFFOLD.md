@@ -1,0 +1,27 @@
+# Project Scaffold
+
+## One-command entry points
+| Command | Purpose |
+|---|---|
+| `sh scripts/peepaw_meemaw_check.sh` | Friendly plain-English check |
+| `sh scripts/fold_all_in.sh` | Full maintainer fold-in (validate fixtures, manifest verify, negative tests, unit tests, guard, wiki validation) |
+| `PYTHONDONTWRITEBYTECODE=1 sh scripts/run_all_checks.sh` | Full integrity gate |
+| `sh scripts/refresh_manifest.sh` | Refresh `MANIFEST.sha256` for guarded artifacts (local only) |
+
+## Directory map
+- `Health/src/` — stdlib-only engine/tools
+- `Health/tests/` — unittest suites
+- `Health/fixtures/` — JSON fixtures + fixture manifest
+- `Health/resources/` — references/templates/playbooks
+- `scripts/` — operational scripts (all tracked scripts are manifest-guarded)
+- `docs/` + `docs/wiki/` — guides and wiki source
+- `app/` — offline browser UI
+- `.github/workflows/` — read-only CI gates
+
+## Fold-in checklist (when adding files)
+1. Add code/doc/fixture.
+2. Add/update tests (and golden matrix if fixture scenario).
+3. Run `sh scripts/fold_all_in.sh`.
+4. If guarded artifacts changed: `sh scripts/fold_all_in.sh --refresh-manifest` (or `sh scripts/refresh_manifest.sh`).
+5. Run `PYTHONDONTWRITEBYTECODE=1 sh scripts/run_all_checks.sh`.
+6. Commit with evidence.
