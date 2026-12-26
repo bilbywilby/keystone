@@ -1,81 +1,178 @@
 #!/usr/bin/env python3
-"""Diff two PA health briefing markdown or snapshot JSON files (stdlib-only).
+"""Zero-dependency diff generator for PA public health JSON/briefing snapshots.
 
 Purpose:
-  Produce a compact, reviewable changelog between dated briefing artifacts.
+  Emit a deterministic Markdown changelog between two snapshot JSON files.
 Use case:
-  python3 scripts/pa_health_briefing_diff.py briefings/pa-health-public/2026-12-01.md briefings/pa-health-public/2026-12-26.md
-  python3 scripts/pa_health_briefing_diff.py old.snapshot.json new.snapshot.json --json
+  python3 scripts/pa_health_briefing_diff.py snapshots/2026-12-25.json snapshots/2026-12-26.json
 """
 
 from __future__ import annotations
 
 import argparse
-import difflib
 import json
+import sys
 from pathlib import Path
+from typing import Any
+
+# Fields ignored as noisy metadata unless --include-metadata is passed
+METADATA_FIELDS = frozenset({"verified_date", "retrieved_at"})
 
 
-def _read_text(path: Path) -> str:
+def _load_snapshots(path: Path) -> dict[str, dict[str, Any]]:
     if path.is_symlink():
-        raise ValueError(f"refusing symlink: {path}")
-    return path.read_text(encoding="utf-8")
+        raise SystemExit(f"Refusing symlinked path: {path}")
+    raw = json.loads(path.read_text(encoding="utf-8"))
+    records = raw if isinstance(raw, list) else [raw]
+    indexed: dict[str, dict[str, Any]] = {}
+    for rec in records:
+        if not isinstance(rec, dict) or "snapshot_id" not in rec:
+            raise SystemExit(f"Invalid snapshot object in {path} (missing snapshot_id)")
+        snap_id = str(rec["snapshot_id"])
+        if snap_id in indexed:
+            raise SystemExit(f"Duplicate snapshot_id '{snap_id}' in {path}")
+        indexed[snap_id] = rec
+    return indexed
 
 
-def _normalize_snapshot(text: str) -> str:
-    obj = json.loads(text)
-    return json.dumps(obj, indent=2, sort_keys=True, ensure_ascii=False) + "\n"
-
-
-def main(argv=None) -> int:
-    ap = argparse.ArgumentParser()
-    ap.add_argument("old")
-    ap.add_argument("new")
-    ap.add_argument("--json", action="store_true", help="Emit machine-readable diff summary")
-    ap.add_argument("--context", type=int, default=3)
-    args = ap.parse_args(argv)
-
-    old_p, new_p = Path(args.old), Path(args.new)
-    try:
-        old_t = _read_text(old_p)
-        new_t = _read_text(new_p)
-        if old_p.suffix == ".json" or new_p.suffix == ".json":
-            old_t = _normalize_snapshot(old_t)
-            new_t = _normalize_snapshot(new_t)
-    except Exception as e:
-        msg = str(e)
-        if args.json:
-            print(json.dumps({"ok": False, "error": msg}, indent=2))
-        else:
-            print(f"ERROR: {msg}")
-        return 2
-
-    old_lines = old_t.splitlines(keepends=True)
-    new_lines = new_t.splitlines(keepends=True)
-    diff = list(difflib.unified_diff(old_lines, new_lines, fromfile=str(old_p), tofile=str(new_p), n=args.context))
-    added = sum(1 for l in diff if l.startswith('+') and not l.startswith('+++'))
-    removed = sum(1 for l in diff if l.startswith('-') and not l.startswith('---'))
-    summary = {
-        "ok": True,
-        "old": str(old_p),
-        "new": str(new_p),
-        "changed": bool(diff),
-        "added_lines": added,
-        "removed_lines": removed,
-    }
-    if args.json:
-        summary["diff"] = "".join(diff)
-        print(json.dumps(summary, indent=2, ensure_ascii=False))
+def _flatten(obj: Any, prefix: str = "", include_metadata: bool = False) -> dict[str, Any]:
+    out: dict[str, Any] = {}
+    if isinstance(obj, dict):
+        for key in sorted(obj.keys()):
+            if not include_metadata and key in METADATA_FIELDS:
+                continue
+            path = f"{prefix}.{key}" if prefix else key
+            val = obj[key]
+            if isinstance(val, dict):
+                out.update(_flatten(val, path, include_metadata))
+            else:
+                out[path] = val
     else:
-        print(f"old: {old_p}")
-        print(f"new: {new_p}")
-        print(f"changed: {summary['changed']} (+{added}/-{removed})")
-        if diff:
-            print("---")
-            sys.stdout.write("".join(diff))
+        out[prefix] = obj
+    return out
+
+
+def _fmt_val(val: Any) -> str:
+    if isinstance(val, list):
+        return f"`{json.dumps(val, ensure_ascii=False, sort_keys=True)}`"
+    if val is None:
+        return "`null`"
+    return f"`{val}`"
+
+
+def diff_snapshots(
+    old_map: dict[str, dict[str, Any]],
+    new_map: dict[str, dict[str, Any]],
+    include_metadata: bool = False,
+) -> dict[str, Any]:
+    old_ids = set(old_map.keys())
+    new_ids = set(new_map.keys())
+
+    added = sorted(new_ids - old_ids)
+    removed = sorted(old_ids - new_ids)
+    modified: dict[str, list[tuple[str, Any, Any]]] = {}
+
+    for snap_id in sorted(old_ids & new_ids):
+        old_flat = _flatten(old_map[snap_id], include_metadata=include_metadata)
+        new_flat = _flatten(new_map[snap_id], include_metadata=include_metadata)
+        all_keys = sorted(set(old_flat.keys()) | set(new_flat.keys()))
+        changes: list[tuple[str, Any, Any]] = []
+        for key in all_keys:
+            ov = old_flat.get(key, "<missing>")
+            nv = new_flat.get(key, "<missing>")
+            if ov != nv:
+                changes.append((key, ov, nv))
+        if changes:
+            modified[snap_id] = changes
+
+    return {"added": added, "removed": removed, "modified": modified}
+
+
+def render_markdown(
+    diff: dict[str, Any],
+    old_map: dict[str, dict[str, Any]],
+    new_map: dict[str, dict[str, Any]],
+    old_label: str,
+    new_label: str,
+) -> str:
+    lines: list[str] = [
+        f"### PA Health Snapshot Changelog (`{old_label}` -> `{new_label}`)",
+        "",
+    ]
+
+    if not diff["added"] and not diff["removed"] and not diff["modified"]:
+        lines.append("No substantive rule or threshold changes detected.")
+        return "\n".join(lines) + "\n"
+
+    lines.append(
+        f"- **Added:** {len(diff['added'])} | **Modified:** {len(diff['modified'])} | **Removed:** {len(diff['removed'])}"
+    )
+    lines.append("")
+
+    if diff["added"]:
+        lines.append("#### Added")
+        for snap_id in diff["added"]:
+            rec = new_map[snap_id]
+            lines.append(
+                f"- `{snap_id}` ({rec.get('program', 'UNKNOWN')}, effective `{rec.get('effective_date', 'n/a')}`): {rec.get('title', '')}"
+            )
+        lines.append("")
+
+    if diff["modified"]:
+        lines.append("#### Modified")
+        for snap_id, changes in diff["modified"].items():
+            rec = new_map[snap_id]
+            lines.append(f"- `{snap_id}` ({rec.get('program', 'UNKNOWN')})")
+            for key, ov, nv in changes:
+                lines.append(f"  - `{key}`: {_fmt_val(ov)} -> {_fmt_val(nv)}")
+        lines.append("")
+
+    if diff["removed"]:
+        lines.append("#### Removed")
+        for snap_id in diff["removed"]:
+            rec = old_map[snap_id]
+            lines.append(f"- `{snap_id}` ({rec.get('program', 'UNKNOWN')}): {rec.get('title', '')}")
+        lines.append("")
+
+    return "\n".join(lines)
+
+
+def main(argv: list[str]) -> int:
+    parser = argparse.ArgumentParser(
+        description="Diff two PA health JSON snapshots and emit a Markdown changelog block."
+    )
+    parser.add_argument("old_snapshot", type=Path, help="Previous snapshot JSON file")
+    parser.add_argument("new_snapshot", type=Path, help="New snapshot JSON file")
+    parser.add_argument(
+        "--include-metadata",
+        action="store_true",
+        help="Include verified_date and retrieved_at changes",
+    )
+    parser.add_argument(
+        "--exit-code",
+        action="store_true",
+        help="Exit with code 2 if any changes are detected (useful for CI gates)",
+    )
+    args = parser.parse_args(argv)
+
+    old_map = _load_snapshots(args.old_snapshot)
+    new_map = _load_snapshots(args.new_snapshot)
+    diff = diff_snapshots(old_map, new_map, include_metadata=args.include_metadata)
+
+    md = render_markdown(
+        diff,
+        old_map,
+        new_map,
+        str(args.old_snapshot),
+        str(args.new_snapshot),
+    )
+    print(md, end="")
+
+    has_changes = bool(diff["added"] or diff["removed"] or diff["modified"])
+    if args.exit_code and has_changes:
+        return 2
     return 0
 
 
 if __name__ == "__main__":
-    import sys
-    raise SystemExit(main())
+    raise SystemExit(main(sys.argv[1:]))

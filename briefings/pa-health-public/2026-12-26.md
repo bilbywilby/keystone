@@ -117,3 +117,43 @@ To keep automated audits deterministic across annual updates, isolate codified c
 13. GovInfo — Public Law 119-21 (H.R. 1): `https://www.govinfo.gov/link/plaw/119/public/21`
 14. eCFR — `45 CFR § 147.136` (Internal Appeals & External Review): `https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-B/part-147/subpart-B/section-147.136`
 15. eCFR — `45 CFR Part 149` (No Surprises Act): `https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-B/part-149`
+
+## 9. Bilingual Quick-Reference Glossary (EN / ES)
+
+This table translates the core Pennsylvania public health insurance, 2027 compliance, and appeal terms into plain-language Spanish equivalents for households reviewing pink DHS renewal envelopes, MCO denial notices, or Pennie determinations.
+
+| English Term | Spanish Equivalent (*Español*) | Plain-Language Meaning (*Definición sencilla*) |
+| :--- | :--- | :--- |
+| **Aid Paid Pending** | **Ayuda Pagada Pendiente** (continuación de beneficios) | Keeping current Medicaid/MA coverage active while your appeal is pending. You must file **before** the action effective date listed on the notice. |
+| **Hold-Harmless Phase** | **Período de Gracia / Sin Penalización** | The six-month PA DHS transition window (**Jan 1–Jun 30, 2027**) where missed work/community-engagement reporting will not trigger adverse disenrollment. |
+| **Work & Community Engagement** | **Requisitos de Trabajo y Participación Comunitaria** | Starting **Jan 1, 2027**, the **80 hours/month** rule for non-exempt Medicaid expansion adults (ages 19–64), with exemptions for caregivers, disability, pregnancy, or medical frailty. |
+| **Six-Month Redetermination** | **Renovación / Redeterminación Cada Seis Meses** | Shift from annual to semiannual eligibility renewals for expansion adults following their first 2027 renewal. |
+| **Pink Envelope (DHS Renewal)** | **Sobre Rosado (Paquete de Renovación de DHS)** | Official PA DHS renewal notice mailed via USPS; ignoring it risks procedural termination even if you still qualify. |
+| **Missed Renewal Reopening** | **Reapertura por Renovación Omitida** | **90-day** window after termination to submit a late renewal packet without filing a brand-new application (`42 CFR § 435.916`). |
+| **Notice Date vs. Receipt Date** | **Fecha del Aviso vs. Fecha de Recepción** | PA DHS appeals count from the **written notice date**; Original Medicare appeals presume mail receipt **5 days** after the notice date (`42 CFR § 405.942`). |
+| **External Grievance Review** | **Revisión Externa de Quejas** | Independent review process for **Medicaid/MA and CHIP** medical denials via the MCO/DHS (**not** the commercial PID portal). |
+| **PID External Review** | **Revisión Externa del Departamento de Seguros (PID)** | Independent review for **Pennie / commercial** plans within **4 months** of a Final Adverse Benefit Determination (`40 P.S. § 991.2164e`). |
+| **Special Enrollment Period (SEP)** | **Período Especial de Inscripción (SEP)** | A limited window outside Open Enrollment (typically **60 days**) to enroll in Pennie after losing MA/CHIP or experiencing another qualifying life event. |
+| **Advance Premium Tax Credit (APTC)** | **Crédito Fiscal Anticipado para Primas (APTC)** | Up-front federal subsidy lowering monthly Pennie premiums; excess amounts must be reconciled on your federal tax return with **no statutory repayment cap** starting tax year 2026. |
+| **Amount in Controversy (AIC)** | **Monto en Disputa (AIC)** | Minimum dollar value required to escalate a Medicare appeal (**$200** for Level 3 ALJ; **$2,000** for Level 5 Federal Court on/after Jan 1, 2027). |
+
+---
+
+## 10. MA / CHIP-to-Pennie Special Enrollment Period (SEP) Handoff
+
+When a household loses Pennsylvania Medicaid (MA) or CHIP coverage—including procedural closures for missed renewals or post-**July 1, 2027** work-requirement disenrollments—the transition to **Pennie** follows a strict **60-day** Special Enrollment Period (SEP) clock:
+
+| Handoff Step | Timeline / Rule | Action Required |
+| :--- | :--- | :--- |
+| **1. Identify Loss-of-Coverage Trigger** | **60 days before** *or* **60 days after** coverage end date | Confirm the exact **termination effective date** on the PA DHS notice (do not confuse with the notice mail date). Loss of minimum essential coverage qualifies for a Pennie SEP. |
+| **2. Verify Automatic Account Transfer** | Within days of DHS closure | PA DHS electronically transmits ineligible MA/CHIP cases to **Pennie**; log in at `pennie.com` or call `1-844-844-8040` rather than waiting for paper mail. |
+| **3. Check 90-Day MA Reopening First** | Up to **90 days** post-termination (`42 CFR § 435.916`) | If coverage ended solely because a **pink renewal envelope** was missed, submitting the renewal packet to DHS (`compass.state.pa.us` / `1-866-550-4355`) can reopen MA directly without paying Pennie premiums. |
+| **4. Upload Proof & Select Plan** | Within the **60-day** SEP window | If ineligible for MA/CHIP, submit the DHS termination notice to Pennie (if requested), compare **Silver** CSR tiers if income is eligible, and select a plan to avoid a gap. |
+| **5. Account for 2027 APTC Rules** | Tax year 2026+ reconciliation | Verify household income conservatively before accepting **APTC**, since excess-repayment caps are repealed under `P.L. 119-21`. Confirm non-citizen eligibility if applicable (limited in 2027 to LPRs, Cuban/Haitian entrants, and COFA migrants). |
+| **6. Dual-Track Appeal Safeguard** | **30 days** from DHS notice date | If you believe DHS terminated MA/CHIP in error, file a **DHS Fair Hearing** (and request **Aid Paid Pending** before the effective date) **and** monitor your Pennie SEP clock simultaneously so you do not miss the 60-day backup window. |
+
+### Spanish Quick-Notice Summary (*Resumen Rápido para Familias*)
+> **¿Perdió Medicaid (MA) o CHIP en Pensilvania?**  
+> * Si perdió cobertura por no entregar su **sobre rosado de renovación**, tiene **90 días** para enviarlo a DHS y reabrir su caso en `compass.state.pa.us` o al `1-866-550-4355`.  
+> * Si ya no califica para MA/CHIP, tiene **60 días** antes o después de la fecha en que termina su cobertura para inscribirse en un plan de **Pennie** (`pennie.com` o `1-844-844-8040`).  
+> * Si cree que DHS cometió un error, apele dentro de los **30 días** a partir de la fecha del aviso. Para mantener su cobertura activa durante la apelación (*Ayuda Pagada Pendiente*), debe presentarla **antes** de la fecha efectiva de cancelación.
