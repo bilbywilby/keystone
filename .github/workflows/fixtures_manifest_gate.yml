@@ -68,6 +68,13 @@ jobs:
             exit "${guard_rc}"
           fi
 
+      - name: Run full Health test suite
+        env:
+          PYTHONPATH: ${{ github.workspace }}:${{ github.workspace }}/Health/src
+        run: |
+          set -euo pipefail
+          python3 -m unittest discover -s Health/tests -p "test_*.py" -v
+
       - name: Upload scratch diagnostics on failure
         if: failure()
         uses: actions/upload-artifact@v4
