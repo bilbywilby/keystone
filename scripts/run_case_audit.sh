@@ -33,6 +33,8 @@ RECEIPT="$OUT_DIR/receipt.json"
 VOB_JSON="$OUT_DIR/vob_prompts.json"
 VOB_MD="$OUT_DIR/vob_prompts.md"
 GATE_JSON="$OUT_DIR/unknowns_gate.json"
+CHECKLIST_MD="$OUT_DIR/evidence_checklist.md"
+ACTION_QUEUE_JSON="$OUT_DIR/action_queue.json"
 
 echo "== Keystone case audit =="
 echo "claim: $CLAIM"
@@ -53,7 +55,11 @@ if [ -n "$UNKNOWNS" ]; then
   echo "ok: gate receipt -> $GATE_JSON (exit=$GATE_RC)"
   python3 scripts/generate_vob_prompts.py --ledger "$UNKNOWNS" --format json --out "$VOB_JSON"
   python3 scripts/generate_vob_prompts.py --ledger "$UNKNOWNS" --format md --out "$VOB_MD"
+  python3 scripts/make_case_evidence_checklist.py --ledger "$UNKNOWNS" --out "$CHECKLIST_MD"
+  python3 scripts/action_queue_report.py --ledger "$UNKNOWNS" --out "$ACTION_QUEUE_JSON"
   echo "ok: vob prompts -> $VOB_JSON / $VOB_MD"
+  echo "ok: checklist -> $CHECKLIST_MD"
+  echo "ok: action queue -> $ACTION_QUEUE_JSON"
 else
   echo ""
   echo "[2/3] Unknowns gate + VoB prompts (skipped: no --unknowns ledger)"
@@ -85,6 +91,8 @@ BUNDLE_ARGS="--out-dir $BUNDLE_DIR --file report=$REPORT --file receipt=$RECEIPT
 [ -f "$GATE_JSON" ] && BUNDLE_ARGS="$BUNDLE_ARGS --file gate=$GATE_JSON"
 [ -f "$VOB_JSON" ] && BUNDLE_ARGS="$BUNDLE_ARGS --file vob_json=$VOB_JSON"
 [ -f "$VOB_MD" ] && BUNDLE_ARGS="$BUNDLE_ARGS --file vob_md=$VOB_MD"
+[ -f "$CHECKLIST_MD" ] && BUNDLE_ARGS="$BUNDLE_ARGS --file checklist=$CHECKLIST_MD"
+[ -f "$ACTION_QUEUE_JSON" ] && BUNDLE_ARGS="$BUNDLE_ARGS --file action_queue=$ACTION_QUEUE_JSON"
 # shellcheck disable=SC2086
 python3 scripts/build_case_bundle.py $BUNDLE_ARGS --note "keystone case audit bundle" >/dev/null
 echo "ok: bundle -> $BUNDLE_DIR/bundle_manifest.json"
