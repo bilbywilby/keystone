@@ -65,7 +65,8 @@ sh scripts/refresh_manifest.sh
 sh scripts/run_all_checks.sh
 ```
 
-For plain-language instructions, see `START_HERE.md`.
+For plain-language instructions, see `START_HERE.md`.  
+For a full "what everything is" map, see `EXPLAINED_FOR_FAMILY.md` and `PROJECT_GUIDE.md`.
 
 
 ## Safety / scope

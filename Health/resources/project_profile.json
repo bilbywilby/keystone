@@ -1,0 +1,31 @@
+{
+  "resource": "project_profile",
+  "version": "1.0.0",
+  "project": "Keystone Health Forensic Audit Engine",
+  "owner": "bilbywilby",
+  "repo": "https://github.com/bilbywilby/keystone",
+  "default_branch": "master",
+  "status": "active",
+  "primary_users": ["Peepaw", "Meemaw", "family caregivers", "audit operators"],
+  "safety": {
+    "no_phi": true,
+    "no_secrets": true,
+    "stdlib_only": true,
+    "integer_cents_only": true
+  },
+  "entry_points": {
+    "easy_check": "sh scripts/peepaw_meemaw_check.sh",
+    "check_one_file": "sh scripts/check_my_file.sh YOUR_FILE.json",
+    "plain_english_summary": "python3 Health/src/plain_english_summary.py <audit_json>",
+    "validate_audit_json": "python3 Health/src/validate_audit_json.py --json <audit_json>",
+    "full_checks": "sh scripts/run_all_checks.sh"
+  },
+  "docs": [
+    "START_HERE.md",
+    "EXPLAINED_FOR_FAMILY.md",
+    "PROJECT_GUIDE.md",
+    "README.md",
+    "CONTRIBUTING.md",
+    "SECURITY.md"
+  ]
+}

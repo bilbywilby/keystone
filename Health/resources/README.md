@@ -14,6 +14,7 @@ Reference data used for fixture design, validation rules, and audit scenarios. T
 - `appeal_checklist_reference.json` — operational appeal/IDR evidence checklist reference.
 - `case_intake_template.json` — de-identified case intake template (no real PHI/PII).
 - `common_words_plain_english.json` — plain-English explanations of common bill/insurance words.
+- `project_profile.json` — machine-readable project/profile state (entry points, safety, status).
 
 ## Usage
 ```sh
