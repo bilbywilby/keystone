@@ -88,6 +88,7 @@ targets = [
     "scripts/verify_pack_diff.py",
     "scripts/verify_sync_script.sh",
     "scripts/verify_wiki.sh",
+    "scripts/check_wiki_links.py",
 ]
 existing = {}
 manifest_file = root / 'MANIFEST.sha256'
