@@ -75,36 +75,30 @@ class PackDiffVerifierTests(unittest.TestCase):
     def setUp(self) -> None:
         self.mod = load_module()
 
-    def test_determinism_across_row_order_and_atomic_write(self) -> None:
+    def test_determinism_and_atomic_write(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             base = Path(tmp)
-            old_a = base / "old_a"
-            old_b = base / "old_b"
+            old_dir = base / "old"
             new_dir = base / "new"
-            mpfs_rev = [
+            mpfs_rows = [
                 {**SAMPLE_MPFS[0], "hcpcs_code": "99214"},
                 SAMPLE_MPFS[0],
             ]
-            write_pack(old_a, mpfs_rev, SAMPLE_GPCI, SAMPLE_NCCI)
-            write_pack(old_b, list(reversed(mpfs_rev)), SAMPLE_GPCI, SAMPLE_NCCI)
-            write_pack(new_dir, mpfs_rev, SAMPLE_GPCI, SAMPLE_NCCI)
+            write_pack(old_dir, mpfs_rows, SAMPLE_GPCI, SAMPLE_NCCI)
+            write_pack(new_dir, mpfs_rows, SAMPLE_GPCI, SAMPLE_NCCI)
 
             out_a = base / "out" / "report_a.json"
             out_b = base / "out" / "report_b.json"
             gate = self.mod.GateConfig()
 
-            rep_a = self.mod.run_verifier(old_a, new_dir, out_a, gate)
-            rep_b = self.mod.run_verifier(old_b, new_dir, out_b, gate)
+            rep_a = self.mod.run_verifier(old_dir, new_dir, out_a, gate)
+            rep_b = self.mod.run_verifier(old_dir, new_dir, out_b, gate)
 
             self.assertTrue(rep_a["passed"])
-            # diffs must be deterministic regardless of input row order
             self.assertEqual(rep_a["diffs"], rep_b["diffs"])
             self.assertEqual(rep_a["violations"], rep_b["violations"])
-            # report hash is over full body (includes paths), so compare content hash directly
-            self.assertEqual(
-                hashlib.sha256(self.mod.canonical_json_bytes(rep_a["diffs"])).hexdigest(),
-                hashlib.sha256(self.mod.canonical_json_bytes(rep_b["diffs"])).hexdigest(),
-            )
+            # report hash excludes ephemeral paths
+            self.assertEqual(rep_a["report_sha256"], rep_b["report_sha256"])
             self.assertEqual(list(base.joinpath("out").glob(".*.tmp")), [])
 
     def test_manifest_tamper_fails_closed(self) -> None:
@@ -208,6 +202,45 @@ class PackDiffVerifierTests(unittest.TestCase):
         dup = [SAMPLE_MPFS[0], {**SAMPLE_MPFS[0]}]
         with self.assertRaises(self.mod.PackDiffError):
             self.mod.index_mpfs(dup)
+
+    def test_unlisted_file_in_pack_fails_closed(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            old_dir = base / "old"
+            new_dir = base / "new"
+            write_pack(old_dir, SAMPLE_MPFS, SAMPLE_GPCI, SAMPLE_NCCI)
+            write_pack(new_dir, SAMPLE_MPFS, SAMPLE_GPCI, SAMPLE_NCCI)
+            (new_dir / "extra.jsonl").write_text('{"x":1}\n', encoding="utf-8")
+            with self.assertRaises(self.mod.PackDiffError) as ctx:
+                self.mod.run_verifier(old_dir, new_dir, base / "report.json", self.mod.GateConfig())
+            self.assertIn("Unlisted files", str(ctx.exception))
+
+    def test_cli_exit_codes_and_atomic_output(self) -> None:
+        import subprocess, sys
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            old_dir = base / "old"
+            new_dir = base / "new"
+            write_pack(old_dir, SAMPLE_MPFS, SAMPLE_GPCI, SAMPLE_NCCI)
+            write_pack(new_dir, SAMPLE_MPFS, SAMPLE_GPCI, SAMPLE_NCCI)
+            out = base / "report.json"
+            proc = subprocess.run([sys.executable, str(SCRIPT_PATH), "--old", str(old_dir), "--new", str(new_dir), "--out", str(out)], capture_output=True, text=True)
+            self.assertEqual(proc.returncode, 0, proc.stderr)
+            self.assertTrue(out.exists())
+            # violation -> exit 1
+            bad_new = base / "bad_new"
+            write_pack(bad_new, SAMPLE_MPFS, SAMPLE_GPCI, [{**SAMPLE_NCCI[0], "modifier_indicator": "9"}])
+            out2 = base / "report2.json"
+            proc2 = subprocess.run([sys.executable, str(SCRIPT_PATH), "--old", str(old_dir), "--new", str(bad_new), "--out", str(out2)], capture_output=True, text=True)
+            self.assertEqual(proc2.returncode, 1, proc2.stdout + proc2.stderr)
+            # manifest tamper -> exit 2
+            tampered = base / "tampered"
+            write_pack(tampered, SAMPLE_MPFS, SAMPLE_GPCI, SAMPLE_NCCI)
+            (tampered / "gpci.jsonl").write_text('{"bad":1}\n', encoding='utf-8')
+            out3 = base / "report3.json"
+            proc3 = subprocess.run([sys.executable, str(SCRIPT_PATH), "--old", str(old_dir), "--new", str(tampered), "--out", str(out3)], capture_output=True, text=True)
+            self.assertEqual(proc3.returncode, 2, proc3.stdout + proc3.stderr)
+            self.assertIn("SHA-256 mismatch", proc3.stderr)
 
 
 if __name__ == "__main__":

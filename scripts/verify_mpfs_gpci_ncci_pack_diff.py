@@ -103,6 +103,16 @@ def atomic_write_bytes(target: Path, data: bytes, mode: int = 0o600) -> None:
         raise
 
 
+def _reject_unsafe_relpath(rel_name: str) -> None:
+    if not isinstance(rel_name, str) or not rel_name:
+        raise PackDiffError("Invalid manifest path")
+    if rel_name.startswith("/") or "\\" in rel_name:
+        raise PackDiffError(f"Unsafe manifest path: {rel_name!r}")
+    parts = Path(rel_name).parts
+    if any(part in ("", ".", "..") for part in parts):
+        raise PackDiffError(f"Unsafe manifest path: {rel_name!r}")
+
+
 def verify_pack_manifest(pack_dir: Path) -> dict[str, str]:
     if pack_dir.is_symlink() or not pack_dir.is_dir():
         raise PackDiffError(f"Invalid pack directory: {pack_dir}")
@@ -114,7 +124,8 @@ def verify_pack_manifest(pack_dir: Path) -> dict[str, str]:
         raise PackDiffError(f"Malformed pack.manifest.json in {pack_dir}")
     files_map: dict[str, str] = {}
     for rel_name, expected in raw["files"].items():
-        if not isinstance(rel_name, str) or not isinstance(expected, str):
+        _reject_unsafe_relpath(rel_name)
+        if not isinstance(expected, str):
             raise PackDiffError(f"Invalid manifest entry in {pack_dir}")
         candidate = pack_dir / rel_name
         actual = sha256_file(candidate)
@@ -124,7 +135,22 @@ def verify_pack_manifest(pack_dir: Path) -> dict[str, str]:
     for req in REQUIRED_FILES:
         if req not in files_map:
             raise PackDiffError(f"Missing required table {req} in {pack_dir}/pack.manifest.json")
-    return files_map
+    # Both directions: no unlisted files in pack dir (except manifest itself).
+    actual_files = set()
+    for p in pack_dir.iterdir():
+        if p.name == "pack.manifest.json":
+            continue
+        if p.is_symlink() or not p.is_file():
+            raise PackDiffError(f"Unexpected non-regular/symlinked entry in pack: {p.name}")
+        actual_files.add(p.name)
+    declared = set(files_map.keys())
+    unlisted = sorted(actual_files - declared)
+    missing = sorted(declared - actual_files)
+    if unlisted:
+        raise PackDiffError(f"Unlisted files in pack: {unlisted}")
+    if missing:
+        raise PackDiffError(f"Declared files missing from pack: {missing}")
+    return dict(sorted(files_map.items()))
 
 
 def load_jsonl(path: Path) -> list[dict[str, Any]]:
@@ -395,7 +421,14 @@ def run_verifier(
         "violations": violations,
         "passed": len(violations) == 0,
     }
-    report_sha256 = hashlib.sha256(canonical_json_bytes(report_body)).hexdigest()
+    hash_payload = {
+        "old_pack": {"files_sha256": old_hashes},
+        "new_pack": {"files_sha256": new_hashes},
+        "diffs": diffs,
+        "violations": violations,
+        "passed": len(violations) == 0,
+    }
+    report_sha256 = hashlib.sha256(canonical_json_bytes(hash_payload)).hexdigest()
     report = {**report_body, "report_sha256": report_sha256}
 
     encoded = (json.dumps(report, indent=2, sort_keys=True) + "\n").encode("utf-8")
