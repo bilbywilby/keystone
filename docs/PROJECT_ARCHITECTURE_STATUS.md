@@ -11,7 +11,7 @@ Evidence: commands shown in "Verification Evidence" section.
 
 - **Repo:** `bilbywilby/keystone` (local workspace: `Keystone Health`)
 - **Branch:** `master` (clean working tree at time of this snapshot)
-- **HEAD:** `ee737ba` (`test: add adversarial mutation cases for unknowns ledger JSONL`)
+- **HEAD (snapshot):** `ee737ba` (this doc added at `eb48010`) (`test: add adversarial mutation cases for unknowns ledger JSONL`)
 - **Remote:** `origin https://github.com/bilbywilby/keystone.git` (fetch/push)
 - **Platform/runtime:** Python stdlib-only core/tools; no network in core audit tools; no new deps.
 - **Gates:** `PYTHONDONTWRITEBYTECODE=1 sh scripts/run_all_checks.sh` => `ALL CHECKS PASSED` (local)
@@ -209,7 +209,7 @@ PYTHONDONTWRITEBYTECODE=1 PYTHONPATH="Health:Health/src" python3 -m unittest Hea
 > This section is a maintainer snapshot (repo-local evidence + known GitHub facts). Update after pushes/releases.
 
 ### Tracked state (verified locally)
-- **HEAD:** `ee737ba`
+- **HEAD (snapshot):** `ee737ba` (this doc added at `eb48010`)
 - **Branch:** `master`
 - **Working tree:** clean
 - **Remote:** `origin https://github.com/bilbywilby/keystone.git`
