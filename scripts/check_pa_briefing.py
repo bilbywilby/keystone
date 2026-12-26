@@ -217,6 +217,18 @@ def main(argv=None) -> int:
             if banned in md_text:
                 findings.append({"code": "BANNED_CITATION", "severity": "ERROR", "file": str(dated_md.relative_to(ROOT)), "message": f"banned/unpinned citation present: {banned}"})
 
+    # 5) Source digest manifest verification (no-network).
+    dig = ROOT / "scripts" / "verify_pa_source_digests.py"
+    if dig.is_file():
+        cmd = [sys.executable, str(dig), "--manifest", str(ROOT / "briefings/pa-health-public/source_digests.json"), "--require-snapshot-coverage"]
+        proc = subprocess.run(cmd, capture_output=True, text=True)
+        try:
+            dobj = json.loads(proc.stdout or "{}")
+        except json.JSONDecodeError:
+            dobj = {"ok": False, "error": "digest verifier returned non-JSON"}
+        if proc.returncode != 0 or not dobj.get("ok", False):
+            findings.append({"code":"SOURCE_DIGEST_VERIFICATION_FAILED","severity":"ERROR","file":"briefings/pa-health-public/source_digests.json","message":"verify_pa_source_digests.py failed","detail":dobj})
+
     valid = not any(f.get("severity") == "ERROR" for f in findings)
     out = {
         "valid": valid,
