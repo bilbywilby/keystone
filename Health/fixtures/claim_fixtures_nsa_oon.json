@@ -1,0 +1,78 @@
+[
+  {
+    "schema_version": "1.0.0",
+    "generated_utc": "2026-12-26T00:00:00Z",
+    "engine_version": "1.1.0",
+    "rule_pack_version": "2026.1",
+    "record_id": "EXP-2023-001-NSA",
+    "metadata": {
+      "claim_fingerprint_sha256": "d7e8f90123456789abcdef0123456789abcdef0123456789abcdef0123456789",
+      "hmac_epoch": "2026-12",
+      "jurisdiction": "PA",
+      "payer_id": "PAYER-PA-NSA-001",
+      "plan_type": "COMMERCIAL",
+      "record_id": "EXP-2023-001-NSA",
+      "fixture_family": "EXP-2023-001"
+    },
+    "claim_summary": {
+      "dos_start": "2025-04-18",
+      "dos_end": "2025-04-18",
+      "pos_code": "23",
+      "network_status": "OON",
+      "billed_cents": 480000,
+      "allowed_cents": 210000,
+      "paid_cents": 168000,
+      "qpa_or_fmv_cents": 210000,
+      "patient_resp_cents": 42000,
+      "disputed_delta_cents": 270000
+    },
+    "chronology": [
+      {
+        "ref_id": "EXP-2023-001-NSA-EVT-1",
+        "event_type": "SERVICE_DATE",
+        "event_date": "2025-04-18",
+        "description": "Emergency department out-of-network service (NSA-covered scenario)."
+      },
+      {
+        "ref_id": "EXP-2023-001-NSA-EVT-2",
+        "event_type": "EOB_RECEIVED",
+        "event_date": "2025-05-10",
+        "description": "EOB shows OON balance billed to patient above in-network cost-sharing."
+      },
+      {
+        "ref_id": "EXP-2023-001-NSA-EVT-3",
+        "event_type": "DISPUTE_NOTICE",
+        "event_date": "2025-05-20",
+        "description": "Patient disputes balance bill; requests NSA cost-sharing calculation and QPA basis."
+      }
+    ],
+    "findings": [
+      {
+        "finding_id": "F-EXP-2023-001-NSA-01",
+        "severity": "HIGH",
+        "rule_code": "NSA_45CFR149_BALANCE_BILL",
+        "title": "Potential NSA balance-billing violation (OON emergency)",
+        "summary": "OON emergency claim shows patient billed beyond in-network cost-sharing parameters; verify QPA, notice/consent exceptions, and plan cost-sharing limits under NSA.",
+        "statute_citation": "45 C.F.R. Part 149 (No Surprises Act)",
+        "denial_integrity_status": "PASS",
+        "observed_cents": 312000,
+        "threshold_cents": 42000,
+        "variance_cents": 270000,
+        "benchmark_or_method": "QPA/in-network cost-sharing comparison",
+        "line_items": [
+          {
+            "line_id": "L1",
+            "cpt_or_hcpcs": "99285",
+            "units": 1,
+            "billed_cents": 480000,
+            "allowed_cents": 210000,
+            "paid_cents": 168000,
+            "patient_resp_cents": 42000
+          }
+        ],
+        "exhibit_ids": ["EX-NSA-001", "EX-NSA-002"],
+        "required_action": "Request QPA disclosure and recalculate patient responsibility to NSA-compliant in-network cost sharing; pause balance billing pending review."
+      }
+    ]
+  }
+]

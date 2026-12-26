@@ -185,6 +185,42 @@
         "Health/tests/test_claim_fixtures_schema.py",
         "Health/tests/test_claim_fixtures_disk_validation.py"
       ]
+    },
+    {
+      "file": "claim_fixtures_501r_eca.json",
+      "fixture_family": "501r_eca",
+      "record_count": 1,
+      "byte_length": 2878,
+      "sha256_raw_utf8": "df5a9ebbb74f839e7a052328bd925a00b057c2c65f42ac1b92a3d2af13862591",
+      "summary": "501(r) extraordinary collection action (ECA) scenario with FAP timeline breach indicators before collection.",
+      "expected_invariants": [
+        "integer-cent strictness (no bool/float)",
+        "chronology ref_ids follow <FAMILY>-501R-EVT-<N> pattern",
+        "self-pay/outpatient context with ECA timeline evidence",
+        "denial_integrity_status PASS with documented 501(r) rationale"
+      ],
+      "related_tests": [
+        "Health/tests/test_claim_fixtures_schema.py",
+        "Health/tests/test_claim_fixtures_disk_validation.py"
+      ]
+    },
+    {
+      "file": "claim_fixtures_nsa_oon.json",
+      "fixture_family": "nsa_oon",
+      "record_count": 1,
+      "byte_length": 2834,
+      "sha256_raw_utf8": "880ba746dd68517f8665b046a3474953722fccd0c64643746a2cb9694e248952",
+      "summary": "No Surprises Act OON emergency balance-billing scenario (NSA_45CFR149_BALANCE_BILL) with QPA/cost-sharing dispute.",
+      "expected_invariants": [
+        "integer-cent strictness (no bool/float)",
+        "chronology ref_ids follow <FAMILY>-NSA-EVT-<N> pattern",
+        "network_status OON with disputed_delta_cents > 0",
+        "denial_integrity_status PASS with documented NSA rationale"
+      ],
+      "related_tests": [
+        "Health/tests/test_claim_fixtures_schema.py",
+        "Health/tests/test_claim_fixtures_disk_validation.py"
+      ]
     }
   ]
 }

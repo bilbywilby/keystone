@@ -39,6 +39,11 @@ python3 -m src.cli_driver appeal-packet fixtures/claim_fixtures.json -o /tmp/out
 - Deterministic fixture manifest (`sha256_raw_utf8`, `byte_length`) with atomic writes.
 - `MANIFEST.sha256` ledger + `test_manifest_and_leak_guard.py`.
 - Pre-commit hook: `.git/hooks/pre-commit` (or tracked `scripts/hooks/pre-commit`).
+- CI: read-only manifest/guard gate + full `Health/tests` suite (`.github/workflows/fixtures_manifest_gate.yml`).
+
+## Real-world resources
+See `Health/resources/` for PA/NSA/501(r)/FDCPA references, CPT/modifier and CARC/RARC examples, NCCI PTP examples, denial scenarios, appeal checklist, and a de-identified case intake template.
+
 
 ## Safety / scope
 This project is for audit-engineering and data-quality workflows. It is not legal or medical advice. Validate outputs against source records and applicable regulations before use.

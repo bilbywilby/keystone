@@ -1,0 +1,81 @@
+[
+  {
+    "schema_version": "1.0.0",
+    "generated_utc": "2026-12-26T00:00:00Z",
+    "engine_version": "1.1.0",
+    "rule_pack_version": "2026.1",
+    "record_id": "EXP-2023-001-501R",
+    "metadata": {
+      "claim_fingerprint_sha256": "0023773ef7fbee3390f609ef81b3a8aaac1149f07ff195f7379812162086d19a",
+      "hmac_epoch": "2026-12",
+      "jurisdiction": "PA",
+      "payer_id": "HOSPITAL-501R-001",
+      "plan_type": "SELF_PAY",
+      "record_id": "EXP-2023-001-501R",
+      "fixture_family": "EXP-2023-001"
+    },
+    "claim_summary": {
+      "dos_start": "2025-02-14",
+      "dos_end": "2025-02-14",
+      "pos_code": "22",
+      "network_status": "OON",
+      "billed_cents": 125000,
+      "allowed_cents": 75000,
+      "paid_cents": 0,
+      "qpa_or_fmv_cents": 75000,
+      "patient_resp_cents": 125000,
+      "disputed_delta_cents": 125000
+    },
+    "chronology": [
+      {
+        "ref_id": "EXP-2023-001-501R-EVT-1",
+        "event_type": "SERVICE_DATE",
+        "event_date": "2025-02-14",
+        "description": "Hospital outpatient service for uninsured/self-pay patient."
+      },
+      {
+        "ref_id": "EXP-2023-001-501R-EVT-2",
+        "event_type": "BILL_ISSUED",
+        "event_date": "2025-03-01",
+        "description": "First post-discharge bill issued; FAP/plain-language summary not documented as provided."
+      },
+      {
+        "ref_id": "EXP-2023-001-501R-EVT-3",
+        "event_type": "ECA_NOTICE",
+        "event_date": "2025-04-20",
+        "description": "Collection referral initiated before 120-day FAP application period elapsed (potential ECA)."
+      }
+    ],
+    "findings": [
+      {
+        "finding_id": "F-EXP-2023-001-501R-01",
+        "severity": "HIGH",
+        "rule_code": "IRS_501R_ECA_BREACH",
+        "title": "Potential 501(r) extraordinary collection action before FAP process",
+        "summary": "Collection activity appears initiated before the 120-day notification/application window completed and without documented FAP screening; verify 501(r) policy compliance before ECA.",
+        "statute_citation": "26 U.S.C. § 501(r); 26 C.F.R. § 1.501(r)-6",
+        "denial_integrity_status": "PASS",
+        "observed_cents": 125000,
+        "threshold_cents": 0,
+        "variance_cents": 125000,
+        "benchmark_or_method": "501(r) FAP/ECA timeline review",
+        "line_items": [
+          {
+            "line_id": "L1",
+            "cpt_or_hcpcs": "99283",
+            "units": 1,
+            "billed_cents": 125000,
+            "allowed_cents": 75000,
+            "paid_cents": 0,
+            "patient_resp_cents": 125000
+          }
+        ],
+        "exhibit_ids": [
+          "EX-501R-001",
+          "EX-501R-002"
+        ],
+        "required_action": "Suspend extraordinary collection actions, provide FAP notice/application, and determine eligibility before further collection."
+      }
+    ]
+  }
+]

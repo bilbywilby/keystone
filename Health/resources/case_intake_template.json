@@ -1,0 +1,46 @@
+{
+  "resource": "case_intake_template",
+  "version": "1.0.0",
+  "disclaimer": "Template only. Do not include real PHI/PII in shared fixtures. Use de-identified/synthetic values.",
+  "case": {
+    "case_id": "CASE-YYYY-0001",
+    "jurisdiction": "PA",
+    "payer": {
+      "name": "Example Health Plan",
+      "payer_id": "PAYER-PA-001",
+      "plan_type": "COMMERCIAL"
+    },
+    "patient": {
+      "patient_token": "deidentified-token-only",
+      "dob": null,
+      "zip": null
+    },
+    "claim": {
+      "claim_number": "CLM-0001",
+      "dos_start": "YYYY-MM-DD",
+      "dos_end": "YYYY-MM-DD",
+      "pos_code": "11",
+      "network_status": "IN",
+      "billed_cents": 0,
+      "allowed_cents": 0,
+      "paid_cents": 0,
+      "patient_resp_cents": 0
+    },
+    "denial": {
+      "denied": false,
+      "denial_date": null,
+      "carc_codes": [],
+      "rarc_codes": [],
+      "denial_reason_text": ""
+    },
+    "evidence": {
+      "eob_or_835": false,
+      "itemized_bill": false,
+      "medical_record": false,
+      "prior_auth": false,
+      "appeal_letter": false,
+      "proof_of_submission": false
+    },
+    "notes": "Describe dispute, requested remedy, and deadlines."
+  }
+}

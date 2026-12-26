@@ -12,6 +12,7 @@ Reference data used for fixture design, validation rules, and audit scenarios. T
 - `sample_eob_835_reference.json` — synthetic EOB/835-style reference example (no PHI).
 - `ncci_ptp_reference.json` — illustrative NCCI PTP-style edit pair examples.
 - `appeal_checklist_reference.json` — operational appeal/IDR evidence checklist reference.
+- `case_intake_template.json` — de-identified case intake template (no real PHI/PII).
 
 ## Usage
 ```sh
