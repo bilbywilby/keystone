@@ -70,6 +70,8 @@ class GateConfig:
     allow_ncci_downgrades: bool = False
 
 
+# --- Parsing / normalization (fail-closed) ---
+
 def parse_decimal(value: Any, field: str, *, allow_none: bool = False) -> Decimal | None:
     if value is None and allow_none:
         return None
@@ -97,6 +99,8 @@ def normalize_hcpcs(value: Any, field: str) -> str:
         raise PackDiffError(f"Invalid HCPCS/CPT code for {field}: {value!r}")
     return code
 
+
+# --- Canonical hashing / atomic IO ---
 
 def canonical_json_bytes(payload: Any) -> bytes:
     return json.dumps(payload, sort_keys=True, separators=(",", ":")).encode("utf-8")
@@ -154,6 +158,8 @@ def atomic_write_bytes(target: Path, data: bytes, mode: int = 0o600) -> None:
             pass
         raise
 
+
+# --- Manifest integrity (both directions, symlink-safe) ---
 
 def _reject_unsafe_relpath(rel_name: str) -> None:
     if not isinstance(rel_name, str) or not rel_name:
@@ -227,6 +233,8 @@ def _json_object_no_dupes(s: str, *, where: str) -> dict[str, Any]:
     return obj
 
 
+# --- JSONL loading (BOM/duplicate-key/line-number errors) ---
+
 def load_jsonl(path: Path) -> list[dict[str, Any]]:
     rows: list[dict[str, Any]] = []
     with path.open("r", encoding="utf-8") as fh:
@@ -251,6 +259,8 @@ def pct_change(old: Decimal, new: Decimal) -> str | None:
     pct = ((new - old) / abs(old)) * Decimal("100")
     return str(pct.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP))
 
+
+# --- Domain indexing (natural keys, strict schema/Decimal bounds) ---
 
 def index_mpfs(rows: list[dict[str, Any]]) -> dict[str, dict[str, str]]:
     out: dict[str, dict[str, str]] = {}
@@ -332,6 +342,8 @@ def index_ncci(rows: list[dict[str, Any]]) -> dict[str, dict[str, str]]:
         }
     return out
 
+
+# --- Deterministic diff + gate evaluation ---
 
 def diff_tables(
     old_map: dict[str, dict[str, str]],
@@ -462,6 +474,8 @@ def evaluate_gates(
     return violations
 
 
+# --- Orchestration / report contract ---
+
 def run_verifier(
     old_dir: Path,
     new_dir: Path,
@@ -512,6 +526,8 @@ def run_verifier(
     atomic_write_bytes(out_path, encoded, mode=0o600)
     return report
 
+
+# --- CLI ---
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="Verify MPFS, GPCI, and NCCI PTP pack diffs.")

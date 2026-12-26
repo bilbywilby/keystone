@@ -72,3 +72,7 @@ See: `Health/resources/appeal_checklist_reference.json` and `Health/resources/ca
 - Do **not** share Social Security numbers, full DOB, or full medical records in public.
 - Use the template in `Health/resources/case_intake_template.json` with de-identified info.
 - If a bill looks wrong, keep copies and contact the provider/payer for a written explanation.
+
+## More help
+- `docs/USE_CASES.md` — real-world step-by-step examples
+- `docs/FILE_GUIDE.md` — what each file is for

@@ -1,4 +1,10 @@
 #!/bin/sh
+# run_all_checks.sh — full local integrity gate (stdlib-only, read-only checks).
+# Purpose: one command for maintainers before commit/push.
+# Runs: manifest gate + full Health unit tests + manifest/leak guard + wiki validation.
+# Exit: non-zero on any failure (fail closed).
+# Example:
+#   PYTHONDONTWRITEBYTECODE=1 sh scripts/run_all_checks.sh
 set -eu
 umask 077
 
