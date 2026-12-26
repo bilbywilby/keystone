@@ -16,6 +16,7 @@ root = Path('.')
 targets = [
     "LICENSE",
     "briefings/pa-health-public/pa_health_snapshot.schema.json",
+    "briefings/pa-health-public/source_digests.json",
     "Health/fixtures/fixtures_manifest.json",
     "Health/src/fixtures_manifest_tool.py",
     "Health/src/validation_summary.py",
@@ -27,6 +28,7 @@ targets = [
     "Health/tests/test_pa_appeal_deadlines.py",
     "Health/tests/test_pa_snapshot_schema_consistency.py",
     "Health/tests/test_check_tracked_path_allowlist.py",
+    "Health/tests/test_verify_pa_source_digests.py",
     "Health/tests/test_pa_next_steps.py",
     "Health/tests/test_resources_integrity.py",
     "Health/tests/test_validation_summary.py",
@@ -57,6 +59,7 @@ targets = [
     "scripts/check_pa_briefing.py",
     "scripts/check_sensitive_text.py",
     "scripts/check_tracked_path_allowlist.py",
+    "scripts/verify_pa_source_digests.py",
     "scripts/pa_next_steps.py",
     "scripts/pa_appeal_deadlines.py",
     "scripts/hooks/pre-commit",

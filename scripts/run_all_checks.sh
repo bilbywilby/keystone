@@ -32,4 +32,7 @@ sh scripts/verify_wiki.sh
 echo "== pa briefing snapshot/sync check =="
 python3 scripts/check_pa_briefing.py --as-of 2026-12-26
 
+echo "== pa source digest verification =="
+python3 scripts/verify_pa_source_digests.py --manifest briefings/pa-health-public/source_digests.json
+
 echo "ALL CHECKS PASSED"
