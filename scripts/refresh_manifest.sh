@@ -32,6 +32,7 @@ targets = [
     "scripts/replay_pa_audit_deltas.py",
     "scripts/pii_salt_canary.py",
     "scripts/apply_unknowns_patches.py",
+    "scripts/project_status.sh",
     "scripts/hooks/pre-commit",
     "scripts/make_case_folder.sh",
     "scripts/make_report.sh",

@@ -1,0 +1,9 @@
+stateDiagram-v2
+    [*] --> OPEN: make_blocker()
+    OPEN --> VERIFIED_BY_VOB: apply_patches() CAS+evidence
+    OPEN --> DOCUMENT_INGESTED: apply_patches()
+    OPEN --> WAIVED_WITH_NOTE: apply_patches() + waiver_reason_code
+    OPEN --> BLOCKED_EXPORT: unresolved HARD_BLOCK gate
+    VERIFIED_BY_VOB --> EXPORT_ELIGIBLE
+    DOCUMENT_INGESTED --> EXPORT_ELIGIBLE
+    WAIVED_WITH_NOTE --> EXPORT_ELIGIBLE

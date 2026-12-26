@@ -1,0 +1,41 @@
+{
+  "project": "Keystone Health",
+  "repo": "bilbywilby/keystone",
+  "branch": "master",
+  "head": "ee737ba",
+  "working_tree_clean": true,
+  "remote": "https://github.com/bilbywilby/keystone.git",
+  "runtime": {
+    "stdlib_only": true,
+    "no_network_core_tools": true,
+    "no_float_money": true,
+    "python_env_var": "PYTHONDONTWRITEBYTECODE=1"
+  },
+  "gates": {
+    "run_all_checks": "ALL CHECKS PASSED",
+    "fold_all_in": "FOLD-ALL-IN PASSED",
+    "ci_workflow": ".github/workflows/fixtures_manifest_gate.yml"
+  },
+  "modules": {
+    "unknowns_ledger": ["Health/src/unknowns_ledger.py", "Health/src/unknowns_ledger_patch.py", "Health/src/vob_prompt_synth.py", "Health/src/vob_prompt_generator.py"],
+    "wildcards": ["Health/src/differential_replay.py", "Health/src/ast_rule_pruner.py", "Health/src/idr_compiler.py"],
+    "scripts": ["scripts/validate_unknowns_jsonl.py", "scripts/apply_unknowns_patches.py", "scripts/replay_pa_audit_deltas.py", "scripts/pii_salt_canary.py", "scripts/project_status.sh"]
+  },
+  "remaining_objectives": [
+    "CLI to generate VoB prompt sheets from ledger + checklist (JSON/MD output)",
+    "End-to-end tests for apply_unknowns_patches.py CLI",
+    "Denial-code + blocker co-occurrence matrix with k-anonymity suppression",
+    "Explicit appeal/IDR export gate helper combining unknowns + patch evidence + packet compile",
+    "Real pack-diff quarantine workflow when authoritative packs land",
+    "Exposure-interval bounds model (min_cents, max_cents|null)",
+    "Cross-repo schema/manifest parity checks (when repos available)",
+    "Bilingual low-vision triage cards in app",
+    "Publish wiki (needs wiki repo init + deploy key)",
+    "Confirm GitHub Actions green for latest HEAD and enable branch protection"
+  ],
+  "blockers_external": [
+    "GitHub wiki publication requires keystone.wiki.git + WIKI_DEPLOY_KEY",
+    "Real statutory/rate pack ingestion requires authoritative external data",
+    "Cross-repo parity requires other repos in workspace"
+  ]
+}

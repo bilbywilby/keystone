@@ -1,0 +1,9 @@
+flowchart TD
+    A[Change] --> B[refresh_manifest.sh when guarded files change]
+    B --> C[validate_all_fixtures.sh]
+    C --> D[fixtures_manifest_tool.py verify]
+    D --> E[unittest discover Health/tests]
+    E --> F[pii_salt_canary.py]
+    F --> G[fold_all_in.sh]
+    G --> H[run_all_checks.sh]
+    H --> I[GitHub Actions manifest gate]
