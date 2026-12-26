@@ -19,6 +19,7 @@ Welcome. This wiki is here to help you understand a medical bill or insurance le
 - [How To Read an EOB](How-To-Read-EOB.md)
 - [Phone Script](Phone-Script.md)
 - [Troubleshooting](Troubleshooting.md)
+- [FAQ](FAQ.md)
 - [Use On Phone (Termux)](Use-On-Phone-Termux.md)
 - [Sample Case Walkthrough](Sample-Case-Walkthrough.md)
 - [Make a Case Folder](Make-a-Case-Folder.md)
