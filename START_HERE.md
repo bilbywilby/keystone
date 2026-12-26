@@ -13,6 +13,13 @@ Open a terminal in this folder and run:
 sh scripts/peepaw_meemaw_check.sh
 ```
 
+## Easy app (phone/browser)
+Open `app/index.html` in a browser, or run:
+```sh
+sh scripts/open_app.sh
+```
+Then open `http://localhost:8080`. Pick a claim JSON file and it will explain it in plain English.
+
 ## Check one of your files
 ```sh
 sh scripts/check_my_file.sh YOUR_FILE.json

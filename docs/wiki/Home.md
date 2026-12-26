@@ -1,0 +1,22 @@
+# Keystone Health Wiki
+
+Welcome. This wiki explains Keystone Health in plain language and technical detail.
+
+## Start here
+- [For Peepaw & Meemaw (Plain English)](For-Peepaw-and-Meemaw.md)
+- [Quick Start](Quick-Start.md)
+- [Common Bill Words](Common-Bill-Words.md)
+
+## Easy App
+- Open `app/index.html` or run `sh scripts/open_app.sh`.
+
+## Using the project
+- [Check a Bill/Claim File](Check-a-File.md)
+- [What To Gather for an Appeal](Appeal-Checklist.md)
+- [Real-World Scenarios](Real-World-Scenarios.md)
+
+## Technical
+- [Project Map](Project-Map.md)
+- [Integrity and Safety](Integrity-and-Safety.md)
+- [Fixtures and Resources](Fixtures-and-Resources.md)
+- [CLI and Scripts](CLI-and-Scripts.md)

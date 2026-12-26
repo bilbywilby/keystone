@@ -44,6 +44,9 @@ python3 -m src.cli_driver appeal-packet fixtures/claim_fixtures.json -o /tmp/out
 ## Real-world resources
 See `Health/resources/` for PA/NSA/501(r)/FDCPA references, CPT/modifier and CARC/RARC examples, NCCI PTP examples, denial scenarios, appeal checklist, and a de-identified case intake template.
 
+## Easy App
+- Open `app/index.html` in a browser (no internet needed), or run `sh scripts/open_app.sh`.
+
 ## Utilities
 ```sh
 # Peepaw & Meemaw easy check (plain English)

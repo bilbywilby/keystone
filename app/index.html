@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Keystone Health - Peepaw & Meemaw Checker</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 0; background: #f6f8fa; color: #222; }
+    header { background: #1f4b6e; color: white; padding: 16px 20px; }
+    header h1 { margin: 0; font-size: 24px; }
+    header p { margin: 6px 0 0; font-size: 15px; }
+    main { max-width: 900px; margin: 20px auto; padding: 0 16px 40px; }
+    .card { background: white; border-radius: 10px; padding: 18px; margin-bottom: 16px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+    h2 { margin-top: 0; color: #1f4b6e; }
+    label { display: block; font-weight: bold; margin-bottom: 8px; }
+    input[type=file] { font-size: 16px; margin-bottom: 10px; }
+    button { background: #1f4b6e; color: white; border: 0; padding: 10px 16px; border-radius: 8px; font-size: 16px; cursor: pointer; }
+    button:hover { background: #163a56; }
+    .muted { color: #555; }
+    .ok { color: #1a7f37; font-weight: bold; }
+    .bad { color: #b42318; font-weight: bold; }
+    .warn { color: #9a6700; font-weight: bold; }
+    pre { white-space: pre-wrap; word-wrap: break-word; background: #f3f4f6; padding: 12px; border-radius: 8px; }
+    .finding { border-left: 5px solid #9a6700; padding: 10px 12px; margin: 10px 0; background: #fffaf0; border-radius: 4px; }
+    .finding.high { border-left-color: #b42318; background: #fff5f5; }
+    .finding.medium { border-left-color: #9a6700; }
+    .finding.low { border-left-color: #1f4b6e; background: #f5f9ff; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
+    .stat { background: #f8fafc; border: 1px solid #e5e7eb; border-radius: 8px; padding: 10px; }
+    .stat .k { font-size: 13px; color: #555; }
+    .stat .v { font-size: 20px; font-weight: bold; margin-top: 4px; }
+    footer { font-size: 13px; color: #555; padding: 8px 0; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Keystone Health — Easy Bill Checker</h1>
+    <p>For Peepaw &amp; Meemaw. Simple, private, no internet needed.</p>
+  </header>
+  <main>
+    <div class="card">
+      <h2>1. Pick a claim file</h2>
+      <p class="muted">Choose a JSON file from this project (for example from <code>Health/fixtures/</code>). Your file stays on your device.</p>
+      <label for="fileInput">Claim JSON file</label>
+      <input id="fileInput" type="file" accept=".json,application/json">
+      <div>
+        <button id="loadExample" type="button">Show Example (NSA)</button>
+      </div>
+      <p id="status" class="muted"></p>
+    </div>
+
+    <div class="card">
+      <h2>2. Plain-English Summary</h2>
+      <div id="summary"><p class="muted">No file loaded yet.</p></div>
+    </div>
+
+    <div class="card">
+      <h2>3. What to gather</h2>
+      <ul>
+        <li>Claim number and date of service</li>
+        <li>Bill and EOB (insurance explanation)</li>
+        <li>Denial reason/code (CO-29, CO-18, CO-197, etc.)</li>
+        <li>Amounts: billed, allowed, paid, what they say you owe</li>
+        <li>Proof you sent it, authorization numbers, call notes</li>
+      </ul>
+      <p class="muted">This tool helps organize facts. It is not legal or medical advice.</p>
+    </div>
+
+    <footer>
+      <div>Safety: Do not put Social Security numbers, full birthdays, or full medical records into shared files.</div>
+    </footer>
+  </main>
+
+<script>
+const EXAMPLE = {
+  "schema_version":"1.0.0","record_id":"EXP-2023-001-NSA",
+  "metadata":{"record_id":"EXP-2023-001-NSA"},
+  "claim_summary":{"dos_start":"2025-04-18","dos_end":"2025-04-18","billed_cents":480000,"allowed_cents":210000,"paid_cents":168000,"patient_resp_cents":42000,"disputed_delta_cents":270000},
+  "findings":[{"finding_id":"F-1","severity":"HIGH","rule_code":"NSA_45CFR149_BALANCE_BILL","title":"Potential NSA balance-billing violation (OON emergency)","summary":"OON emergency claim shows patient billed beyond in-network cost-sharing parameters; verify QPA, notice/consent exceptions, and plan cost-sharing limits under NSA.","required_action":"Request QPA disclosure and recalculate patient responsibility to NSA-compliant in-network cost sharing; pause balance billing pending review."}]
+};
+
+function money(cents) {
+  if (typeof cents === 'number' && Number.isInteger(cents)) return '$' + (cents/100).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
+  if (typeof cents === 'number') return '$' + cents.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
+  return 'unknown';
+}
+function esc(s){ return String(s).replace(/[&<>"']/g, c=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c])); }
+
+function summarize(payload) {
+  if (!payload || typeof payload !== 'object' || Array.isArray(payload)) {
+    return '<p class="bad">This file does not look like a claim record.</p>';
+  }
+  // raw claim shape
+  const isRaw = !payload.claim_summary && !payload.findings && (payload.claim_id || payload.billed_amount !== undefined);
+  let html = '';
+  if (isRaw) {
+    const billed = payload.billed_cents ?? payload.billed_amount;
+    const allowed = payload.allowed_cents ?? payload.allowed_amount;
+    const paid = payload.paid_cents ?? payload.paid_amount;
+    html += `<p><strong>Claim:</strong> ${esc(payload.record_id || payload.claim_id || 'Unknown claim')}</p>`;
+    html += '<div class="grid">';
+    html += stat('Date of service', payload.service_date || 'unknown');
+    html += stat('Billed', money(billed));
+    html += stat('Allowed/Plan amount', money(allowed));
+    html += stat('Paid', money(paid));
+    html += '</div>';
+    const denial = payload.denial_reason || payload.denial_reason_code;
+    if (denial) {
+      html += `<div class="finding high"><div class="bad">Problem found</div><p><strong>What it means:</strong> The claim was denied or needs review: ${esc(denial)}</p><p><strong>What to do next:</strong> Ask the provider/payer for the denial reason in writing, check the date, and gather your EOB/bill.</p></div>`;
+    } else {
+      html += '<p class="ok">No problems listed in this file.</p>';
+    }
+    return html;
+  }
+
+  const meta = payload.metadata || {};
+  const summary = payload.claim_summary || {};
+  const findings = Array.isArray(payload.findings) ? payload.findings : [];
+  const recordId = payload.record_id || meta.record_id || 'Unknown claim';
+  html += `<p><strong>Claim:</strong> ${esc(recordId)}</p>`;
+  html += '<div class="grid">';
+  html += stat('Service date', `${esc(summary.dos_start || 'unknown')} to ${esc(summary.dos_end || 'unknown')}`);
+  html += stat('Billed', money(summary.billed_cents));
+  html += stat('Allowed', money(summary.allowed_cents));
+  html += stat('Paid', money(summary.paid_cents));
+  html += stat('Patient may owe', money(summary.patient_resp_cents));
+  html += stat('Amount in question', money(summary.disputed_delta_cents));
+  html += '</div>';
+
+  if (!findings.length) {
+    html += '<p class="ok">No problems listed.</p>';
+    return html;
+  }
+  html += `<p><strong>Problems found (${findings.length}):</strong></p>`;
+  findings.forEach((f, i) => {
+    if (!f || typeof f !== 'object') return;
+    const sev = String(f.severity || 'UNKNOWN').toUpperCase();
+    const cls = sev === 'HIGH' ? 'high' : (sev === 'MEDIUM' ? 'medium' : 'low');
+    html += `<div class="finding ${cls}">`;
+    html += `<div><strong>${i+1}. [${esc(sev)}] ${esc(f.title || 'Issue')}</strong></div>`;
+    if (f.summary) html += `<p><strong>What it means:</strong> ${esc(f.summary)}</p>`;
+    html += `<p><strong>What to do next:</strong> ${esc(f.required_action || 'Gather documents and ask for a written explanation.')}</p>`;
+    html += `</div>`;
+  });
+  return html;
+}
+
+function stat(k,v){ return `<div class="stat"><div class="k">${esc(k)}</div><div class="v">${esc(v)}</div></div>`; }
+
+function renderPayload(data) {
+  const container = document.getElementById('summary');
+  if (Array.isArray(data)) {
+    if (data.length === 0) { container.innerHTML = '<p class="bad">The file has an empty list.</p>'; return; }
+    container.innerHTML = data.map((item, idx) => `<h3>Record ${idx+1}</h3>` + summarize(item)).join('<hr>');
+    return;
+  }
+  container.innerHTML = summarize(data);
+}
+
+document.getElementById('fileInput').addEventListener('change', async (e) => {
+  const file = e.target.files && e.target.files[0];
+  const status = document.getElementById('status');
+  if (!file) return;
+  status.textContent = 'Reading file...';
+  try {
+    const text = await file.text();
+    const data = JSON.parse(text);
+    renderPayload(data);
+    status.innerHTML = '<span class="ok">File loaded.</span> This stayed on your device.';
+  } catch (err) {
+    document.getElementById('summary').innerHTML = '<p class="bad">Could not read this file.</p><pre>' + esc(err.message) + '</pre>';
+    status.innerHTML = '<span class="bad">There was a problem reading the file.</span>';
+  }
+});
+
+document.getElementById('loadExample').addEventListener('click', () => {
+  renderPayload(EXAMPLE);
+  document.getElementById('status').innerHTML = '<span class="ok">Example loaded.</span>';
+});
+</script>
+</body>
+</html>
