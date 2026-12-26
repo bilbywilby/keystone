@@ -102,6 +102,22 @@ class TestManifestAndLeakGuard(unittest.TestCase):
             self.assertTrue(p.exists(), f"missing script: {rel}")
             self.assertTrue(os.access(p, os.X_OK), f"script not executable: {rel}")
 
+    def test_health_json_files_no_bom_no_duplicate_keys(self) -> None:
+        import json
+        def _reject_dupes(pairs):
+            obj = {}
+            for k, v in pairs:
+                if k in obj:
+                    raise ValueError(f"duplicate JSON key: {k}")
+                obj[k] = v
+            return obj
+        json_files = sorted((ROOT / "Health").rglob("*.json"))
+        self.assertTrue(json_files, "expected Health JSON files")
+        for p in json_files:
+            raw = p.read_bytes()
+            self.assertFalse(raw.startswith(b"\xef\xbb\xbf"), f"UTF-8 BOM forbidden: {p}")
+            json.loads(raw.decode("utf-8"), object_pairs_hook=_reject_dupes)
+
 
 if __name__ == "__main__":
     unittest.main()
