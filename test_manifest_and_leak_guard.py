@@ -57,6 +57,9 @@ class TestManifestAndLeakGuard(unittest.TestCase):
             self.assertNotIn(name, entries, f"Duplicate MANIFEST.sha256 entry: {name}")
             entries[name] = digest
 
+        names = list(entries.keys())
+        self.assertEqual(names, sorted(names), "MANIFEST.sha256 entries must be sorted by path")
+
         for req in REQUIRED_IN_MANIFEST:
             self.assertIn(req, entries, f"required file missing from MANIFEST.sha256: {req}")
             p = ROOT / req
