@@ -8,10 +8,10 @@ Policy: Safe upgrades only; no behavior-breaking rewrites; tests/gates must pass
 
 ## Summary
 
-- Scripts inventoried: **32** (all listed below).
+- Scripts inventoried: **34** (all listed below).
 - Key project files inventoried: **207** (all listed below).
 - Safe consistency upgrades applied where needed (headers/umask/links/status tooling).
-- New usable CLIs: `generate_vob_prompts.py`, `gate_unknowns_export.py`, `compact_unknowns_ledger.py`, `promote_pack_check.sh`, `run_case_audit.sh`, `generate_metadata_correlations.py`.
+- New usable CLIs: `generate_vob_prompts.py`, `gate_unknowns_export.py`, `compact_unknowns_ledger.py`, `promote_pack_check.sh`, `run_case_audit.sh`, `generate_metadata_correlations.py`, `denial_blocker_matrix_report.py`, `make_case_evidence_checklist.py`.
 - No destructive mass rewrite of passing engine logic; behavior-preserving changes only.
 
 ## Scripts (all)
@@ -22,11 +22,13 @@ Policy: Safe upgrades only; no behavior-breaking rewrites; tests/gates must pass
 | `scripts/check_action_pins.sh` | upgraded | Standardized Purpose/Use/Example/Note header (behavior unchanged). |
 | `scripts/check_my_file.sh` | reviewed | Reviewed: header/safety/contract consistent or no safe change needed this pass. |
 | `scripts/compact_unknowns_ledger.py` | upgraded | New atomic compaction CLI (open/resolved split, symlink-refused). |
+| `scripts/denial_blocker_matrix_report.py` | upgraded | New denial x blocker matrix CLI (JSON/CSV, k-suppressed). |
 | `scripts/fold_all_in.sh` | reviewed | Reviewed: header/safety/contract consistent or no safe change needed this pass. |
 | `scripts/gate_unknowns_export.py` | upgraded | New fail-closed appeal/IDR export gate CLI (hard-blocks + optional patch/evidence checks). |
 | `scripts/generate_metadata_correlations.py` | upgraded | New local JSON/CSV metadata-correlation dataset generator (scrubbed, k-suppressed). |
 | `scripts/generate_vob_prompts.py` | upgraded | New CLI to generate PHI-free VoB prompt sheets (JSON/MD) from unknowns ledger. |
 | `scripts/hooks/pre-commit` | upgraded | Added umask 077 + Purpose/Use/Example header (behavior unchanged). |
+| `scripts/make_case_evidence_checklist.py` | upgraded | New plain-English case evidence checklist from unknowns ledger (PHI-free). |
 | `scripts/make_case_folder.sh` | reviewed | Reviewed: header/safety/contract consistent or no safe change needed this pass. |
 | `scripts/make_report.sh` | reviewed | Reviewed: header/safety/contract consistent or no safe change needed this pass. |
 | `scripts/open_app.sh` | upgraded | Added umask 077 + header note (behavior unchanged). |

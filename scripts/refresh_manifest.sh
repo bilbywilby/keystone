@@ -39,6 +39,8 @@ targets = [
     "scripts/promote_pack_check.sh",
     "scripts/run_case_audit.sh",
     "scripts/generate_metadata_correlations.py",
+    "scripts/denial_blocker_matrix_report.py",
+    "scripts/make_case_evidence_checklist.py",
     "scripts/hooks/pre-commit",
     "scripts/make_case_folder.sh",
     "scripts/make_report.sh",

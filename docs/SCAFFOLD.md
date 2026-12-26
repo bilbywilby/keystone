@@ -77,3 +77,5 @@ Stdlib-only experimental modules (scaffolded, test-smoke-covered):
 - `Health/tests/test_metadata_correlations.py` — metadata correlation tests
 - `scripts/generate_metadata_correlations.py` — local JSON/CSV correlation dataset generator (fail-closed)
 - `docs/REAL_WORLD_CORRELATION_USE_CASES.md` — real-world scrubbed-data use cases for correlation datasets
+- `scripts/denial_blocker_matrix_report.py` — local denial x blocker matrix CLI (JSON/CSV, k-suppressed)
+- `scripts/make_case_evidence_checklist.py` — plain-English case evidence checklist from unknowns ledger (PHI-free)
