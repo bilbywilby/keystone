@@ -26,4 +26,7 @@ python3 -m unittest test_manifest_and_leak_guard -v
 echo "== wiki validation =="
 sh scripts/verify_wiki.sh
 
+echo "== pa briefing snapshot/sync check =="
+python3 scripts/check_pa_briefing.py --as-of 2026-12-26
+
 echo "ALL CHECKS PASSED"
