@@ -81,10 +81,28 @@ def sha256_file(path: Path) -> str:
     return digest.hexdigest()
 
 
+def _fsync_dir(path: Path) -> None:
+    # Best-effort directory fsync for durability across crashes.
+    flags = getattr(os, "O_RDONLY", 0)
+    o_directory = getattr(os, "O_DIRECTORY", 0)
+    try:
+        fd = os.open(str(path), flags | o_directory)
+    except OSError:
+        return
+    try:
+        os.fsync(fd)
+    except OSError:
+        pass
+    finally:
+        os.close(fd)
+
+
 def atomic_write_bytes(target: Path, data: bytes, mode: int = 0o600) -> None:
     parent = target.parent
     if parent.is_symlink():
         raise PackDiffError(f"Refusing symlinked output directory: {parent}")
+    if target.exists() and target.is_symlink():
+        raise PackDiffError(f"Refusing symlinked output file: {target}")
     parent.mkdir(parents=True, exist_ok=True)
     fd, tmp_name = tempfile.mkstemp(prefix=f".{target.name}.", suffix=".tmp", dir=str(parent))
     tmp_path = Path(tmp_name)
@@ -95,6 +113,7 @@ def atomic_write_bytes(target: Path, data: bytes, mode: int = 0o600) -> None:
             os.fsync(fh.fileno())
             os.fchmod(fh.fileno(), mode)
         os.replace(tmp_path, target)
+        _fsync_dir(parent)
     except Exception:
         try:
             tmp_path.unlink(missing_ok=True)

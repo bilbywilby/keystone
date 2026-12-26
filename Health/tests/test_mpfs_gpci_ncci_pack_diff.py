@@ -332,6 +332,25 @@ class PackDiffVerifierTests(unittest.TestCase):
             self.assertEqual(proc.returncode, 2, proc.stdout + proc.stderr)
             self.assertIn("SHA-256 mismatch", proc.stderr)
             self.assertFalse(out.exists())
+            self.assertEqual(list(base.glob(".*report.json*.tmp")), [])
+
+    def test_symlinked_output_target_refused(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            old_dir = base / "old"
+            new_dir = base / "new"
+            write_pack(old_dir, SAMPLE_MPFS, SAMPLE_GPCI, SAMPLE_NCCI)
+            write_pack(new_dir, SAMPLE_MPFS, SAMPLE_GPCI, SAMPLE_NCCI)
+            real = base / "real.json"
+            real.write_text("x", encoding="utf-8")
+            out = base / "report.json"
+            try:
+                out.symlink_to(real)
+            except OSError:
+                self.skipTest("Symlinks not supported in this environment")
+            with self.assertRaises(self.mod.PackDiffError):
+                self.mod.run_verifier(old_dir, new_dir, out, self.mod.GateConfig())
+            self.assertEqual(real.read_text(encoding="utf-8"), "x")
 
 
 if __name__ == "__main__":
