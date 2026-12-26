@@ -1,0 +1,155 @@
+[
+  {
+    "schema_version": "1.0.0",
+    "snapshot_id": "ma-2027-work-req-hold-harmless",
+    "program": "MEDICAID_MA",
+    "rule_layer": "OPERATIONAL_WINDOW",
+    "title": "PA Medicaid work/community engagement hold-harmless window",
+    "jurisdiction": "JOINT_FED_PA",
+    "effective_date": "2027-01-01",
+    "enforcement_start_date": "2027-07-01",
+    "expiration_date": "2027-06-30",
+    "status": "HOLD_HARMLESS",
+    "verified_date": "2026-12-26",
+    "authority_citation": "P.L. 119-21 (H.R. 1); PA DHS Medicaid Toolkit / hold-harmless opt-in",
+    "source_urls": [
+      {
+        "url": "https://www.pa.gov/agencies/dhs/resources/medicaid/medicaid-toolkit",
+        "source_type": "STATE_AGENCY",
+        "publisher": "PA DHS",
+        "retrieved_at": "2026-12-26"
+      },
+      {
+        "url": "https://www.pa.gov/agencies/dhs/newsroom/shapiro-admin-opt-in-to-six-month-hold-harmless-to-help-medicaid",
+        "source_type": "STATE_AGENCY",
+        "publisher": "PA DHS",
+        "retrieved_at": "2026-12-26"
+      }
+    ],
+    "parameters": {
+      "work_hours_per_month": 80,
+      "hold_harmless_end": "2027-06-30",
+      "adverse_enforcement_start": "2027-07-01"
+    },
+    "escalation_venue": {
+      "excludes_pid_external_review": true
+    }
+  },
+  {
+    "schema_version": "1.0.0",
+    "snapshot_id": "ma-2027-retroactive-window",
+    "program": "MEDICAID_MA",
+    "rule_layer": "MUTABLE_THRESHOLD",
+    "title": "PA Medicaid retroactive coverage compression (2027)",
+    "jurisdiction": "JOINT_FED_PA",
+    "effective_date": "2027-01-01",
+    "enforcement_start_date": "2027-01-01",
+    "expiration_date": null,
+    "status": "ACTIVE",
+    "verified_date": "2026-12-26",
+    "authority_citation": "P.L. 119-21; PA DHS Medicaid Changes",
+    "source_urls": [
+      {
+        "url": "https://www.pa.gov/agencies/dhs/resources/medicaid/medicaid-changes",
+        "source_type": "STATE_AGENCY",
+        "publisher": "PA DHS",
+        "retrieved_at": "2026-12-26"
+      }
+    ],
+    "parameters": {
+      "retroactive_months_expansion": 1,
+      "retroactive_months_other": 2
+    },
+    "escalation_venue": {
+      "excludes_pid_external_review": true
+    }
+  },
+  {
+    "schema_version": "1.0.0",
+    "snapshot_id": "chip-2027-external-grievance-venue",
+    "program": "CHIP",
+    "rule_layer": "STATUTORY_AUTHORITY",
+    "title": "CHIP external grievance review routed via MCO/DHS (not PID commercial portal)",
+    "jurisdiction": "PA",
+    "effective_date": "2026-01-01",
+    "enforcement_start_date": "2026-01-01",
+    "expiration_date": null,
+    "status": "ACTIVE",
+    "verified_date": "2026-12-26",
+    "authority_citation": "55 Pa. Code § 275.3; PA DHS CHIP eligibility/appeals guidance",
+    "source_urls": [
+      {
+        "url": "https://www.pa.gov/agencies/dhs/resources/chip/eligibility-and-benefits",
+        "source_type": "STATE_AGENCY",
+        "publisher": "PA DHS",
+        "retrieved_at": "2026-12-26"
+      }
+    ],
+    "parameters": {},
+    "escalation_venue": {
+      "excludes_pid_external_review": true
+    }
+  },
+  {
+    "schema_version": "1.0.0",
+    "snapshot_id": "medicare-2027-level5-aic",
+    "program": "MEDICARE",
+    "rule_layer": "MUTABLE_THRESHOLD",
+    "title": "Medicare Federal District Court (Level 5) AIC threshold for 2027",
+    "jurisdiction": "FEDERAL",
+    "effective_date": "2027-01-01",
+    "enforcement_start_date": "2027-01-01",
+    "expiration_date": null,
+    "status": "ACTIVE",
+    "verified_date": "2026-12-26",
+    "authority_citation": "42 CFR § 405.942; CMS CY 2027 Medicare Advantage & Part D Final Rule (CMS-4208-F3 / CMS-4212-F)",
+    "source_urls": [
+      {
+        "url": "https://www.cms.gov/newsroom/fact-sheets/contract-year-2027-medicare-advantage-part-d-final-rule",
+        "source_type": "FEDERAL_REGULATION",
+        "publisher": "CMS",
+        "retrieved_at": "2026-12-26"
+      }
+    ],
+    "parameters": {
+      "level5_aic_usd": 2000,
+      "level3_aic_usd": 200,
+      "requests_filed_on_or_after": "2027-01-01"
+    }
+  },
+  {
+    "schema_version": "1.0.0",
+    "snapshot_id": "pennie-2027-aptc-csr-noncitizen-narrowing",
+    "program": "PENNIE",
+    "rule_layer": "MUTABLE_THRESHOLD",
+    "title": "Pennie APTC/CSR narrowing for lawfully present non-citizens (2027)",
+    "jurisdiction": "PA_FEDERAL",
+    "effective_date": "2027-01-01",
+    "enforcement_start_date": "2027-01-01",
+    "expiration_date": null,
+    "status": "ACTIVE",
+    "verified_date": "2026-12-26",
+    "authority_citation": "P.L. 119-21; Pennie/PHIEA guidance; 45 CFR § 147.136 (external review context)",
+    "source_urls": [
+      {
+        "url": "https://pennie.com/whats-new/",
+        "source_type": "EXCHANGE_AUTHORITY",
+        "publisher": "Pennie",
+        "retrieved_at": "2026-12-26"
+      },
+      {
+        "url": "https://agency.pennie.com/pennies-open-enrollment-deadline-has-been-extended-for-2027-coverage-until-december-22",
+        "source_type": "EXCHANGE_AUTHORITY",
+        "publisher": "PHIEA/Pennie",
+        "retrieved_at": "2026-12-26"
+      }
+    ],
+    "parameters": {
+      "aptc_csr_eligible_groups": [
+        "LAWFUL_PERMANENT_RESIDENT",
+        "CUBAN_HAITIAN_ENTRANT",
+        "COFA_MIGRANT"
+      ]
+    }
+  }
+]
