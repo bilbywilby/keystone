@@ -1,0 +1,16 @@
+{
+  "resource": "appeal_checklist_reference",
+  "version": "1.0.0",
+  "disclaimer": "Operational checklist reference only; not legal/medical advice.",
+  "checklist": [
+    "Confirm patient/claim identifiers match EOB/835 and medical record.",
+    "Capture denial reason codes (CARC/RARC), dates, and payer claim number.",
+    "Verify timely filing and appeal deadline; note proof of original submission.",
+    "Check contract/benefit terms, authorization, referral, and COB order.",
+    "Validate coding/modifiers/NCCI edits against documentation.",
+    "Recalculate allowed/paid/patient responsibility in integer cents; reconcile totals.",
+    "Attach supporting evidence (clinical notes, auth, remit, policy, correspondence).",
+    "State requested remedy and cite controlling policy/regulation/contract term.",
+    "Track submission method, timestamp, and follow-up date."
+  ]
+}

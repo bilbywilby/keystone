@@ -1,0 +1,64 @@
+[
+  {
+    "schema_version": "1.0.0",
+    "generated_utc": "2026-12-26T00:00:00Z",
+    "engine_version": "1.1.0",
+    "rule_pack_version": "2026.1",
+    "record_id": "EXP-2023-001-AUTH",
+    "metadata": {
+      "claim_fingerprint_sha256": "c5d6e7f8091a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d5e6f708192a3b4",
+      "hmac_epoch": "2026-12",
+      "jurisdiction": "PA",
+      "payer_id": "PAYER-PA-002",
+      "plan_type": "COMMERCIAL",
+      "record_id": "EXP-2023-001-AUTH",
+      "fixture_family": "EXP-2023-001"
+    },
+    "claim_summary": {
+      "dos_start": "2025-09-05",
+      "dos_end": "2025-09-05",
+      "pos_code": "22",
+      "network_status": "IN",
+      "billed_cents": 64000,
+      "allowed_cents": 0,
+      "paid_cents": 0,
+      "qpa_or_fmv_cents": 41000,
+      "patient_resp_cents": 0,
+      "disputed_delta_cents": 64000
+    },
+    "chronology": [
+      {
+        "ref_id": "EXP-2023-001-AUTH-EVT-1",
+        "event_type": "SERVICE_DATE",
+        "event_date": "2025-09-05",
+        "description": "Outpatient imaging service performed."
+      },
+      {
+        "ref_id": "EXP-2023-001-AUTH-EVT-2",
+        "event_type": "CLAIM_SUBMITTED",
+        "event_date": "2025-09-12",
+        "description": "Claim submitted without prior authorization number."
+      },
+      {
+        "ref_id": "EXP-2023-001-AUTH-EVT-3",
+        "event_type": "DENIAL_RECEIVED",
+        "event_date": "2025-09-25",
+        "description": "Denied for missing precertification/authorization (CO-197)."
+      }
+    ],
+    "findings": [
+      {
+        "finding_id": "F-EXP-2023-001-AUTH-01",
+        "severity": "HIGH",
+        "rule_code": "DENIAL_RATIONALE_INTEGRITY",
+        "title": "Authorization denial documented",
+        "summary": "Claim denied with explicit CO-197 authorization rationale. Verify prior-auth requirement, urgency/retro-auth eligibility, and supporting clinical documentation before appeal.",
+        "denial_integrity_status": "PASS",
+        "exhibit_ids": ["EX-AUTH-001", "EX-AUTH-002"],
+        "observed_cents": 64000,
+        "threshold_cents": 0,
+        "variance_cents": 64000
+      }
+    ]
+  }
+]

@@ -167,6 +167,24 @@
         "Health/tests/test_claim_fixtures_schema.py",
         "Health/tests/test_claim_fixtures_disk_validation.py"
       ]
+    },
+    {
+      "file": "claim_fixtures_auth_denial.json",
+      "fixture_family": "auth_denial",
+      "record_count": 1,
+      "byte_length": 2124,
+      "sha256_raw_utf8": "6851a442e097420474f21a5e0bba1eefb584f7797651581917c61e617c2806c2",
+      "summary": "Missing prior-authorization denial scenario (CO-197) with documented denial rationale and appeal evidence checklist cues.",
+      "expected_invariants": [
+        "integer-cent strictness (no bool/float)",
+        "chronology ref_ids follow <FAMILY>-AUTH-EVT-<N> pattern",
+        "paid_cents == 0 with explicit denial rationale (PASS)",
+        "denial_integrity_status PASS for documented CO-197 denial"
+      ],
+      "related_tests": [
+        "Health/tests/test_claim_fixtures_schema.py",
+        "Health/tests/test_claim_fixtures_disk_validation.py"
+      ]
     }
   ]
 }

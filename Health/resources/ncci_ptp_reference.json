@@ -1,0 +1,25 @@
+{
+  "resource": "ncci_ptp_reference",
+  "version": "1.0.0",
+  "disclaimer": "Illustrative NCCI PTP-style examples only. Use current CMS NCCI tables for real adjudication/audits.",
+  "examples": [
+    {
+      "column_1": "99215",
+      "column_2": "99213",
+      "modifier_indicator": "0",
+      "note": "E/M services not normally reported together; indicator 0 means no modifier bypass."
+    },
+    {
+      "column_1": "11055",
+      "column_2": "11720",
+      "modifier_indicator": "1",
+      "note": "May be bypassed with appropriate modifier (e.g., 59/XU) only when distinct and documented."
+    },
+    {
+      "column_1": "29881",
+      "column_2": "29875",
+      "modifier_indicator": "1",
+      "note": "Arthroscopy code pair example; distinctness/documentation required for bypass."
+    }
+  ]
+}
