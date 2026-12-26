@@ -65,7 +65,7 @@
       "content_sha256": "804dc5670ba9da84b060f1b52580d722ab91e23285bb7837af2abf0a0dc8a667",
       "bytes": 5218,
       "retrieved_at": "2026-12-26",
-      "note": "Offline proof-of-flow: hash recorded from repo-local snapshot artifact; replace with authoritative saved source capture when available",
+      "note": "Offline proof-of-flow: URL checked 2026-12-26; page is JS-rendered/enrollment-portal redirect (static text capture low-value). Replace with browser-rendered PDF/screenshot capture when available.",
       "source_file_basename": "2026-12-26.snapshot.json",
       "capture_type": "proof_of_flow"
     },
@@ -74,7 +74,7 @@
       "content_sha256": "804dc5670ba9da84b060f1b52580d722ab91e23285bb7837af2abf0a0dc8a667",
       "bytes": 5218,
       "retrieved_at": "2026-12-26",
-      "note": "Offline proof-of-flow: hash recorded from repo-local snapshot artifact; replace with authoritative saved source capture when available",
+      "note": "Offline proof-of-flow: URL checked 2026-12-26; page is JS-rendered/enrollment-portal redirect (static text capture low-value). Replace with browser-rendered PDF/screenshot capture when available.",
       "source_file_basename": "2026-12-26.snapshot.json",
       "capture_type": "proof_of_flow"
     },
