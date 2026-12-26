@@ -1,0 +1,53 @@
+{
+  "schema_version": "1.0.0",
+  "kind": "rule_change_control_map",
+  "note": "Maps key reference/rule files to affected controls, tests, and docs. Used for rule-change blast radius review.",
+  "entries": [
+    {
+      "source": "Health/resources/pa_citation_allowlist.json",
+      "affects": [
+        "scripts/check_pa_briefing.py",
+        "scripts/validate_pa_snapshots.py",
+        "docs/wiki/PA-Health-Insurance-Briefing.md",
+        "docs/wiki/Primary-Sources.md"
+      ],
+      "tests": [
+        "Health/tests/test_validate_pa_snapshots.py"
+      ]
+    },
+    {
+      "source": "Health/resources/appeal_deadline_reference.json",
+      "affects": [
+        "scripts/pa_appeal_deadlines.py",
+        "docs/wiki/Deadline-Calculator.md",
+        "docs/wiki/Appeal-and-IDR-Timelines.md"
+      ],
+      "tests": [
+        "Health/tests/test_pa_appeal_deadlines.py"
+      ]
+    },
+    {
+      "source": "briefings/pa-health-public/pa_state_closures_2026_2027.json",
+      "affects": [
+        "scripts/pa_appeal_deadlines.py",
+        "docs/wiki/Deadline-Calculator.md"
+      ],
+      "tests": [
+        "Health/tests/test_pa_appeal_deadlines.py"
+      ]
+    },
+    {
+      "source": "Health/src/audit_engine.py",
+      "affects": [
+        "scripts/run_case_audit.sh",
+        "scripts/export_case_packet.py",
+        "docs/wiki/Project-Map.md"
+      ],
+      "tests": [
+        "Health/tests"
+      ]
+    }
+  ],
+  "resource": "rule_change_control_map",
+  "version": "1.0.0"
+}

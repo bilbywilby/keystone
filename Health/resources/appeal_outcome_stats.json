@@ -1,0 +1,10 @@
+{
+  "schema_version": "1.0.0",
+  "kind": "appeal_outcome_stats",
+  "status": "NOT_ENOUGH_DATA",
+  "note": "Placeholder. Do not show odds/percentages until sufficient verified sample size exists. No raw claims/PHI.",
+  "min_sample_size": 30,
+  "records": [],
+  "resource": "appeal_outcome_stats",
+  "version": "1.0.0"
+}
