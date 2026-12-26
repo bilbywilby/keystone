@@ -9,6 +9,7 @@ Welcome. This wiki explains Keystone Health in plain language and technical deta
 - [How To Read an EOB](How-To-Read-EOB.md)
 - [Phone Script](Phone-Script.md)
 - [Troubleshooting](Troubleshooting.md)
+- [Use On Phone (Termux)](Use-On-Phone-Termux.md)
 
 ## Easy App
 - Open `app/index.html` or run `sh scripts/open_app.sh`.

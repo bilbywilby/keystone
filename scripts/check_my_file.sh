@@ -18,8 +18,16 @@ fi
 echo ""
 echo "Checking file: $FILE"
 echo "----------------------------------------"
-python3 Health/src/validate_audit_json.py "$FILE" || true
+set +e
+python3 Health/src/validate_audit_json.py "$FILE"
+VAL_RC=$?
+set -e
 echo "----------------------------------------"
+if [ "$VAL_RC" -ne 0 ]; then
+  echo ""
+  echo "Note: If this says SHAPE_UNSUPPORTED, it may be a raw claim file (not an audit-result file)."
+  echo "The plain-English summary below can still help."
+fi
 echo ""
 echo "Plain-English summary:"
 echo ""

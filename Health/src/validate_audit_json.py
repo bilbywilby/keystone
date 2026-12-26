@@ -85,7 +85,7 @@ def validate_payload(payload: Any) -> list[dict[str, str]]:
         return errors
 
     # Not an audit-output payload.
-    errors.append(_err("SHAPE_UNSUPPORTED", "", "not an audit-output payload (expected schema_version/claim_summary/findings); raw claim records use schema.py/engine validation"))
+    errors.append(_err("SHAPE_UNSUPPORTED", "", "This is not an audit-result file (expected schema_version/claim_summary/findings). It may be a raw claim file; use plain_english_summary.py or the audit engine/CLI."))
     return errors
 
 
