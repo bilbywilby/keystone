@@ -11,6 +11,11 @@ Zero-dependency Python (stdlib-only) toolkit for forensic medical-claim audit wo
 - `scripts/` — verification gate scripts.
 - `.github/workflows/` — read-only CI gate.
 
+## Architecture / status
+- Full architecture + mermaid + GitHub tracking: [`docs/PROJECT_ARCHITECTURE_STATUS.md`](docs/PROJECT_ARCHITECTURE_STATUS.md)
+- Upgrade/review manifest (all scripts + key files): [`docs/UPGRADE_MANIFEST.md`](docs/UPGRADE_MANIFEST.md)
+- Quick status: `sh scripts/project_status.sh`
+
 ## Quick start
 ```sh
 # one-command maintainer fold-in (checks + tests + wiki validation)

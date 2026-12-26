@@ -1,6 +1,10 @@
 #!/bin/sh
 set -eu
+umask 077
 
+# Purpose: Local pre-commit gate for manifest integrity.
+# Use case: Prevent committing manifest drift.
+# Example: ln -sf ../../scripts/hooks/pre-commit .git/hooks/pre-commit
 REPO_ROOT=$(git rev-parse --show-toplevel 2>/dev/null || pwd)
 cd "$REPO_ROOT"
 

@@ -2,8 +2,10 @@
 set -eu
 umask 077
 
-# Verifies GitHub Actions uses: lines are pinned to 40-char SHAs.
-# Optionally resolves tags via git ls-remote (network required).
+# Purpose: Verify GitHub Actions `uses:` refs are pinned to full SHAs.
+# Use case: CI/supply-chain hygiene check.
+# Example: sh scripts/check_action_pins.sh
+# Note: --resolve-tags requires network (git ls-remote).
 
 ROOT="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
 cd "$ROOT"

@@ -2,6 +2,9 @@
 set -eu
 umask 077
 
+# Purpose: Smoke-test branch detection logic in a staged sync_wiki.sh script.
+# Use case: Maintainer verification of wiki sync script behavior.
+# Example: sh scripts/test_branch_detection.sh /tmp/keystone-sync/sync_wiki.sh
 SCRIPT_PATH="${1:-${TMPDIR:-/tmp}/keystone-sync/sync_wiki.sh}"
 [ -f "$SCRIPT_PATH" ] || { printf 'Missing sync_wiki.sh at %s\n' "$SCRIPT_PATH" >&2; exit 2; }
 

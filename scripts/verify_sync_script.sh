@@ -2,6 +2,9 @@
 set -eu
 umask 077
 
+# Purpose: Verify a staged sync_wiki.sh copy matches expected behavior/metadata.
+# Use case: Maintainer safety check before using staged wiki sync script.
+# Example: sh scripts/verify_sync_script.sh --repo . --staged /tmp/keystone-sync/sync_wiki.sh
 REPO_ROOT="${PWD}"
 STAGED_SCRIPT="${TMPDIR:-/tmp}/keystone-sync/sync_wiki.sh"
 CHECK_INDEX=1
