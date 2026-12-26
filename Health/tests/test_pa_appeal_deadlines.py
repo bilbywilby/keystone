@@ -50,5 +50,14 @@ class TestPaAppealDeadlines(unittest.TestCase):
         self.assertEqual(o['due_date'], '2027-07-05')
         self.assertEqual(o['due_date_adjusted'], '2027-07-06')
 
+    def test_mailbox_rule_model_present(self):
+        p = subprocess.run([sys.executable, str(SCRIPT), '--program','MEDICARE_ORIGINAL','--event','qic_reconsideration','--notice-date','2027-01-10'], capture_output=True, text=True)
+        self.assertEqual(p.returncode, 0, p.stderr)
+        o = json.loads(p.stdout)
+        self.assertIn('mailbox_rule_note', o['filing_model'])
+        self.assertIn('pa_state_closure_note', o['filing_model'])
+        self.assertIn('receipt_presumption_note', o['filing_model'])
+        self.assertEqual(o['base_date'], '2027-01-15')  # presumed receipt 5d
+
 if __name__ == '__main__':
     unittest.main()

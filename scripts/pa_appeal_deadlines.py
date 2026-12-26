@@ -125,7 +125,12 @@ def compute(program: str, event: str, anchor_date: date, anchor: str | None = No
         "window": (f"{rule['days']} days" if "days" in rule else f"{rule['months']} months"),
         "citation": rule["citation"],
         "note": rule["note"],
-        "safety": ["No PII. Verify against the actual notice and current rules.", "If mail receipt is disputed/rebutted, use actual receipt evidence.", "Business-day rollover uses a minimal US federal observed-holiday set; verify local filing rules."],
+        "filing_model": {
+            "mailbox_rule_note": "If filed by mail, use postmark/certificate-of-mailing evidence when available; verify program-specific mailbox-rule acceptance. Do not guess receipt without evidence.",
+            "pa_state_closure_note": "PA state office closures/holiday schedules may affect in-person/agency-received filings; verify current PA/DHS/CMS/PID closure guidance. Business-day rollover is a minimal federal-observed helper, not a PA closure calendar.",
+            "receipt_presumption_note": "Medicare receipt is presumed 5 days after notice unless rebutted by evidence (used only when anchor is receipt_presumed_5d)."
+        },
+        "safety": ["No PII. Verify against the actual notice and current rules.", "If mail receipt is disputed/rebutted, use actual receipt evidence.", "Business-day rollover uses a minimal US federal observed-holiday set; verify local/PA filing rules and closures."],
     }
 
 

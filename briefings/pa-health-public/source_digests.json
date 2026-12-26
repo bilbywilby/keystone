@@ -44,5 +44,14 @@
       "bytes": 769
     }
   ],
-  "url_digests": []
+  "url_digests": [
+    {
+      "url": "https://www.pa.gov/agencies/dhs/resources/medicaid/medicaid-changes",
+      "content_sha256": "933cb55cefa5cf761ed226857441b165b9c6984877b5942c77a6a86dddfa2753",
+      "bytes": 19993,
+      "retrieved_at": "2026-12-26",
+      "note": "Recorded from repo-local briefing artifact (offline proof-of-flow; replace with authoritative saved source capture when available)",
+      "source_file_basename": "2026-12-26.md"
+    }
+  ]
 }
