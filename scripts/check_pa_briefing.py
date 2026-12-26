@@ -143,6 +143,7 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--as-of", default="2026-12-26")
     ap.add_argument("--max-age-days", type=int, default=365)
+    ap.add_argument("--fail-on-elapsed", action="store_true", help="Treat elapsed HOLD_HARMLESS/enforcement lifecycle warnings as errors")
     ap.add_argument("--briefing-dir", default=str(BRIEF_DIR.relative_to(ROOT)))
     args = ap.parse_args(argv)
 
@@ -193,7 +194,14 @@ def main(argv=None) -> int:
             pass
 
     # 3) Lifecycle warnings (effective-date/hold-harmless transitions).
-    findings.extend(_lifecycle_findings(snap_records, as_of))
+    life = _lifecycle_findings(snap_records, as_of)
+    if args.fail_on_elapsed:
+        for f in life:
+            if f.get("code") in {"HOLD_HARMLESS_WINDOW_ELAPSED","ENFORCEMENT_DATE_REACHED"}:
+                f = dict(f); f["severity"] = "ERROR"
+            findings.append(f)
+    else:
+        findings.extend(life)
 
     # 4) Required EN/ES + threshold markers in canonical markdown (static + snapshot-derived).
     if md_bytes:

@@ -27,5 +27,12 @@ class TestPaAppealDeadlines(unittest.TestCase):
         self.assertEqual(o['due_date'], '2027-05-31')
         self.assertIn('147.136', o['citation'])
 
+    def test_business_day_roll_forward(self):
+        p = subprocess.run([sys.executable, str(SCRIPT), '--program','MEDICAID_MA','--event','eligibility_appeal','--notice-date','2027-01-08','--roll-forward','business_day'], capture_output=True, text=True)
+        self.assertEqual(p.returncode, 0, p.stderr)
+        o = json.loads(p.stdout)
+        self.assertEqual(o['due_date'], '2027-02-07')   # Sunday
+        self.assertEqual(o['due_date_adjusted'], '2027-02-08')  # Monday
+
 if __name__ == '__main__':
     unittest.main()

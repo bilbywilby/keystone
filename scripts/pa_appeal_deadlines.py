@@ -14,6 +14,7 @@ from __future__ import annotations
 import argparse
 import json
 from datetime import date, timedelta
+import calendar as _calendar
 
 
 def add_days(d: date, days: int) -> date:
@@ -24,11 +25,65 @@ def add_months(d: date, months: int) -> date:
     # Calendar-month add (clamp day to month end) for real-world notice math.
     y = d.year + (d.month - 1 + months) // 12
     m = (d.month - 1 + months) % 12 + 1
-    # clamp day
-    import calendar
-    last = calendar.monthrange(y, m)[1]
+    last = _calendar.monthrange(y, m)[1]
     day = min(d.day, last)
     return date(y, m, day)
+
+
+def _nth_weekday(year: int, month: int, weekday: int, n: int) -> date:
+    # weekday: Mon=0..Sun=6; n=1..4 or -1 for last
+    if n == -1:
+        last = date(year, month, _calendar.monthrange(year, month)[1])
+        delta = (last.weekday() - weekday) % 7
+        return last - timedelta(days=delta)
+    first = date(year, month, 1)
+    delta = (weekday - first.weekday()) % 7
+    return first + timedelta(days=delta + 7 * (n - 1))
+
+
+def us_federal_observed_holidays(year: int) -> set[date]:
+    # Minimal observed-US-federal set for deadline rollover (deterministic, stdlib-only).
+    # Includes: New Year, MLK, Presidents, Memorial, Juneteenth, Independence, Labor,
+    # Columbus/Indigenous Peoples (federal), Veterans, Thanksgiving, Christmas.
+    out = set()
+    def observe(d: date) -> date:
+        if d.weekday() == 5:  # Sat
+            return d - timedelta(days=1)
+        if d.weekday() == 6:  # Sun
+            return d + timedelta(days=1)
+        return d
+    out.add(observe(date(year, 1, 1)))   # New Year's
+    out.add(_nth_weekday(year, 1, 0, 3))  # MLK Day (Mon)
+    out.add(_nth_weekday(year, 2, 0, 3))  # Presidents Day
+    out.add(_nth_weekday(year, 5, 0, -1)) # Memorial Day
+    out.add(observe(date(year, 6, 19)))   # Juneteenth
+    out.add(observe(date(year, 7, 4)))    # Independence Day
+    out.add(_nth_weekday(year, 9, 0, 1))  # Labor Day
+    out.add(_nth_weekday(year, 10, 0, 2)) # Columbus Day
+    out.add(observe(date(year, 11, 11)))  # Veterans Day
+    out.add(_nth_weekday(year, 11, 3, 4)) # Thanksgiving
+    out.add(observe(date(year, 12, 25)))  # Christmas
+    # New Year's observed can fall in prior/next year; handled by caller checking year window.
+    return out
+
+
+def is_business_day(d: date) -> bool:
+    if d.weekday() >= 5:
+        return False
+    hols = us_federal_observed_holidays(d.year)
+    # also consider observed New Year from next/prev year boundary
+    hols |= us_federal_observed_holidays(d.year - 1)
+    hols |= us_federal_observed_holidays(d.year + 1)
+    return d not in hols
+
+
+def roll_forward_business_day(d: date) -> date:
+    cur = d
+    for _ in range(14):  # safety bound
+        if is_business_day(cur):
+            return cur
+        cur = cur + timedelta(days=1)
+    return cur
 
 
 RULES = {
@@ -46,7 +101,7 @@ RULES = {
 }
 
 
-def compute(program: str, event: str, anchor_date: date, anchor: str | None = None) -> dict:
+def compute(program: str, event: str, anchor_date: date, anchor: str | None = None, roll_forward: str = "none") -> dict:
     key = (program, event)
     if key not in RULES:
         raise KeyError(f"unsupported rule: {program}/{event}")
@@ -56,6 +111,7 @@ def compute(program: str, event: str, anchor_date: date, anchor: str | None = No
     if used_anchor == "receipt_presumed_5d":
         base = add_days(anchor_date, 5)
     due = add_days(base, rule["days"]) if "days" in rule else add_months(base, rule["months"])
+    due_adjusted = roll_forward_business_day(due) if roll_forward == "business_day" else due
     return {
         "program": program,
         "event": event,
@@ -64,10 +120,12 @@ def compute(program: str, event: str, anchor_date: date, anchor: str | None = No
         "clock_basis": rule["basis"],
         "base_date": base.isoformat(),
         "due_date": due.isoformat(),
+        "due_date_adjusted": due_adjusted.isoformat(),
+        "roll_forward": roll_forward,
         "window": (f"{rule['days']} days" if "days" in rule else f"{rule['months']} months"),
         "citation": rule["citation"],
         "note": rule["note"],
-        "safety": ["No PII. Verify against the actual notice and current rules.", "If mail receipt is disputed/rebutted, use actual receipt evidence."],
+        "safety": ["No PII. Verify against the actual notice and current rules.", "If mail receipt is disputed/rebutted, use actual receipt evidence.", "Business-day rollover uses a minimal US federal observed-holiday set; verify local filing rules."],
     }
 
 
@@ -77,6 +135,7 @@ def main(argv=None) -> int:
     ap.add_argument("--event", required=True)
     ap.add_argument("--notice-date", required=True, help="Anchor date (YYYY-MM-DD). For receipt-presumed rules, pass notice date.")
     ap.add_argument("--anchor", default=None, help="Override anchor (e.g. notice_date, receipt_presumed_5d, termination_date, coverage_end_date, final_adverse_determination_date)")
+    ap.add_argument("--roll-forward", choices=["none","business_day"], default="none", help="Optionally roll due date forward to next business day (US federal observed holidays)")
     ap.add_argument("--list", action="store_true", help="List supported program/event rules")
     args = ap.parse_args(argv)
 
@@ -88,7 +147,7 @@ def main(argv=None) -> int:
     except ValueError as e:
         print(json.dumps({"ok": False, "error": str(e)})); return 2
     try:
-        out = compute(args.program, args.event, d, args.anchor)
+        out = compute(args.program, args.event, d, args.anchor, args.roll_forward)
     except KeyError as e:
         print(json.dumps({"ok": False, "error": str(e), "supported": [f"{k[0]}/{k[1]}" for k in RULES]})); return 2
     print(json.dumps(out, indent=2, ensure_ascii=False))
