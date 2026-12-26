@@ -37,6 +37,7 @@ def main(argv=None) -> int:
     ap.add_argument("--file", required=True, help="Local/offline saved source file (no network fetch)")
     ap.add_argument("--retrieved-at", required=True, help="YYYY-MM-DD")
     ap.add_argument("--note", default="")
+    ap.add_argument("--capture-type", default="proof_of_flow", choices=["proof_of_flow","authoritative_offline_capture"])
     ap.add_argument("--dry-run", action="store_true")
     args = ap.parse_args(argv)
 
@@ -55,7 +56,7 @@ def main(argv=None) -> int:
     entries = obj.get("url_digests")
     if not isinstance(entries, list):
         entries = []; obj["url_digests"] = entries
-    rec = {"url": args.url, "content_sha256": digest, "bytes": len(b), "retrieved_at": args.retrieved_at, "note": args.note, "source_file_basename": src.name}
+    rec = {"url": args.url, "content_sha256": digest, "bytes": len(b), "retrieved_at": args.retrieved_at, "capture_type": args.capture_type, "note": args.note, "source_file_basename": src.name}
     replaced = False
     for i, e in enumerate(entries):
         if isinstance(e, dict) and e.get("url") == args.url:

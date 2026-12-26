@@ -106,6 +106,9 @@ def main(argv=None) -> int:
         ra = entry.get("retrieved_at")
         if ra is not None and (not isinstance(ra, str) or not re.match(r"^\d{4}-\d{2}-\d{2}$", ra)):
             findings.append({"code":"BAD_RETRIEVED_AT","message":f"url_digests[{i}] invalid retrieved_at"})
+        capture_type = entry.get("capture_type")
+        if capture_type not in {"proof_of_flow","authoritative_offline_capture"}:
+            findings.append({"code":"BAD_CAPTURE_TYPE","message":f"url_digests[{i}] capture_type must be proof_of_flow|authoritative_offline_capture"})
 
     out = {"ok": len(findings) == 0, "manifest": str(manifest.relative_to(ROOT)) if manifest.is_relative_to(ROOT) else str(manifest), "files_checked": len(files), "url_digests_checked": len(url_digests), "findings": findings}
     print(json.dumps(out, indent=2, ensure_ascii=False))

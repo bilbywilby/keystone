@@ -27,5 +27,19 @@ class TestVerifyPaSourceDigests(unittest.TestCase):
         finally:
             shutil.rmtree(td, ignore_errors=True)
 
+    def test_url_digest_requires_capture_type(self):
+        import shutil
+        td = ROOT / ".tmp_test_digests2"
+        td.mkdir(exist_ok=True)
+        try:
+            manifest=td/'m.json'
+            manifest.write_text(json.dumps({"schema_version":"1.0.0","kind":"pa_source_digests","files":[{"path":"briefings/pa-health-public/2026-12-26.md","sha256":"0"*64,"bytes":1}],"url_digests":[{"url":"https://example.gov/x","content_sha256":"1"*64,"retrieved_at":"2026-12-26"}]}))
+            p = subprocess.run([sys.executable, str(SCRIPT), '--manifest', str(manifest.relative_to(ROOT))], capture_output=True, text=True, cwd=ROOT)
+            self.assertEqual(p.returncode, 1)
+            obj=json.loads(p.stdout)
+            self.assertTrue(any(x['code']=='BAD_CAPTURE_TYPE' for x in obj['findings']))
+        finally:
+            shutil.rmtree(td, ignore_errors=True)
+
 if __name__ == '__main__':
     unittest.main()
