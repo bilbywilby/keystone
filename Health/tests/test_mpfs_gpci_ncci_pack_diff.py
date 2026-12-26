@@ -315,6 +315,24 @@ class PackDiffVerifierTests(unittest.TestCase):
                         self.fail(f"non-stdlib import: {node.module}")
         py_compile.compile(str(SCRIPT_PATH), doraise=True)
 
+    def test_integrity_error_precedes_gate_violation_exit_2(self) -> None:
+        # Corrupt digest AND a would-be NCCI downgrade: must return exit 2 (integrity), not 1.
+        import subprocess, sys
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            old_dir = base / "old"
+            new_dir = base / "new"
+            write_pack(old_dir, SAMPLE_MPFS, SAMPLE_GPCI, SAMPLE_NCCI)
+            # introduce a gate violation (downgrade) but also tamper bytes after manifest
+            downgraded = [{**SAMPLE_NCCI[0], "modifier_indicator": "9"}]
+            write_pack(new_dir, SAMPLE_MPFS, SAMPLE_GPCI, downgraded)
+            (new_dir / "gpci.jsonl").write_text('{"corrupt":true}\n', encoding="utf-8")
+            out = base / "report.json"
+            proc = subprocess.run([sys.executable, str(SCRIPT_PATH), "--old", str(old_dir), "--new", str(new_dir), "--out", str(out)], capture_output=True, text=True)
+            self.assertEqual(proc.returncode, 2, proc.stdout + proc.stderr)
+            self.assertIn("SHA-256 mismatch", proc.stderr)
+            self.assertFalse(out.exists())
+
 
 if __name__ == "__main__":
     unittest.main()
