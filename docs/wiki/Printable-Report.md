@@ -1,5 +1,11 @@
 # Printable Report
 
+## Best option: one-command case packet (PDF-ready)
+```sh
+sh scripts/run_case_audit.sh Health/fixtures/claim_fixtures_nsa_oon.json --out-dir /tmp/case_out
+```
+Then open `/tmp/case_out/case_packet.html` and click **Print / Save as PDF**.
+
 ## Make a report (command line)
 ```sh
 sh scripts/make_report.sh Health/fixtures/claim_fixtures_nsa_oon.json my-report.md

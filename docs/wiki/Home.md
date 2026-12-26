@@ -1,8 +1,17 @@
 # Keystone Health Wiki
 
-Welcome. This wiki explains Keystone Health in plain language and technical detail.
+Welcome. This wiki is here to help you understand a medical bill or insurance letter without stress.
 
-## Start here
+**You do not need to be technical.** Start with the plain-English pages, use the phone script, and print/save a packet when you need it.
+
+## If you are worried right now
+1. **Find the letter or EOB.** Keep the envelope if you have it.
+2. **Look for the date.** Deadlines matter.
+3. **Do not pay in panic.** Check the file first.
+4. **Call and take notes.** Use the [Phone Script](Phone-Script.md).
+5. **Get help.** A family member, clinic, or advocate can read this with you.
+
+## Start here (easy)
 - [For Peepaw & Meemaw (Plain English)](For-Peepaw-and-Meemaw.md)
 - [Quick Start](Quick-Start.md)
 - [Quick Reference](Quick-Reference.md)
