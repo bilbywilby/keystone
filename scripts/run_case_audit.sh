@@ -86,8 +86,17 @@ print(json.dumps(obj, indent=2, ensure_ascii=False))
 PY
 echo "ok: receipt -> $RECEIPT"
 
+PACKET_HTML="$OUT_DIR/case_packet.html"
+PACKET_MD="$OUT_DIR/case_packet.md"
+EXTRA_ARGS=""
+[ -f "$CHECKLIST_MD" ] && EXTRA_ARGS="$EXTRA_ARGS --extra-md $CHECKLIST_MD"
+[ -f "$VOB_MD" ] && EXTRA_ARGS="$EXTRA_ARGS --extra-md $VOB_MD"
+# shellcheck disable=SC2086
+python3 scripts/export_case_packet.py --report "$REPORT" --receipt "$RECEIPT" --out-html "$PACKET_HTML" --out-md "$PACKET_MD" $EXTRA_ARGS >/dev/null
+echo "ok: packet -> $PACKET_HTML (Print / Save as PDF in browser)"
+
 BUNDLE_DIR="$OUT_DIR/bundle"
-BUNDLE_ARGS="--out-dir $BUNDLE_DIR --file report=$REPORT --file receipt=$RECEIPT"
+BUNDLE_ARGS="--out-dir $BUNDLE_DIR --file report=$REPORT --file receipt=$RECEIPT --file packet_html=$PACKET_HTML --file packet_md=$PACKET_MD"
 [ -f "$GATE_JSON" ] && BUNDLE_ARGS="$BUNDLE_ARGS --file gate=$GATE_JSON"
 [ -f "$VOB_JSON" ] && BUNDLE_ARGS="$BUNDLE_ARGS --file vob_json=$VOB_JSON"
 [ -f "$VOB_MD" ] && BUNDLE_ARGS="$BUNDLE_ARGS --file vob_md=$VOB_MD"
