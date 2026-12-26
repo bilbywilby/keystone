@@ -25,6 +25,7 @@ Welcome. This wiki is here to help you understand a medical bill or insurance le
 - [Denial Playbook](Denial-Playbook.md)
 - [Appeal and IDR Timelines](Appeal-and-IDR-Timelines.md)
 - [Notice and Consent Checklist](Notice-and-Consent-Checklist.md)
+- [Deadline Calculator](Deadline-Calculator.md)
 
 ## Templates
 - [Dispute Letter Template](Dispute-Letter-Template.md)
