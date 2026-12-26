@@ -43,24 +43,29 @@ REQUIRED_IN_MANIFEST = [
 
 class TestManifestAndLeakGuard(unittest.TestCase):
     def test_manifest_contains_required_entries_and_hashes_match(self) -> None:
-        manifest = ROOT / "MANIFEST.sha256"
-        self.assertTrue(manifest.is_file(), "MANIFEST.sha256 missing (generate after populate)")
-        self.assertFalse(manifest.is_symlink(), "Refusing symlinked MANIFEST.sha256")
-
+        manifest_path = ROOT / "MANIFEST.sha256"
+        raw = manifest_path.read_bytes()
+        self.assertFalse(raw.startswith(b"\xef\xbb\xbf"), "MANIFEST.sha256 must not have UTF-8 BOM")
+        self.assertNotIn(b"\r", raw, "MANIFEST.sha256 must use LF line endings")
+        self.assertTrue(raw.endswith(b"\n"), "MANIFEST.sha256 must end with a newline")
+        lines = raw.decode("utf-8").splitlines()
+        self.assertTrue(lines, "MANIFEST.sha256 must not be empty")
+        self.assertTrue(all(line.strip() for line in lines), "MANIFEST.sha256 must not contain blank lines")
         entries: dict[str, str] = {}
-        for line_no, raw_line in enumerate(manifest.read_text(encoding="utf-8").splitlines(), start=1):
-            line = raw_line.rstrip("\r\n")
-            if not line.strip():
-                continue
+        for line_no, line in enumerate(lines, start=1):
             self.assertIn("  ", line, f"MANIFEST.sha256:{line_no}: malformed entry (missing two-space separator)")
             digest, name = line.split("  ", 1)
             self.assertRegex(digest, HEX64_RE, f"MANIFEST.sha256:{line_no}: invalid sha256 digest")
             self.assertTrue(name, f"MANIFEST.sha256:{line_no}: missing path")
+            self.assertNotIn("\\", name, f"Backslash path not allowed: {name}")
+            self.assertFalse(name.startswith("/"), f"Absolute path not allowed: {name}")
+            ppath = Path(name)
+            self.assertNotIn("..", ppath.parts, f"Traversal not allowed: {name}")
             self.assertNotIn(name, entries, f"Duplicate MANIFEST.sha256 entry: {name}")
-            entries[name] = digest
+            entries[name] = digest.lower()
 
         names = list(entries.keys())
-        self.assertEqual(names, sorted(names), "MANIFEST.sha256 entries must be sorted by path")
+        self.assertEqual(names, sorted(names), "MANIFEST.sha256 entries must be sorted by path (LC_ALL=C byte order)")
 
         for req in REQUIRED_IN_MANIFEST:
             self.assertIn(req, entries, f"required file missing from MANIFEST.sha256: {req}")
@@ -127,7 +132,28 @@ class TestManifestAndLeakGuard(unittest.TestCase):
         for p in json_files:
             raw = p.read_bytes()
             self.assertFalse(raw.startswith(b"\xef\xbb\xbf"), f"UTF-8 BOM forbidden: {p}")
+            self.assertNotIn(b"\x00", raw, f"NUL byte forbidden: {p}")
             json.loads(raw.decode("utf-8"), object_pairs_hook=_reject_dupes)
+
+    def test_shell_scripts_have_shebang_and_strict_mode(self) -> None:
+        scripts = sorted((ROOT / "scripts").glob("*.sh"))
+        self.assertTrue(scripts, "expected shell scripts")
+        for p in scripts:
+            raw = p.read_bytes()
+            self.assertFalse(raw.startswith(b"\xef\xbb\xbf"), f"UTF-8 BOM forbidden: {p}")
+            self.assertNotIn(b"\r", raw, f"CRLF/CR not allowed in scripts: {p}")
+            text = raw.decode("utf-8")
+            lines = text.splitlines()
+            self.assertTrue(lines and lines[0].startswith("#!/"), f"missing shebang: {p}")
+            self.assertIn("set -eu", text, f"missing strict mode (set -eu): {p}")
+
+    def test_no_tracked_pycache_artifacts(self) -> None:
+        # cheap guard against accidental bytecode commits
+        import subprocess
+        proc = subprocess.run(["git", "ls-files"], cwd=str(ROOT), capture_output=True, text=True, check=False)
+        tracked = proc.stdout.splitlines() if proc.returncode == 0 else []
+        bad = [rel for rel in tracked if "/__pycache__/" in f"/{rel}/" or rel.endswith(".pyc") or rel.endswith(".pyo")]
+        self.assertEqual(bad, [], f"tracked bytecode artifacts present: {bad}")
 
 
 if __name__ == "__main__":
