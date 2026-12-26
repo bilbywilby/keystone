@@ -39,6 +39,7 @@ Welcome. This wiki is here to help you understand a medical bill or insurance le
 ## Reference
 - [PA Health Insurance Briefing (2026-12-26)](PA-Health-Insurance-Briefing.md)
 - [PA Health Action Steps (EN/ES)](PA-Health-Action-Steps-EN-ES.md)
+- [Primary Sources (Verified Links)](Primary-Sources.md)
 
 ## Using the project
 - [Check a Bill/Claim File](Check-a-File.md)
