@@ -39,12 +39,12 @@ TEMPLATE = """<!doctype html>
     <p>{status_note}</p>
   </div>
   <div class="card">
-    <h2>What to do next</h2>
+    <h2>What to do next / Qué hacer ahora</h2>
     <ul class="big">
-      <li>Read the report below. Circle anything that does not match your papers.</li>
-      <li>If status is BLOCKED, answer the verification questions before sending appeals.</li>
-      <li>Keep this packet with your EOB/denial letter/envelope.</li>
-      <li>Use “Print / Save as PDF” to keep a copy.</li>
+      <li>Read the report below. Circle anything that does not match your papers. / Lea el reporte. Marque lo que no coincide.</li>
+      <li>If status is BLOCKED, answer the verification questions before sending appeals. / Si dice BLOCKED, responda las preguntas antes de apelar.</li>
+      <li>Keep this packet with your EOB/denial letter/envelope. / Guarde este paquete con su EOB/carta/sobre.</li>
+      <li>Use “Print / Save as PDF” to keep a copy. / Use “Print / Save as PDF” para guardar una copia.</li>
     </ul>
   </div>
   <div class="card">

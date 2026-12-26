@@ -104,7 +104,8 @@ BUNDLE_ARGS="--out-dir $BUNDLE_DIR --file report=$REPORT --file receipt=$RECEIPT
 [ -f "$ACTION_QUEUE_JSON" ] && BUNDLE_ARGS="$BUNDLE_ARGS --file action_queue=$ACTION_QUEUE_JSON"
 # shellcheck disable=SC2086
 python3 scripts/build_case_bundle.py $BUNDLE_ARGS --note "keystone case audit bundle" >/dev/null
-echo "ok: bundle -> $BUNDLE_DIR/bundle_manifest.json"
+python3 scripts/validate_case_bundle.py --bundle-dir "$BUNDLE_DIR" >/dev/null
+echo "ok: bundle -> $BUNDLE_DIR/bundle_manifest.json (verified)"
 
 echo ""
 if [ "${GATE_RC:-0}" -ne 0 ]; then

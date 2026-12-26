@@ -55,6 +55,7 @@ Welcome. This wiki helps you understand a medical bill or insurance letter witho
 - [Integrity and Safety](Integrity-and-Safety.md) — Safety rules, no-PHI/no-network, fail-closed behavior.
 - [Fixtures and Resources](Fixtures-and-Resources.md) — Test fixtures and reference data.
 - [CLI and Scripts](CLI-and-Scripts.md) — Command/script reference.
+- [Power Tools (Wildcard)](Power-Tools.md) — Extra case helpers (bundle verify, unknowns-to-questions, index, next steps).
 - [Limits and Verification Status](Limits-and-Verification-Status.md) — What is verified vs still proof-of-flow/reference-only.
 - [How to Update This Wiki](How-to-Update-This-Wiki.md) — Safe workflow for editing/syncing wiki pages.
 
