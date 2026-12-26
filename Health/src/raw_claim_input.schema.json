@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Keystone Raw Claim Input Fixture",
+  "description": "Minimal raw claim input records (pre-audit). Integer-cents fields only; no PHI.",
+  "type": "array",
+  "minItems": 1,
+  "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "record_id",
+      "policy_id",
+      "service_date",
+      "billed_amount",
+      "allowed_amount",
+      "paid_amount",
+      "denial_reason",
+      "rules_version",
+      "audit_run_id"
+    ],
+    "properties": {
+      "record_id": { "type": "string", "minLength": 1 },
+      "policy_id": { "type": "string", "minLength": 1 },
+      "service_date": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+      "billed_amount": { "type": "integer", "minimum": 0 },
+      "allowed_amount": { "type": "integer", "minimum": 0 },
+      "paid_amount": { "type": "integer", "minimum": 0 },
+      "denial_reason": { "type": ["string", "null"] },
+      "rules_version": { "type": "string", "minLength": 1 },
+      "audit_run_id": { "type": "string", "minLength": 1 }
+    }
+  }
+}
