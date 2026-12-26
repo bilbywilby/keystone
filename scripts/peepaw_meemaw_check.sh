@@ -1,8 +1,12 @@
 #!/bin/sh
 set -eu
+umask 077
 
 REPO_ROOT="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
 cd "$REPO_ROOT"
+TMPDIR="${TMPDIR:-/tmp}"
+cleanup() { rm -f "$TMPDIR/keystone_manifest_check.json" "$TMPDIR/keystone_manifest_check.err" "$TMPDIR/keystone_schema_tests.txt" "$TMPDIR/keystone_guard.txt"; }
+trap cleanup EXIT INT TERM
 
 echo ""
 echo "========================================="

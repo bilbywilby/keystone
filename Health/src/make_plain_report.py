@@ -21,23 +21,19 @@ import sys
 from pathlib import Path
 from typing import Any
 
+_HERE = Path(__file__).resolve().parent
+if str(_HERE) not in sys.path:
+    sys.path.insert(0, str(_HERE))
+
+from report_common import is_raw_claim, load_json_payloads, money  # noqa: E402
+
 
 def _money(cents: Any) -> str:
-    if isinstance(cents, int) and not isinstance(cents, bool):
-        return f"${cents/100:,.2f}"
-    return "unknown"
+    return money(cents)
 
 
 def _load(path: Path) -> list[dict[str, Any]]:
-    raw = path.read_text(encoding="utf-8")
-    if raw.startswith("\ufeff"):
-        raise ValueError("UTF-8 BOM not allowed")
-    data = json.loads(raw)
-    if isinstance(data, dict):
-        return [data]
-    if isinstance(data, list):
-        return [x for x in data if isinstance(x, dict)]
-    raise ValueError("Expected JSON object or list of objects")
+    return load_json_payloads(path)
 
 
 def _amt(v: Any) -> str:
@@ -49,7 +45,7 @@ def _amt(v: Any) -> str:
     return "unknown"
 
 def _render(payload: dict[str, Any], source: str) -> str:
-    is_raw = "claim_summary" not in payload and "findings" not in payload and ("claim_id" in payload or "billed_amount" in payload)
+    is_raw = is_raw_claim(payload)
     lines = []
     lines.append(f"# Plain-English Claim Report")
     lines.append("")

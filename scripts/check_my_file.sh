@@ -1,5 +1,9 @@
 #!/bin/sh
 set -eu
+umask 077
+
+REPO_ROOT="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
+cd "$REPO_ROOT"
 
 if [ $# -lt 1 ]; then
   echo "Usage: sh scripts/check_my_file.sh YOUR_FILE.json"

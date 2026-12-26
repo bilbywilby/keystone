@@ -2,6 +2,8 @@
 set -eu
 umask 077
 
+REPO_ROOT="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
+
 if [ $# -lt 1 ]; then
   echo "Usage: sh scripts/make_case_folder.sh CASE_NAME [DEST_DIR]"
   echo "Example: sh scripts/make_case_folder.sh mom-claim-2025 ./my-cases"
@@ -9,7 +11,7 @@ if [ $# -lt 1 ]; then
 fi
 
 CASE_NAME="$1"
-DEST_DIR="${2:-./cases}"
+DEST_DIR="${2:-$PWD/cases}"
 SAFE_NAME=$(printf '%s' "$CASE_NAME" | tr ' /' '__' | tr -cd 'A-Za-z0-9._-')
 if [ -z "$SAFE_NAME" ]; then
   echo "Invalid case name."
@@ -23,10 +25,10 @@ if [ -e "$CASE_DIR" ]; then
 fi
 
 mkdir -p "$CASE_DIR/notes" "$CASE_DIR/documents"
-cp Health/resources/case_intake_template.json "$CASE_DIR/case_intake.json"
-cp Health/resources/appeal_checklist_reference.json "$CASE_DIR/appeal_checklist.json"
-cp Health/resources/phone_script_plain_english.md "$CASE_DIR/phone_script.md"
-cp Health/resources/dispute_letter_template.md "$CASE_DIR/dispute_letter_template.md"
+cp "$REPO_ROOT/Health/resources/case_intake_template.json" "$CASE_DIR/case_intake.json"
+cp "$REPO_ROOT/Health/resources/appeal_checklist_reference.json" "$CASE_DIR/appeal_checklist.json"
+cp "$REPO_ROOT/Health/resources/phone_script_plain_english.md" "$CASE_DIR/phone_script.md"
+cp "$REPO_ROOT/Health/resources/dispute_letter_template.md" "$CASE_DIR/dispute_letter_template.md"
 
 cat > "$CASE_DIR/notes/README.txt" << 'TXT'
 Keep copies of EOB/bill/letters here.
