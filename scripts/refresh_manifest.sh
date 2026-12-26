@@ -11,6 +11,7 @@ import hashlib
 from pathlib import Path
 root = Path('.')
 targets = [
+    "LICENSE",
     "Health/fixtures/fixtures_manifest.json",
     "Health/src/fixtures_manifest_tool.py",
     "Health/src/validation_summary.py",
