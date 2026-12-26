@@ -8,10 +8,10 @@ Policy: Safe upgrades only; no behavior-breaking rewrites; tests/gates must pass
 
 ## Summary
 
-- Scripts inventoried: **28** (all listed below).
-- Key project files inventoried: **200** (all listed below).
+- Scripts inventoried: **29** (all listed below).
+- Key project files inventoried: **201** (all listed below).
 - Safe consistency upgrades applied where needed (headers/umask/links/status tooling).
-- New usable CLIs: `scripts/generate_vob_prompts.py`, `scripts/gate_unknowns_export.py`.
+- New usable CLIs: `generate_vob_prompts.py`, `gate_unknowns_export.py`, `compact_unknowns_ledger.py`.
 - No destructive mass rewrite of passing engine logic; behavior-preserving changes only.
 
 ## Scripts (all)
@@ -21,6 +21,7 @@ Policy: Safe upgrades only; no behavior-breaking rewrites; tests/gates must pass
 | `scripts/apply_unknowns_patches.py` | reviewed | Reviewed: header/safety/contract consistent or no safe change needed this pass. |
 | `scripts/check_action_pins.sh` | upgraded | Standardized Purpose/Use/Example/Note header (behavior unchanged). |
 | `scripts/check_my_file.sh` | reviewed | Reviewed: header/safety/contract consistent or no safe change needed this pass. |
+| `scripts/compact_unknowns_ledger.py` | upgraded | New atomic compaction CLI (open/resolved split, symlink-refused). |
 | `scripts/fold_all_in.sh` | reviewed | Reviewed: header/safety/contract consistent or no safe change needed this pass. |
 | `scripts/gate_unknowns_export.py` | upgraded | New fail-closed appeal/IDR export gate CLI (hard-blocks + optional patch/evidence checks). |
 | `scripts/generate_vob_prompts.py` | upgraded | New CLI to generate PHI-free VoB prompt sheets (JSON/MD) from unknowns ledger. |
@@ -202,7 +203,7 @@ Policy: Safe upgrades only; no behavior-breaking rewrites; tests/gates must pass
 | `Health/src/report_common.py` | reviewed | Reviewed: present/consistent; no safe content rewrite required this pass. |
 | `Health/src/rule_pack_import.py` | reviewed | Reviewed: present/consistent; no safe content rewrite required this pass. |
 | `Health/src/schema.py` | reviewed | Reviewed: present/consistent; no safe content rewrite required this pass. |
-| `Health/src/unknowns_ledger.py` | reviewed | Reviewed: present/consistent; no safe content rewrite required this pass. |
+| `Health/src/unknowns_ledger.py` | upgraded | Upgraded with compact_jsonl(), unresolved_hard_blocks(), exposure_bounds_report() fail-closed helpers. |
 | `Health/src/unknowns_ledger_patch.py` | reviewed | Reviewed: present/consistent; no safe content rewrite required this pass. |
 | `Health/src/validate_audit_json.py` | reviewed | Reviewed: present/consistent; no safe content rewrite required this pass. |
 | `Health/src/validation_summary.py` | reviewed | Reviewed: present/consistent; no safe content rewrite required this pass. |
@@ -219,6 +220,7 @@ Policy: Safe upgrades only; no behavior-breaking rewrites; tests/gates must pass
 | `Health/tests/test_claim_fixtures_schema.py` | reviewed | Reviewed: present/consistent; no safe content rewrite required this pass. |
 | `Health/tests/test_cli_driver_contract.py` | reviewed | Reviewed: present/consistent; no safe content rewrite required this pass. |
 | `Health/tests/test_co16_and_cob_fixtures.py` | reviewed | Reviewed: present/consistent; no safe content rewrite required this pass. |
+| `Health/tests/test_compact_unknowns_cli.py` | upgraded | New tests for compact_unknowns_ledger.py CLI. |
 | `Health/tests/test_denial_sim_fixtures.py` | reviewed | Reviewed: present/consistent; no safe content rewrite required this pass. |
 | `Health/tests/test_fixtures_manifest.py` | reviewed | Reviewed: present/consistent; no safe content rewrite required this pass. |
 | `Health/tests/test_fixtures_manifest_cli_missing.py` | reviewed | Reviewed: present/consistent; no safe content rewrite required this pass. |
@@ -242,7 +244,7 @@ Policy: Safe upgrades only; no behavior-breaking rewrites; tests/gates must pass
 | `Health/tests/test_unknowns_gate_and_patch_cli.py` | upgraded | New end-to-end tests for gate_unknowns_export.py and apply_unknowns_patches.py. |
 | `Health/tests/test_unknowns_ledger_jsonl.py` | reviewed | Reviewed: present/consistent; no safe content rewrite required this pass. |
 | `Health/tests/test_unknowns_ledger_patch.py` | reviewed | Reviewed: present/consistent; no safe content rewrite required this pass. |
-| `Health/tests/test_unknowns_ledger_wildcards.py` | reviewed | Reviewed: present/consistent; no safe content rewrite required this pass. |
+| `Health/tests/test_unknowns_ledger_wildcards.py` | upgraded | Upgraded with exposure-bounds no-guessing coverage. |
 | `Health/tests/test_validate_unknowns_jsonl.py` | reviewed | Reviewed: present/consistent; no safe content rewrite required this pass. |
 | `Health/tests/test_validation_summary.py` | reviewed | Reviewed: present/consistent; no safe content rewrite required this pass. |
 | `Health/tests/test_vob_prompt_generator.py` | reviewed | Reviewed: present/consistent; no safe content rewrite required this pass. |

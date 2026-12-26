@@ -37,7 +37,8 @@ Stdlib-only experimental modules (scaffolded, test-smoke-covered):
 - `Health/src/call_script.py` — plain-English call scripts by denial code
 - `Health/src/rule_pack_import.py` — hash-verified offline rule pack import
 - `app/sankey_delta.js` — integer-cent EOB delta helper
-- `Health/src/unknowns_ledger.py` — fail-closed UNVERIFIED_CONTRACT_TERM JSONL ledger (deterministic blocker_id, no silent zeroing, append/load validation)
+- `Health/src/unknowns_ledger.py` — fail-closed UNVERIFIED_CONTRACT_TERM JSONL ledger (deterministic blocker_id, no silent zeroing, append/load/compact/gate/exposure-bounds)
+- `scripts/compact_unknowns_ledger.py` — atomic open/resolved compaction CLI
 - `Health/src/unknowns_ledger_patch.py` — append-only VoB patch schema/applier (CAS, hash-bound evidence, deterministic patch_id)
 - `Health/src/vob_prompt_synth.py` — groups unresolved blockers into deterministic EN/ES VoB call-sheet plan (no PHI)
 - `Health/src/vob_prompt_generator.py` — deterministic VoB prompt sheets (Decimal USD formatting, null=UNSPECIFIED, stable VOB-* id, fail-closed validation)

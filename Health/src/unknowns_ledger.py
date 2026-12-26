@@ -220,3 +220,34 @@ def unresolved_hard_blocks(records: list[dict[str, Any]]) -> list[dict[str, Any]
         if rec.get("blocking_severity") == "HARD_BLOCK" and rec.get("resolution_status") not in {"VERIFIED_BY_VOB", "DOCUMENT_INGESTED", "WAIVED_WITH_NOTE"}:
             out.append(rec)
     return out
+
+
+def exposure_bounds_report(records: list[dict[str, Any]]) -> dict[str, Any]:
+    """Compute fail-closed exposure bounds from blocker records.
+
+    - min_cents: sum of known estimated_exposure_cents (integer cents)
+    - max_cents: same as min when all exposures are known; otherwise None (unknown/unbounded)
+    - no guessing: unknown exposures never become 0
+    """
+    min_cents = 0
+    unknown_count = 0
+    known_count = 0
+    for rec in records:
+        errs = validate_blocker(rec)
+        if errs:
+            raise ValueError("invalid blocker: " + ",".join(errs))
+        v = rec.get("estimated_exposure_cents")
+        if v is None:
+            unknown_count += 1
+        else:
+            min_cents += int(v)
+            known_count += 1
+    return {
+        "status": "OK",
+        "record_count": len(records),
+        "known_exposure_count": known_count,
+        "unknown_exposure_count": unknown_count,
+        "min_exposure_cents": min_cents,
+        "max_exposure_cents": min_cents if unknown_count == 0 else None,
+        "max_exposure_is_unknown": unknown_count > 0,
+    }

@@ -120,6 +120,26 @@ class TestUnknownsLedgerWildcards(unittest.TestCase):
             with self.assertRaises(Exception):
                 self.ul.load_jsonl(p)
 
+    def test_exposure_bounds_report_no_guessing(self):
+        b1 = self._blocker()
+        b1["estimated_exposure_cents"] = None
+        b2 = self.ul.make_blocker(
+            run_id="run-20261226-ra3", claim_token="tok_8d12f0a93c442e19", rating_area="RA3",
+            artifact_type="FEE_SCHEDULE", term_domain="IN_NETWORK_STATUS", statute_context=[],
+            blocking_severity="SOFT_BLOCK", resolution_status="OPEN", fallback_policy_used="NONE_NO_ZERO_DEFAULT",
+            manifest_sha256="e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            recorded_at_utc="2026-12-26T07:01:00Z", impacted_line_indices=[1], estimated_exposure_cents=145000,
+            vob_prompt_key="network_status_by_npi_and_tin",
+        )
+        rep = self.ul.exposure_bounds_report([b1, b2])
+        self.assertEqual(rep["min_exposure_cents"], 145000)
+        self.assertIsNone(rep["max_exposure_cents"])
+        self.assertTrue(rep["max_exposure_is_unknown"])
+        rep2 = self.ul.exposure_bounds_report([b2])
+        self.assertEqual(rep2["max_exposure_cents"], 145000)
+        self.assertFalse(rep2["max_exposure_is_unknown"])
+
+
 
 if __name__ == "__main__":
     unittest.main()
