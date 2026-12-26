@@ -60,9 +60,9 @@ else
   GATE_RC=0
 fi
 
-# 3) Receipt
+# 3) Receipt + bundle
 echo ""
-echo "[3/3] Receipt"
+echo "[3/3] Receipt + bundle"
 python3 - "$CLAIM" "$REPORT" "$UNKNOWNS" "$GATE_JSON" "$VOB_JSON" "$VOB_MD" "$GATE_RC" >"$RECEIPT" <<'PY'
 import json, os, sys
 claim, report, unknowns, gate, vob_json, vob_md, gate_rc = sys.argv[1:8]
@@ -79,6 +79,15 @@ obj = {
 print(json.dumps(obj, indent=2, ensure_ascii=False))
 PY
 echo "ok: receipt -> $RECEIPT"
+
+BUNDLE_DIR="$OUT_DIR/bundle"
+BUNDLE_ARGS="--out-dir $BUNDLE_DIR --file report=$REPORT --file receipt=$RECEIPT"
+[ -f "$GATE_JSON" ] && BUNDLE_ARGS="$BUNDLE_ARGS --file gate=$GATE_JSON"
+[ -f "$VOB_JSON" ] && BUNDLE_ARGS="$BUNDLE_ARGS --file vob_json=$VOB_JSON"
+[ -f "$VOB_MD" ] && BUNDLE_ARGS="$BUNDLE_ARGS --file vob_md=$VOB_MD"
+# shellcheck disable=SC2086
+python3 scripts/build_case_bundle.py $BUNDLE_ARGS --note "keystone case audit bundle" >/dev/null
+echo "ok: bundle -> $BUNDLE_DIR/bundle_manifest.json"
 
 echo ""
 if [ "${GATE_RC:-0}" -ne 0 ]; then

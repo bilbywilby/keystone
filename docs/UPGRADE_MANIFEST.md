@@ -8,10 +8,10 @@ Policy: Safe upgrades only; no behavior-breaking rewrites; tests/gates must pass
 
 ## Summary
 
-- Scripts inventoried: **34** (all listed below).
+- Scripts inventoried: **35** (all listed below).
 - Key project files inventoried: **207** (all listed below).
 - Safe consistency upgrades applied where needed (headers/umask/links/status tooling).
-- New usable CLIs: `generate_vob_prompts.py`, `gate_unknowns_export.py`, `compact_unknowns_ledger.py`, `promote_pack_check.sh`, `run_case_audit.sh`, `generate_metadata_correlations.py`, `denial_blocker_matrix_report.py`, `make_case_evidence_checklist.py`.
+- New usable CLIs: `generate_vob_prompts.py`, `gate_unknowns_export.py`, `compact_unknowns_ledger.py`, `promote_pack_check.sh`, `run_case_audit.sh`, `build_case_bundle.py`, `generate_metadata_correlations.py`, `denial_blocker_matrix_report.py`, `make_case_evidence_checklist.py`.
 - No destructive mass rewrite of passing engine logic; behavior-preserving changes only.
 
 ## Scripts (all)
@@ -19,6 +19,7 @@ Policy: Safe upgrades only; no behavior-breaking rewrites; tests/gates must pass
 | Script | Status | Notes |
 |---|---|---|
 | `scripts/apply_unknowns_patches.py` | reviewed | Reviewed: header/safety/contract consistent or no safe change needed this pass. |
+| `scripts/build_case_bundle.py` | upgraded | New deterministic case bundle packager with SHA-256 manifest (fail-closed). |
 | `scripts/check_action_pins.sh` | upgraded | Standardized Purpose/Use/Example/Note header (behavior unchanged). |
 | `scripts/check_my_file.sh` | reviewed | Reviewed: header/safety/contract consistent or no safe change needed this pass. |
 | `scripts/compact_unknowns_ledger.py` | upgraded | New atomic compaction CLI (open/resolved split, symlink-refused). |
@@ -39,7 +40,7 @@ Policy: Safe upgrades only; no behavior-breaking rewrites; tests/gates must pass
 | `scripts/refresh_manifest.sh` | reviewed | Reviewed: header/safety/contract consistent or no safe change needed this pass. |
 | `scripts/replay_pa_audit_deltas.py` | reviewed | Reviewed: header/safety/contract consistent or no safe change needed this pass. |
 | `scripts/run_all_checks.sh` | reviewed | Reviewed: header/safety/contract consistent or no safe change needed this pass. |
-| `scripts/run_case_audit.sh` | upgraded | New one-command real-world case audit (validate+report+optional unknowns gate+VoB prompts+receipt). |
+| `scripts/run_case_audit.sh` | upgraded | Upgraded one-command case audit (now also builds deterministic case bundle manifest). |
 | `scripts/run_manifest_negative_tests.sh` | reviewed | Reviewed: header/safety/contract consistent or no safe change needed this pass. |
 | `scripts/sync_wiki.sh` | reviewed | Reviewed: header/safety/contract consistent or no safe change needed this pass. |
 | `scripts/test_branch_detection.sh` | upgraded | Added Purpose/Use/Example header (behavior unchanged). |

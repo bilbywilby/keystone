@@ -79,3 +79,4 @@ Stdlib-only experimental modules (scaffolded, test-smoke-covered):
 - `docs/REAL_WORLD_CORRELATION_USE_CASES.md` — real-world scrubbed-data use cases for correlation datasets
 - `scripts/denial_blocker_matrix_report.py` — local denial x blocker matrix CLI (JSON/CSV, k-suppressed)
 - `scripts/make_case_evidence_checklist.py` — plain-English case evidence checklist from unknowns ledger (PHI-free)
+- `scripts/build_case_bundle.py` — deterministic local case bundle packager with SHA-256 manifest (fail-closed, no PHI)
