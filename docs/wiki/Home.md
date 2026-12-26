@@ -23,6 +23,9 @@ Welcome. This wiki explains Keystone Health in plain language and technical deta
 - [How To Use The Easy App](How-To-Use-The-App.md)
 - [Printable Report](Printable-Report.md)
 
+## Reference
+- [PA Health Insurance Briefing (2026-12-26)](PA-Health-Insurance-Briefing.md)
+
 ## Using the project
 - [Check a Bill/Claim File](Check-a-File.md)
 - [What To Gather for an Appeal](Appeal-Checklist.md)
