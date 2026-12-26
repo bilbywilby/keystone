@@ -1,9 +1,29 @@
 #!/usr/bin/env python3
-"""Deterministic pack diff verifier (stdlib-only).
+"""Deterministic generic pack-diff verifier for JSON fixture/reference packs (stdlib-only).
 
-Compares two pack directories (old/new) containing JSON record files.
-Fails closed on manifest/digest issues, floats/bools in numeric fields,
-symlinks, or policy threshold violations.
+Purpose:
+  Compare two JSON pack files (same schema/shape) with manifest-gated integrity,
+  Decimal-only numeric diffing, and deterministic JSON report output.
+
+Inputs:
+  - --old / --new: pack directories containing the target JSON file and MANIFEST.sha256
+  - --file: JSON filename inside each pack dir (e.g. rates.json)
+  - --key: record key field (e.g. code)
+  - --numeric: numeric field(s) to diff with Decimal precision
+
+Safety/integrity:
+  - stdlib-only; no network calls
+  - MANIFEST.sha256 required per pack dir (format/sha256 verified; symlinks refused)
+  - rejects float/bool/NaN/Infinity for numeric fields
+  - deterministic report (sorted keys; canonical report_sha256)
+
+Exit codes:
+  0 = pass/no diff (or within threshold)
+  2 = usage/integrity/validation error (fail closed)
+  1 = diff exceeds --max-pct-drift threshold
+
+Real-world example:
+  python3 scripts/verify_pack_diff.py --old old_pack --new new_pack --file rates.json --key code --numeric rvu
 """
 
 from __future__ import annotations

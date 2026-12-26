@@ -1,5 +1,36 @@
 #!/usr/bin/env python3
-"""Deterministic stdlib verifier for MPFS, GPCI, and NCCI PTP pack diffs."""
+"""Deterministic stdlib verifier for MPFS, GPCI, and NCCI PTP pack diffs.
+
+Purpose:
+  Compare two MPFS/GPCI/NCCI PTP JSONL pack directories and emit a deterministic
+  diff report with fail-closed integrity and policy gates.
+
+Inputs (per pack dir):
+  - pack.manifest.json  (files -> sha256 hex digest; both-directions verified)
+  - mpfs.jsonl          (MPFS rows)
+  - gpci.jsonl          (GPCI rows)
+  - ncci_ptp.jsonl      (NCCI PTP rows)
+
+Safety/integrity:
+  - stdlib-only; no network calls
+  - refuses symlinks/unsafe manifest paths; duplicate JSON keys/BOM rejected
+  - Decimal-only numeric parsing (rejects float/bool/NaN/Infinity)
+  - atomic report write (temp+fsync+replace), symlinked output refused
+  - report_sha256 hashes normalized payload (excludes ephemeral old/new paths)
+
+Exit codes:
+  0 = pass (no gate violations)
+  1 = gate violations (report written)
+  2 = integrity/input/usage error (fail closed; no trusted report)
+
+Real-world use case:
+  Compare last quarter's MPFS/GPCI/NCCI pack to a candidate update before release.
+  Example:
+    python3 scripts/verify_mpfs_gpci_ncci_pack_diff.py \
+      --old Health/fixtures/packs_mpfs/prev \
+      --new Health/fixtures/packs_mpfs/current \
+      --out /tmp/pack_diff_report.json
+"""
 
 from __future__ import annotations
 

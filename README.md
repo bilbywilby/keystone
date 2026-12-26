@@ -41,6 +41,13 @@ python3 -m src.cli_driver appeal-packet fixtures/claim_fixtures.json -o /tmp/out
 - Pre-commit hook: `.git/hooks/pre-commit` (or tracked `scripts/hooks/pre-commit`).
 - CI: read-only manifest/guard gate + full `Health/tests` suite (`.github/workflows/fixtures_manifest_gate.yml`).
 
+## Real-world use cases (copy/paste)
+See **[`docs/USE_CASES.md`](docs/USE_CASES.md)** for step-by-step examples:
+- denied for missing info (CO-16), prior auth denial, Medicare COB secondary, emergency/NSA
+- make a case folder + printable report
+- offline browser app (no internet)
+- maintainer MPFS/GPCI/NCCI pack diff
+
 ## Real-world resources
 See `Health/resources/` for PA/NSA/501(r)/FDCPA references, CPT/modifier and CARC/RARC examples, NCCI PTP examples, denial scenarios, appeal checklist, and a de-identified case intake template.
 
