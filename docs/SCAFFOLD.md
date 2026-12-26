@@ -25,3 +25,16 @@
 4. If guarded artifacts changed: `sh scripts/fold_all_in.sh --refresh-manifest` (or `sh scripts/refresh_manifest.sh`).
 5. Run `PYTHONDONTWRITEBYTECODE=1 sh scripts/run_all_checks.sh`.
 6. Commit with evidence.
+
+## Wilds scaffold (beta)
+Stdlib-only experimental modules (scaffolded, test-smoke-covered):
+- `Health/src/intake_redact.py` — de-identify/redact obvious PHI keys
+- `Health/src/denial_sim.py` — deterministic denial scenario variants
+- `Health/src/appeal_packet_gate.py` — evidence-gated packet readiness
+- `Health/src/provenance.py` — finding-to-authority hash provenance
+- `Health/src/pack_oracle.py` — fail-closed pack risk gate
+- `Health/src/case_vault.py` — hash-chained local case ledger
+- `Health/src/call_script.py` — plain-English call scripts by denial code
+- `Health/src/rule_pack_import.py` — hash-verified offline rule pack import
+- `app/sankey_delta.js` — integer-cent EOB delta helper
+- `Health/tests/test_wilds_scaffold.py` — smoke tests
