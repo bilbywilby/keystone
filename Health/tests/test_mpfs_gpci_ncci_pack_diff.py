@@ -296,6 +296,25 @@ class PackDiffVerifierTests(unittest.TestCase):
                 self.mod.run_verifier(old_dir, bom_dir, base / "report2.json", self.mod.GateConfig())
             self.assertIn("BOM", str(ctx.exception))
 
+    def test_stdlib_only_and_compiles(self) -> None:
+        import ast, py_compile, sys
+        src = SCRIPT_PATH.read_text(encoding="utf-8")
+        tree = ast.parse(src)
+        stdlib = set(getattr(sys, "stdlib_module_names", set()))
+        allowed_prefixes = {"__future__"}
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Import):
+                for alias in node.names:
+                    top = alias.name.split(".")[0]
+                    if stdlib and top not in stdlib and top not in allowed_prefixes:
+                        self.fail(f"non-stdlib import: {alias.name}")
+            elif isinstance(node, ast.ImportFrom):
+                if node.module:
+                    top = node.module.split(".")[0]
+                    if stdlib and top not in stdlib and top not in allowed_prefixes:
+                        self.fail(f"non-stdlib import: {node.module}")
+        py_compile.compile(str(SCRIPT_PATH), doraise=True)
+
 
 if __name__ == "__main__":
     unittest.main()
