@@ -51,6 +51,10 @@
 
     <div class="card">
       <h2>2. Plain-English Summary</h2>
+      <div style="margin-bottom:10px;">
+        <button id="printBtn" type="button">Print this summary</button>
+        <button id="downloadBtn" type="button">Download report (.md)</button>
+      </div>
       <div id="summary"><p class="muted">No file loaded yet.</p></div>
     </div>
 
@@ -178,14 +182,16 @@ function summarize(payload) {
 
 function stat(k,v){ return `<div class="stat"><div class="k">${esc(k)}</div><div class="v">${esc(v)}</div></div>`; }
 
-function renderPayload(data) {
+function renderPayload(data, name) {
   const container = document.getElementById('summary');
   if (Array.isArray(data)) {
     if (data.length === 0) { container.innerHTML = '<p class="bad">The file has an empty list.</p>'; return; }
     container.innerHTML = data.map((item, idx) => `<h3>Record ${idx+1}</h3>` + summarize(item)).join('<hr>');
+    setLastReport(data, name);
     return;
   }
   container.innerHTML = summarize(data);
+  setLastReport(data, name);
 }
 
 document.getElementById('fileInput').addEventListener('change', async (e) => {
@@ -196,7 +202,7 @@ document.getElementById('fileInput').addEventListener('change', async (e) => {
   try {
     const text = await file.text();
     const data = JSON.parse(text);
-    renderPayload(data);
+    renderPayload(data, file.name);
     status.innerHTML = '<span class="ok">File loaded.</span> This stayed on your device.';
   } catch (err) {
     document.getElementById('summary').innerHTML = '<p class="bad">Could not read this file.</p><pre>' + esc(err.message) + '</pre>';
@@ -205,17 +211,78 @@ document.getElementById('fileInput').addEventListener('change', async (e) => {
 });
 
 document.getElementById('loadExample').addEventListener('click', () => {
-  renderPayload(EXAMPLE);
+  renderPayload(EXAMPLE, 'example-nsa');
   document.getElementById('status').innerHTML = '<span class="ok">Example loaded.</span>';
 });
+function buildMarkdown(data) {
+  const items = Array.isArray(data) ? data : [data];
+  return items.map((payload) => {
+    if (!payload || typeof payload !== 'object') return '# Plain-English Claim Report\n\nCould not read claim.';
+    const isRaw = !payload.claim_summary && !payload.findings && (payload.claim_id || payload.billed_amount !== undefined);
+    let out = '# Plain-English Claim Report\n\n';
+    if (isRaw) {
+      const billed = payload.billed_cents ?? payload.billed_amount;
+      const allowed = payload.allowed_cents ?? payload.allowed_amount;
+      const paid = payload.paid_cents ?? payload.paid_amount;
+      out += `- **Claim:** ${payload.record_id || payload.claim_id || 'Unknown claim'}\n`;
+      out += `- **Date of service:** ${payload.service_date || 'unknown'}\n\n`;
+      out += '## Money\n\n';
+      out += `- Billed: **${money(billed)}**\n- Allowed/Plan amount: **${money(allowed)}**\n- Paid: **${money(paid)}**\n\n`;
+      out += '## Problems found\n\n';
+      const denial = payload.denial_reason || payload.denial_reason_code;
+      if (denial) out += `- The claim was denied or needs review: **${denial}**\n- What to do next: Ask the provider/payer for the denial reason in writing, check the date, and gather your EOB/bill.\n`;
+      else out += 'No problems were listed in this file.\n';
+    } else {
+      const meta = payload.metadata || {};
+      const summary = payload.claim_summary || {};
+      const findings = Array.isArray(payload.findings) ? payload.findings : [];
+      out += `- **Claim:** ${payload.record_id || meta.record_id || 'Unknown claim'}\n`;
+      out += `- **Date of service:** ${summary.dos_start || 'unknown'} to ${summary.dos_end || 'unknown'}\n\n`;
+      out += '## Money\n\n';
+      out += `- Billed: **${money(summary.billed_cents)}**\n`;
+      out += `- Allowed: **${money(summary.allowed_cents)}**\n`;
+      out += `- Paid: **${money(summary.paid_cents)}**\n`;
+      out += `- Patient may owe (per record): **${money(summary.patient_resp_cents)}**\n`;
+      out += `- Amount in question: **${money(summary.disputed_delta_cents)}**\n\n`;
+      out += '## Problems found\n\n';
+      if (!findings.length) out += 'No problems were listed in this file.\n';
+      findings.forEach((f,i) => {
+        if (!f || typeof f !== 'object') return;
+        out += `### ${i+1}. [${f.severity || 'UNKNOWN'}] ${f.title || 'Issue'}\n\n`;
+        out += `- **What it means:** ${f.summary || '(no summary)'}\n`;
+        out += `- **What to do next:** ${f.required_action || 'Gather documents and ask for a written explanation.'}\n`;
+        if (f.statute_citation) out += `- **Rule/reference:** ${f.statute_citation}\n`;
+        if (Array.isArray(f.exhibit_ids) && f.exhibit_ids.length) out += `- **Evidence to gather:** ${f.exhibit_ids.join(', ')}\n`;
+        out += '\n';
+      });
+    }
+    out += '\n## What to gather\n\n- [ ] EOB (insurance explanation) and the bill\n- [ ] Claim number and date of service\n- [ ] Denial code/reason and any letters\n- [ ] Proof of submission/authorization (if relevant)\n- [ ] Notes from phone calls (date, person, reference number)\n\n## Safety note\n\nThis report is for organizing information only. It is not legal or medical advice.\n';
+    return out;
+  }).join('\n\n---\n\n');
+}
+
+function setLastReport(data, name) {
+  window.__lastReportMd = buildMarkdown(data);
+  window.__lastReportName = (name || 'claim-report').replace(/\.json$/i,'') || 'claim-report';
+}
+
 document.getElementById('printBtn').addEventListener('click', () => window.print());
+document.getElementById('downloadBtn').addEventListener('click', () => {
+  const text = window.__lastReportMd || '# Plain-English Claim Report\n\nNo file loaded yet.\n';
+  const blob = new Blob([text], {type: 'text/markdown;charset=utf-8'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = (window.__lastReportName || 'claim-report') + '.md';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+});
 document.getElementById('loadPaste').addEventListener('click', () => {
   const status = document.getElementById('status');
   const text = document.getElementById('pasteInput').value;
   if (!text.trim()) { status.innerHTML = '<span class="bad">Paste JSON first.</span>'; return; }
   try {
     const data = JSON.parse(text);
-    renderPayload(data);
+    renderPayload(data, 'pasted-claim');
     status.innerHTML = '<span class="ok">Pasted JSON loaded.</span> This stayed on your device.';
   } catch (err) {
     document.getElementById('summary').innerHTML = '<p class="bad">Could not read pasted JSON.</p><pre>' + esc(err.message) + '</pre>';
