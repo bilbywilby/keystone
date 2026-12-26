@@ -56,6 +56,17 @@ TEMPLATE = """<!doctype html>
     <pre>{report}</pre>
   </div>
   {extra}
+  <div class="card">
+    <h2>Official help (verified links)</h2>
+    <ul>
+      <li>PA Medicaid/COMPASS: <a href="https://www.compass.dhs.pa.gov/">compass.dhs.pa.gov</a> (DHS Consumer Service Center: 1-866-550-4355)</li>
+      <li>PA DHS Medicaid info: <a href="https://www.pa.gov/agencies/dhs/resources/medicaid">pa.gov/agencies/dhs/resources/medicaid</a></li>
+      <li>PA Insurance Dept: <a href="https://www.pa.gov/agencies/insurance">pa.gov/agencies/insurance</a></li>
+      <li>No Surprises Help Desk (CMS): 1-800-985-3059 · <a href="https://www.cms.gov/medical-bill-rights/help">cms.gov/medical-bill-rights/help</a></li>
+      <li>Pennie: <a href="https://www.pennie.com/connect/">pennie.com/connect</a></li>
+    </ul>
+    <p class="small">Links checked 2026-12-26. Confirm hours/details on official pages.</p>
+  </div>
   <p class="small">Keystone Health — local/offline packet. Not legal advice.</p>
 </body>
 </html>
