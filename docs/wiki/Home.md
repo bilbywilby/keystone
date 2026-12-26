@@ -52,6 +52,8 @@ Welcome. This wiki is here to help you understand a medical bill or insurance le
 - [Integrity and Safety](Integrity-and-Safety.md)
 - [Fixtures and Resources](Fixtures-and-Resources.md)
 - [CLI and Scripts](CLI-and-Scripts.md)
+- [Limits and Verification Status](Limits-and-Verification-Status.md)
+- [How to Update This Wiki](How-to-Update-This-Wiki.md)
 
 ---
 **Navigation:** [Home](Home.md) · [For Peepaw & Meemaw](For-Peepaw-and-Meemaw.md) · [Quick Start](Quick-Start.md) · [Printable Report](Printable-Report.md) · [PA Action Steps (EN/ES)](PA-Health-Action-Steps-EN-ES.md)
