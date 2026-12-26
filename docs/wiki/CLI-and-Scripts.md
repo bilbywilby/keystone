@@ -9,7 +9,8 @@
 
 ## Core (Python)
 - `python3 Health/src/fixtures_manifest_tool.py verify --json` — verify fixture manifest/hashes.
-- `python3 scripts/verify_pack_diff.py --old OLD --new NEW --file rates.json --key code --numeric rvu` — deterministic pack diff (manifest-gated, Decimal-only).
+- `python3 scripts/verify_pack_diff.py --old OLD --new NEW --file rates.json --key code --numeric rvu` — deterministic generic pack diff (manifest-gated, Decimal-only).
+- `python3 scripts/verify_mpfs_gpci_ncci_pack_diff.py --old OLD --new NEW --out report.json` — MPFS/GPCI/NCCI PTP pack diff verifier (pack.manifest.json + jsonl tables).
 - `python3 Health/src/validate_audit_json.py --json <audit_json>` — structural audit JSON validation.
 - `python3 Health/src/plain_english_summary.py <audit_json>` — plain-English summary.
 - `python3 Health/src/make_plain_report.py INPUT.json -o report.md` — Markdown report.
