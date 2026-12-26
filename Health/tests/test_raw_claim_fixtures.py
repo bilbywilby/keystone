@@ -65,3 +65,34 @@ class TestRawClaimFixtures(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+class TestRawClaimFixtureBoundaries(unittest.TestCase):
+    def test_rejects_float_and_bool_cents(self) -> None:
+        bad = [{
+            "record_id": "X", "policy_id": "P", "service_date": "2025-01-01",
+            "billed_amount": 100.0, "allowed_amount": 80, "paid_amount": 60,
+            "denial_reason": None, "rules_version": "1", "audit_run_id": "A"
+        }]
+        self.assertTrue(validate_raw_claim(bad))
+        bad2 = list(bad)
+        bad2[0] = dict(bad[0], billed_amount=True)
+        self.assertTrue(validate_raw_claim(bad2))
+
+    def test_rejects_negative_and_wrong_types(self) -> None:
+        base = {
+            "record_id": "X", "policy_id": "P", "service_date": "2025-01-01",
+            "billed_amount": 100, "allowed_amount": 80, "paid_amount": 60,
+            "denial_reason": "other", "rules_version": "1", "audit_run_id": "A"
+        }
+        self.assertTrue(validate_raw_claim([dict(base, paid_amount=-1)]))
+        self.assertTrue(validate_raw_claim([dict(base, service_date="01-01-2025")]))
+        self.assertTrue(validate_raw_claim([dict(base, record_id="")]))
+
+    def test_rejects_unexpected_keys(self) -> None:
+        base = {
+            "record_id": "X", "policy_id": "P", "service_date": "2025-01-01",
+            "billed_amount": 100, "allowed_amount": 80, "paid_amount": 60,
+            "denial_reason": None, "rules_version": "1", "audit_run_id": "A",
+            "extra": "nope"
+        }
+        self.assertTrue(validate_raw_claim([base]))

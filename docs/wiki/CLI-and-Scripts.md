@@ -16,6 +16,7 @@
 
 ## Maintenance / integrity
 - `sh scripts/verify_manifest_gate.sh` — read-only manifest gate (used by CI).
+- `sh scripts/check_action_pins.sh` — verify GitHub Actions are SHA-pinned.
 - `sh scripts/verify_manifest_and_leaks.sh` — run manifest/leak guard tests.
 - `sh scripts/run_manifest_negative_tests.sh` — fail-closed negative CLI tests for manifest tool.
 - `sh scripts/verify_wiki.sh` — validate docs/wiki structure/links.

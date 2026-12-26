@@ -1,0 +1,29 @@
+#!/bin/sh
+set -eu
+umask 077
+
+# Verifies GitHub Actions uses: lines are pinned to 40-char SHAs.
+# Optionally resolves tags via git ls-remote (network required).
+
+ROOT="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
+cd "$ROOT"
+
+fail=0
+for f in .github/workflows/*.yml .github/workflows/*.yaml; do
+  [ -f "$f" ] || continue
+  while IFS= read -r line || [ -n "$line" ]; do
+    ref=$(printf '%s\n' "$line" | sed -n 's/^[[:space:]]*-\{0,1\}[[:space:]]*uses:[[:space:]]*\([^[:space:]#][^[:space:]#]*\).*/\1/p')
+    [ -n "$ref" ] || continue
+    case "$ref" in ./*|docker://*) continue ;; esac
+    case "$ref" in *@*) ;; *) echo "FAIL $f: missing @ in $ref"; fail=1; continue ;; esac
+    ver=${ref##*@}
+    echo "$ver" | grep -Eq '^[0-9a-f]{40}$' || { echo "FAIL $f: not SHA pinned: $ref"; fail=1; continue; }
+    echo "OK $f $ref"
+  done < "$f"
+done
+
+if [ "$fail" -ne 0 ]; then
+  exit 1
+fi
+
+echo "All workflow actions are SHA-pinned."

@@ -39,6 +39,7 @@ REQUIRED_IN_MANIFEST = [
     "scripts/refresh_manifest.sh",
     "scripts/verify_wiki.sh",
     "scripts/run_manifest_negative_tests.sh",
+    "scripts/check_action_pins.sh",
 ]
 
 
@@ -114,7 +115,7 @@ class TestManifestAndLeakGuard(unittest.TestCase):
         self.assertEqual(len(files), len(set(files)), "fixtures_manifest entries must be unique by file")
 
     def test_required_scripts_executable(self) -> None:
-        for rel in ("scripts/verify_manifest_gate.sh", "scripts/refresh_manifest.sh", "scripts/hooks/pre-commit", "scripts/verify_wiki.sh", "scripts/run_manifest_negative_tests.sh"):
+        for rel in ("scripts/verify_manifest_gate.sh", "scripts/refresh_manifest.sh", "scripts/hooks/pre-commit", "scripts/verify_wiki.sh", "scripts/run_manifest_negative_tests.sh", "scripts/check_action_pins.sh"):
             p = ROOT / rel
             self.assertTrue(p.exists(), f"missing script: {rel}")
             self.assertTrue(os.access(p, os.X_OK), f"script not executable: {rel}")

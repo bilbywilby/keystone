@@ -23,6 +23,7 @@ targets = [
     "scripts/refresh_manifest.sh",
     "scripts/verify_wiki.sh",
     "scripts/run_manifest_negative_tests.sh",
+    "scripts/check_action_pins.sh",
 ]
 existing = {}
 manifest_file = root / 'MANIFEST.sha256'
