@@ -125,3 +125,10 @@ Exit codes: `0` pass, `1` gate violations (report written), `2` integrity/input 
 - `PROJECT_GUIDE.md` — full project map
 - `Health/resources/denial_playbook.md` — denial playbook
 - `docs/wiki/Home.md` — wiki index
+
+## Exit codes (quick)
+| Code | Meaning | What to do |
+|---|---|---|
+| 0 | OK / pass | Continue |
+| 1 | Gate/validation failed (report may exist) | Read errors/report; fix data/process |
+| 2 | Integrity/input/usage error (fail closed) | Fix JSON/path/manifest/tamper; do not trust output |

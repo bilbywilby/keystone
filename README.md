@@ -42,7 +42,7 @@ python3 -m src.cli_driver appeal-packet fixtures/claim_fixtures.json -o /tmp/out
 - CI: read-only manifest/guard gate + full `Health/tests` suite (`.github/workflows/fixtures_manifest_gate.yml`).
 
 ## Real-world use cases (copy/paste)
-See **[`docs/USE_CASES.md`](docs/USE_CASES.md)** for step-by-step examples (and **[`docs/FILE_GUIDE.md`](docs/FILE_GUIDE.md)** for a file/path map):
+See **[`docs/USE_CASES.md`](docs/USE_CASES.md)** for step-by-step examples, **[`docs/QUICK_REFERENCE.md`](docs/QUICK_REFERENCE.md)** for a one-page cheat sheet, and **[`docs/FILE_GUIDE.md`](docs/FILE_GUIDE.md)** for a file/path map:
 - denied for missing info (CO-16), prior auth denial, Medicare COB secondary, emergency/NSA
 - make a case folder + printable report
 - offline browser app (no internet)

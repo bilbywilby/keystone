@@ -2,6 +2,9 @@
 set -eu
 umask 077
 
+# Purpose: Run manifest-tool negative CLI tests (tamper/orphan/unsorted/missing).
+# Use case: Prove fail-closed manifest behavior.
+# Example: ./scripts/run_manifest_negative_tests.sh
 SCRIPT_DIR="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd -P)"
 REPO_ROOT="$(CDPATH= cd -- "${SCRIPT_DIR}/.." && pwd -P)"
 

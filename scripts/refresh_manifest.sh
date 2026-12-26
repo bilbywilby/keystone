@@ -2,6 +2,9 @@
 set -eu
 umask 077
 
+# Purpose: Refresh MANIFEST.sha256 for guarded artifacts and run guard checks.
+# Use case: Maintainer updates a guarded file and needs ledger refreshed.
+# Example: sh scripts/refresh_manifest.sh
 REPO_ROOT="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
 cd "$REPO_ROOT"
 

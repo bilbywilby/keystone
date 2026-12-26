@@ -3,6 +3,9 @@ set -eu
 
 umask 077
 
+# Purpose: Read-only manifest gate (format/sort/sha256 checks) for CI/local.
+# Use case: Verify manifest integrity before commit/CI.
+# Example: sh scripts/verify_manifest_gate.sh
 REPO_ROOT="${REPO_ROOT:-.}"
 MANIFEST_FILE="${REPO_ROOT}/MANIFEST.sha256"
 TOOL_PATH="${REPO_ROOT}/Health/src/fixtures_manifest_tool.py"

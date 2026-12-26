@@ -2,6 +2,10 @@
 set -eu
 umask 077
 
+# Purpose: Validate/sync docs/wiki/ to GitHub wiki repo (safe by default).
+# Use case: Maintainer publishes wiki after docs changes.
+# Example: sh scripts/sync_wiki.sh --validate-only
+
 DRY_RUN=0
 VALIDATE_ONLY=0
 ALLOW_CREATE_BRANCH=0
