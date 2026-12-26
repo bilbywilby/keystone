@@ -167,3 +167,56 @@ def build_unknowns_ledger(known: dict[str, Any]) -> dict[str, Any]:
     blockers = [f"UNVERIFIED_CONTRACT_TERM:{k}" for k in missing]
     return {"status": "BLOCKED" if blockers else "OK", "missing_terms": missing, "blockers": blockers,
             "known_terms": {k: known[k] for k in required if k in known and known[k] is not None}}
+
+
+def compact_jsonl(*, source: Path, open_out: Path, resolved_out: Path) -> dict[str, int]:
+    """Fail-closed atomic compaction: split ledger into open vs resolved JSONL files.
+
+    - refuses symlinked source/outputs
+    - validates every record
+    - writes temp files then os.replace
+    """
+    import os, tempfile
+    for p in (source, open_out, resolved_out):
+        if p.exists() and p.is_symlink():
+            raise ValueError(f"refusing symlink path: {p}")
+    if not source.exists() or not source.is_file() or source.is_symlink():
+        raise ValueError(f"refusing non-regular/symlink source: {source}")
+    records = load_jsonl(source)
+    resolved_status = {"VERIFIED_BY_VOB", "DOCUMENT_INGESTED", "WAIVED_WITH_NOTE"}
+    buckets = {"open": [], "resolved": []}
+    for rec in records:
+        buckets["resolved" if rec.get("resolution_status") in resolved_status else "open"].append(rec)
+    counts = {}
+    for name, outp, rows in (("open", open_out, buckets["open"]), ("resolved", resolved_out, buckets["resolved"])):
+        outp.parent.mkdir(parents=True, exist_ok=True)
+        fd, tmp_name = tempfile.mkstemp(prefix=outp.name + ".", dir=str(outp.parent))
+        tmp = Path(tmp_name)
+        try:
+            with os.fdopen(fd, "w", encoding="utf-8") as fh:
+                for rec in rows:
+                    fh.write(json.dumps(rec, sort_keys=True, separators=(",", ":")) + "\n")
+                fh.flush()
+                os.fsync(fh.fileno())
+            os.replace(tmp, outp)
+        except Exception:
+            try:
+                if tmp.exists():
+                    tmp.unlink()
+            except Exception:
+                pass
+            raise
+        counts[name] = len(rows)
+    return counts
+
+
+def unresolved_hard_blocks(records: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Return unresolved HARD_BLOCK records (fail-closed helper for appeal/IDR gates)."""
+    out = []
+    for rec in records:
+        errs = validate_blocker(rec)
+        if errs:
+            raise ValueError("invalid blocker: " + ",".join(errs))
+        if rec.get("blocking_severity") == "HARD_BLOCK" and rec.get("resolution_status") not in {"VERIFIED_BY_VOB", "DOCUMENT_INGESTED", "WAIVED_WITH_NOTE"}:
+            out.append(rec)
+    return out

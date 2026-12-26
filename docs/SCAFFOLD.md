@@ -39,6 +39,8 @@ Stdlib-only experimental modules (scaffolded, test-smoke-covered):
 - `app/sankey_delta.js` — integer-cent EOB delta helper
 - `Health/src/unknowns_ledger.py` — fail-closed UNVERIFIED_CONTRACT_TERM JSONL ledger (deterministic blocker_id, no silent zeroing, append/load validation)
 - `Health/src/unknowns_ledger_patch.py` — append-only VoB patch schema/applier (CAS, hash-bound evidence, deterministic patch_id)
+- `Health/src/vob_prompt_synth.py` — groups unresolved blockers into deterministic EN/ES VoB call-sheet plan (no PHI)
+- `Health/tests/test_unknowns_ledger_wildcards.py` — gate/compaction/synth/adversarial mutation tests
 - `Health/tests/test_unknowns_ledger_patch.py` — patch schema/apply/gate tests
 - `scripts/apply_unknowns_patches.py` — apply patches to ledger -> materialized JSONL (fail-closed)
 - `Health/tests/test_unknowns_ledger_jsonl.py` — JSONL schema/validation tests
