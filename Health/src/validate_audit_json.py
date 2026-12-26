@@ -89,11 +89,20 @@ def validate_payload(payload: Any) -> list[dict[str, str]]:
     return errors
 
 
+def _reject_duplicate_keys(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    obj: dict[str, Any] = {}
+    for k, v in pairs:
+        if k in obj:
+            raise ValueError(f"duplicate JSON key: {k}")
+        obj[k] = v
+    return obj
+
+
 def _load_payloads(path: Path) -> list[tuple[str, Any]]:
     raw = path.read_text(encoding="utf-8")
     if raw.startswith("\ufeff"):
         raise ValueError("UTF-8 BOM not allowed")
-    data = json.loads(raw)
+    data = json.loads(raw, object_pairs_hook=_reject_duplicate_keys)
     if isinstance(data, list):
         return [(f"{path}[{i}]", item) for i, item in enumerate(data)]
     return [(str(path), data)]
