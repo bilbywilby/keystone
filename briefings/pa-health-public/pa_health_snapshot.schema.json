@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://keystone.health/schemas/pa_health_snapshot.schema.json",
+  "title": "PA Health Snapshot",
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "schema_version",
+    "snapshot_id",
+    "program",
+    "rule_layer",
+    "title",
+    "jurisdiction",
+    "effective_date",
+    "status",
+    "verified_date",
+    "authority_citation",
+    "source_urls",
+    "parameters"
+  ],
+  "properties": {
+    "schema_version": { "const": "1.0.0" },
+    "snapshot_id": { "type": "string", "pattern": "^[a-z]+-[0-9]{4}-[a-z0-9-]+$" },
+    "program": { "enum": ["MEDICAID_MA", "CHIP", "MEDICARE", "PENNIE"] },
+    "rule_layer": { "enum": ["STATUTORY_AUTHORITY", "MUTABLE_THRESHOLD", "OPERATIONAL_WINDOW"] },
+    "title": { "type": "string", "minLength": 1 },
+    "jurisdiction": { "type": "string", "minLength": 1 },
+    "effective_date": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+    "enforcement_start_date": { "type": ["string", "null"], "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+    "expiration_date": { "type": ["string", "null"], "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+    "status": { "enum": ["PROPOSED", "FINALIZED", "ACTIVE", "HOLD_HARMLESS", "SUPERSEDED", "EXPIRED"] },
+    "verified_date": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+    "authority_citation": { "type": "string", "minLength": 1 },
+    "source_urls": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["url", "source_type", "publisher", "retrieved_at"],
+        "properties": {
+          "url": { "type": "string", "pattern": "^https://" },
+          "source_type": { "enum": ["PRIMARY_STATUTE", "FEDERAL_REGULATION", "STATE_AGENCY", "EXCHANGE_AUTHORITY", "SECONDARY_ANALYSIS"] },
+          "publisher": { "type": "string" },
+          "retrieved_at": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" }
+        },
+        "additionalProperties": true
+      }
+    },
+    "parameters": { "type": "object" }
+  }
+}

@@ -15,6 +15,7 @@ from pathlib import Path
 root = Path('.')
 targets = [
     "LICENSE",
+    "briefings/pa-health-public/pa_health_snapshot.schema.json",
     "Health/fixtures/fixtures_manifest.json",
     "Health/src/fixtures_manifest_tool.py",
     "Health/src/validation_summary.py",
@@ -23,6 +24,8 @@ targets = [
     "Health/tests/test_wilds_scaffold.py",
     "Health/tests/test_validate_pa_snapshots.py",
     "Health/tests/test_pa_health_briefing_diff.py",
+    "Health/tests/test_pa_appeal_deadlines.py",
+    "Health/tests/test_pa_next_steps.py",
     "Health/tests/test_resources_integrity.py",
     "Health/tests/test_validation_summary.py",
     ".github/workflows/fixtures_manifest_gate.yml",
@@ -52,6 +55,7 @@ targets = [
     "scripts/check_pa_briefing.py",
     "scripts/check_sensitive_text.py",
     "scripts/pa_next_steps.py",
+    "scripts/pa_appeal_deadlines.py",
     "scripts/hooks/pre-commit",
     "scripts/make_case_folder.sh",
     "scripts/make_report.sh",
