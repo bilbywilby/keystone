@@ -7,6 +7,7 @@ on:
     paths:
       - "docs/wiki/**"
       - "scripts/sync_wiki.sh"
+      - "scripts/test_branch_detection.sh"
       - ".github/workflows/sync-wiki.yml"
   push:
     branches:
@@ -14,16 +15,28 @@ on:
     paths:
       - "docs/wiki/**"
       - "scripts/sync_wiki.sh"
+      - "scripts/test_branch_detection.sh"
       - ".github/workflows/sync-wiki.yml"
   workflow_dispatch:
     inputs:
       dry_run:
-        description: "Validate only (no clone/push)"
+        description: "Run validation only (no clone/push)"
         type: boolean
         default: true
+      wiki_branch:
+        description: "Optional explicit target branch on keystone.wiki.git (blank = auto-detect HEAD)"
+        type: string
+        default: ""
+      allow_create_branch:
+        description: "Allow initializing a missing target branch on an empty wiki remote"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
+
+env:
+  WIKI_TARGET_BRANCH: ${{ vars.WIKI_TARGET_BRANCH }}
 
 concurrency:
   group: sync-wiki-${{ github.ref }}
@@ -42,10 +55,60 @@ jobs:
         run: |
           set -eu
           test -f scripts/sync_wiki.sh
+          test -x scripts/sync_wiki.sh
           sh -n scripts/sync_wiki.sh
           python3 --version
+          git --version
 
-      - name: Validate wiki (always)
+      - name: Run branch detection tests on pull requests
+        if: github.event_name == 'pull_request'
+        env:
+          TMPDIR: ${{ runner.temp }}
+        run: |
+          set -eu
+          umask 077
+          test -f scripts/test_branch_detection.sh
+          sh -n scripts/test_branch_detection.sh
+          sh scripts/test_branch_detection.sh "${GITHUB_WORKSPACE}/scripts/sync_wiki.sh"
+
+      - name: Resolve effective branch flags
+        id: branch_cfg
+        env:
+          INPUT_BRANCH: ${{ inputs.wiki_branch }}
+          VAR_BRANCH: ${{ env.WIKI_TARGET_BRANCH }}
+          ALLOW_CREATE_INPUT: ${{ inputs.allow_create_branch }}
+        run: |
+          set -eu
+          EFFECTIVE_BRANCH=""
+          if [ -n "${INPUT_BRANCH}" ]; then
+            EFFECTIVE_BRANCH="${INPUT_BRANCH}"
+          elif [ -n "${VAR_BRANCH}" ]; then
+            EFFECTIVE_BRANCH="${VAR_BRANCH}"
+          fi
+
+          if [ -n "${EFFECTIVE_BRANCH}" ]; then
+            printf 'branch_args=--branch %s\n' "${EFFECTIVE_BRANCH}" >> "${GITHUB_OUTPUT}"
+          else
+            printf 'branch_args=\n' >> "${GITHUB_OUTPUT}"
+          fi
+
+          if [ "${ALLOW_CREATE_INPUT}" = "true" ]; then
+            printf 'create_arg=--allow-create-branch\n' >> "${GITHUB_OUTPUT}"
+          else
+            printf 'create_arg=\n' >> "${GITHUB_OUTPUT}"
+          fi
+
+      - name: Dry-run validation on pull requests
+        if: github.event_name == 'pull_request'
+        env:
+          TMPDIR: ${{ runner.temp }}
+        run: |
+          set -eu
+          umask 077
+          sh scripts/sync_wiki.sh --validate-only --repo "${GITHUB_WORKSPACE}"
+
+      - name: Manual dispatch dry-run
+        if: github.event_name == 'workflow_dispatch' && inputs.dry_run
         env:
           TMPDIR: ${{ runner.temp }}
         run: |
@@ -71,26 +134,35 @@ jobs:
           chmod 0600 "${HOME}/.ssh/wiki_deploy_key"
           ssh-keyscan -H github.com >> "${HOME}/.ssh/known_hosts" 2>/dev/null
           chmod 0600 "${HOME}/.ssh/known_hosts"
+          cat << 'SSHCFG' > "${HOME}/.ssh/config"
+          Host github.com
+            IdentityFile ~/.ssh/wiki_deploy_key
+            IdentitiesOnly yes
+          SSHCFG
+          chmod 0600 "${HOME}/.ssh/config"
           git config --global user.name "github-actions[bot]"
           git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
           echo "skip_push=false" >> "$GITHUB_ENV"
 
-      - name: Sync docs/wiki to keystone.wiki.git
+      - name: Sync docs/wiki to keystone.wiki.git on master
         if: ((github.event_name == 'push' && github.ref == 'refs/heads/master') || (github.event_name == 'workflow_dispatch' && !inputs.dry_run)) && env.skip_push != 'true'
         env:
           TMPDIR: ${{ runner.temp }}
-          GIT_SSH_COMMAND: "ssh -i ${HOME}/.ssh/wiki_deploy_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new"
+          GIT_SSH_COMMAND: "ssh -i ${HOME}/.ssh/wiki_deploy_key -o IdentitiesOnly=yes"
+          BRANCH_ARGS: ${{ steps.branch_cfg.outputs.branch_args }}
+          CREATE_ARG: ${{ steps.branch_cfg.outputs.create_arg }}
         run: |
           set -eu
           umask 077
-          if [ "${skip_push:-false}" = "true" ]; then
-            echo "Skipping wiki push (no deploy key)."
-            exit 0
-          fi
-          sh scripts/sync_wiki.sh --repo "${GITHUB_WORKSPACE}" --remote "git@github.com:bilbywilby/keystone.wiki.git" --branch master
+          # shellcheck disable=SC2086
+          sh scripts/sync_wiki.sh \
+            --repo "${GITHUB_WORKSPACE}" \
+            --remote "git@github.com:bilbywilby/keystone.wiki.git" \
+            ${BRANCH_ARGS} \
+            ${CREATE_ARG}
 
       - name: Scrub ephemeral SSH credentials
         if: always()
         run: |
           set -eu
-          rm -f "${HOME}/.ssh/wiki_deploy_key" "${HOME}/.ssh/config" "${HOME}/.ssh/known_hosts" || true
+          rm -rf "${HOME}/.ssh/wiki_deploy_key" "${HOME}/.ssh/config" "${HOME}/.ssh/known_hosts"
