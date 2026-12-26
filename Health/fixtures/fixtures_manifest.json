@@ -221,6 +221,42 @@
         "Health/tests/test_claim_fixtures_schema.py",
         "Health/tests/test_claim_fixtures_disk_validation.py"
       ]
+    },
+    {
+      "file": "claim_fixtures_pa_act252_idr.json",
+      "fixture_family": "pa_act252_idr",
+      "record_count": 1,
+      "byte_length": 2672,
+      "sha256_raw_utf8": "0bf4bb4ee530b2ea151750b09c194fd1ca013c4476bb1fa8a1e4135c6fcaa6b8",
+      "summary": "PA Act 252 / IDR escalation scenario for unresolved OON negotiation with QPA/timeline evidence.",
+      "expected_invariants": [
+        "integer-cent strictness (no bool/float)",
+        "chronology ref_ids follow <FAMILY>-IDR-EVT-<N> pattern",
+        "disputed_delta_cents > 0 with IDR escalation rationale",
+        "denial_integrity_status PASS"
+      ],
+      "related_tests": [
+        "Health/tests/test_claim_fixtures_schema.py",
+        "Health/tests/test_claim_fixtures_disk_validation.py"
+      ]
+    },
+    {
+      "file": "claim_fixtures_sb1071_coinsurance.json",
+      "fixture_family": "sb1071_coinsurance",
+      "record_count": 1,
+      "byte_length": 2485,
+      "sha256_raw_utf8": "2279a12c9ac06df45c728e04c50b2d01d89c32e0a6d3dc51292f0b5587937b56",
+      "summary": "PA SB1071 coinsurance discrepancy scenario (allowed x contract rate mismatch).",
+      "expected_invariants": [
+        "integer-cent strictness (no bool/float)",
+        "chronology ref_ids follow <FAMILY>-SB1071-EVT-<N> pattern",
+        "variance_cents == observed_cents - threshold_cents",
+        "denial_integrity_status PASS"
+      ],
+      "related_tests": [
+        "Health/tests/test_claim_fixtures_schema.py",
+        "Health/tests/test_claim_fixtures_disk_validation.py"
+      ]
     }
   ]
 }

@@ -1,0 +1,72 @@
+[
+  {
+    "schema_version": "1.0.0",
+    "generated_utc": "2026-12-26T00:00:00Z",
+    "engine_version": "1.1.0",
+    "rule_pack_version": "2026.1",
+    "record_id": "EXP-2023-001-SB1071",
+    "metadata": {
+      "claim_fingerprint_sha256": "0a1b2c3d4e5f60718293a4b5c6d7e8f90123456789abcdef0123456789abcdef",
+      "hmac_epoch": "2026-12",
+      "jurisdiction": "PA",
+      "payer_id": "PAYER-PA-004",
+      "plan_type": "COMMERCIAL",
+      "record_id": "EXP-2023-001-SB1071",
+      "fixture_family": "EXP-2023-001"
+    },
+    "claim_summary": {
+      "dos_start": "2025-11-03",
+      "dos_end": "2025-11-03",
+      "pos_code": "11",
+      "network_status": "IN",
+      "billed_cents": 30000,
+      "allowed_cents": 20000,
+      "paid_cents": 14000,
+      "qpa_or_fmv_cents": 20000,
+      "patient_resp_cents": 6000,
+      "disputed_delta_cents": 2000
+    },
+    "chronology": [
+      {
+        "ref_id": "EXP-2023-001-SB1071-EVT-1",
+        "event_type": "SERVICE_DATE",
+        "event_date": "2025-11-03",
+        "description": "In-network office service."
+      },
+      {
+        "ref_id": "EXP-2023-001-SB1071-EVT-2",
+        "event_type": "EOB_RECEIVED",
+        "event_date": "2025-11-20",
+        "description": "EOB applied coinsurance above expected contract rate; patient billed $60.00."
+      }
+    ],
+    "findings": [
+      {
+        "finding_id": "F-EXP-2023-001-SB1071-01",
+        "severity": "MEDIUM",
+        "rule_code": "PA_SB1071_COINSURANCE",
+        "title": "PA SB1071 coinsurance calculation discrepancy",
+        "summary": "Patient coinsurance appears higher than expected from allowed amount and contract cost-share terms; verify plan design and PA SB1071 applicability.",
+        "statute_citation": "PA SB1071 (cost-sharing/coinsurance reference)",
+        "denial_integrity_status": "PASS",
+        "observed_cents": 6000,
+        "threshold_cents": 4000,
+        "variance_cents": 2000,
+        "benchmark_or_method": "Allowed x contract coinsurance rate",
+        "line_items": [
+          {
+            "line_id": "L1",
+            "cpt_or_hcpcs": "99214",
+            "units": 1,
+            "billed_cents": 30000,
+            "allowed_cents": 20000,
+            "paid_cents": 14000,
+            "patient_resp_cents": 6000
+          }
+        ],
+        "exhibit_ids": ["EX-SB1071-001"],
+        "required_action": "Recalculate coinsurance against allowed amount/contract terms and request corrected adjudication if overstated."
+      }
+    ]
+  }
+]

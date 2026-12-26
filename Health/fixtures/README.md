@@ -14,6 +14,8 @@ JSON fixtures used by schema/CLI/manifest tests.
 - `claim_fixtures_auth_denial.json` — missing prior authorization denial scenario (CO-197) with documented rationale.
 - `claim_fixtures_nsa_oon.json` — NSA OON emergency balance-billing scenario (45 CFR Part 149 / QPA).
 - `claim_fixtures_501r_eca.json` — 501(r) FAP/ECA timeline breach scenario (extraordinary collection action).
+- `claim_fixtures_pa_act252_idr.json` — PA Act 252 / IDR escalation scenario.
+- `claim_fixtures_sb1071_coinsurance.json` — PA SB1071 coinsurance discrepancy scenario.
 - `fixtures_manifest.json` — byte/sha256 ledger for fixture files (managed by `Health/src/fixtures_manifest_tool.py`).
 
 ## Verify
