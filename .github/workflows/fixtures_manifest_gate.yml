@@ -68,6 +68,25 @@ jobs:
             exit "${guard_rc}"
           fi
 
+      - name: Verify MPFS/GPCI/NCCI PTP pack diff gate
+        env:
+          PYTHONDONTWRITEBYTECODE: "1"
+          PYTHONPATH: "Health:Health/src"
+        run: |
+          set -euo pipefail
+          python3 -m unittest Health.tests.test_mpfs_gpci_ncci_pack_diff -v
+          OLD_PACK="Health/fixtures/packs_mpfs/prev"
+          NEW_PACK="Health/fixtures/packs_mpfs/current"
+          OUT_REPORT="${RUNNER_TEMP:-/tmp}/pack_diff_report.json"
+          if [ -f "${OLD_PACK}/pack.manifest.json" ] && [ -f "${NEW_PACK}/pack.manifest.json" ]; then
+            python3 scripts/verify_mpfs_gpci_ncci_pack_diff.py \
+              --old "${OLD_PACK}" \
+              --new "${NEW_PACK}" \
+              --out "${OUT_REPORT}"
+          else
+            echo "No staged pack pair at ${OLD_PACK} / ${NEW_PACK}; ran unit verifier suite only."
+          fi
+
       - name: Run full Health test suite
         env:
           PYTHONPATH: ${{ github.workspace }}:${{ github.workspace }}/Health/src
