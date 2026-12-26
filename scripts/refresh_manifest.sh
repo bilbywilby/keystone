@@ -29,6 +29,7 @@ targets = [
     "scripts/fold_all_in.sh",
     "scripts/wilds_demo.sh",
     "scripts/validate_unknowns_jsonl.py",
+    "scripts/replay_pa_audit_deltas.py",
     "scripts/hooks/pre-commit",
     "scripts/make_case_folder.sh",
     "scripts/make_report.sh",
