@@ -38,6 +38,7 @@ targets = [
     "scripts/compact_unknowns_ledger.py",
     "scripts/promote_pack_check.sh",
     "scripts/run_case_audit.sh",
+    "scripts/generate_metadata_correlations.py",
     "scripts/hooks/pre-commit",
     "scripts/make_case_folder.sh",
     "scripts/make_report.sh",

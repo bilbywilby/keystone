@@ -8,10 +8,10 @@ Policy: Safe upgrades only; no behavior-breaking rewrites; tests/gates must pass
 
 ## Summary
 
-- Scripts inventoried: **31** (all listed below).
-- Key project files inventoried: **204** (all listed below).
+- Scripts inventoried: **32** (all listed below).
+- Key project files inventoried: **207** (all listed below).
 - Safe consistency upgrades applied where needed (headers/umask/links/status tooling).
-- New usable CLIs: `generate_vob_prompts.py`, `gate_unknowns_export.py`, `compact_unknowns_ledger.py`, `promote_pack_check.sh`, `run_case_audit.sh`.
+- New usable CLIs: `generate_vob_prompts.py`, `gate_unknowns_export.py`, `compact_unknowns_ledger.py`, `promote_pack_check.sh`, `run_case_audit.sh`, `generate_metadata_correlations.py`.
 - No destructive mass rewrite of passing engine logic; behavior-preserving changes only.
 
 ## Scripts (all)
@@ -24,6 +24,7 @@ Policy: Safe upgrades only; no behavior-breaking rewrites; tests/gates must pass
 | `scripts/compact_unknowns_ledger.py` | upgraded | New atomic compaction CLI (open/resolved split, symlink-refused). |
 | `scripts/fold_all_in.sh` | reviewed | Reviewed: header/safety/contract consistent or no safe change needed this pass. |
 | `scripts/gate_unknowns_export.py` | upgraded | New fail-closed appeal/IDR export gate CLI (hard-blocks + optional patch/evidence checks). |
+| `scripts/generate_metadata_correlations.py` | upgraded | New local JSON/CSV metadata-correlation dataset generator (scrubbed, k-suppressed). |
 | `scripts/generate_vob_prompts.py` | upgraded | New CLI to generate PHI-free VoB prompt sheets (JSON/MD) from unknowns ledger. |
 | `scripts/hooks/pre-commit` | upgraded | Added umask 077 + Purpose/Use/Example header (behavior unchanged). |
 | `scripts/make_case_folder.sh` | reviewed | Reviewed: header/safety/contract consistent or no safe change needed this pass. |
@@ -71,6 +72,7 @@ Policy: Safe upgrades only; no behavior-breaking rewrites; tests/gates must pass
 | `docs/PROJECT_ARCHITECTURE_STATUS.md` | upgraded | New architecture/status/mermaid/GitHub-tracking doc (added this pass). |
 | `docs/QUICK_REFERENCE.md` | reviewed | Reviewed: present/consistent; no safe content rewrite required this pass. |
 | `docs/README.md` | reviewed | Reviewed: present/consistent; no safe content rewrite required this pass. |
+| `docs/REAL_WORLD_CORRELATION_USE_CASES.md` | upgraded | New real-world use cases for scrubbed correlation datasets. |
 | `docs/SCAFFOLD.md` | upgraded | Updated with new modules/scripts/triage view. |
 | `docs/UPGRADE_MANIFEST.md` | upgraded | New per-file upgrade/review manifest (this file). |
 | `docs/USE_CASES.md` | reviewed | Reviewed: present/consistent; no safe content rewrite required this pass. |
@@ -198,6 +200,7 @@ Policy: Safe upgrades only; no behavior-breaking rewrites; tests/gates must pass
 | `Health/src/idr_compiler.py` | reviewed | Reviewed: present/consistent; no safe content rewrite required this pass. |
 | `Health/src/intake_redact.py` | reviewed | Reviewed: present/consistent; no safe content rewrite required this pass. |
 | `Health/src/make_plain_report.py` | reviewed | Reviewed: present/consistent; no safe content rewrite required this pass. |
+| `Health/src/metadata_correlations.py` | upgraded | New scrubbed denial/blocker co-occurrence + association datasets (k-suppressed, non-causal). |
 | `Health/src/outlier_detection.py` | reviewed | Reviewed: present/consistent; no safe content rewrite required this pass. |
 | `Health/src/pack_oracle.py` | reviewed | Reviewed: present/consistent; no safe content rewrite required this pass. |
 | `Health/src/path_utils.py` | reviewed | Reviewed: present/consistent; no safe content rewrite required this pass. |
@@ -235,6 +238,7 @@ Policy: Safe upgrades only; no behavior-breaking rewrites; tests/gates must pass
 | `Health/tests/test_fixtures_manifest_hardening.py` | reviewed | Reviewed: present/consistent; no safe content rewrite required this pass. |
 | `Health/tests/test_generate_vob_prompts_cli.py` | upgraded | New end-to-end tests for generate_vob_prompts.py CLI. |
 | `Health/tests/test_golden_claim_matrix.py` | reviewed | Reviewed: present/consistent; no safe content rewrite required this pass. |
+| `Health/tests/test_metadata_correlations.py` | upgraded | New tests for metadata correlation datasets. |
 | `Health/tests/test_mpfs_gpci_ncci_pack_diff.py` | reviewed | Reviewed: present/consistent; no safe content rewrite required this pass. |
 | `Health/tests/test_negative_invariants_repo_compat.py` | reviewed | Reviewed: present/consistent; no safe content rewrite required this pass. |
 | `Health/tests/test_pack_diff_verifier.py` | reviewed | Reviewed: present/consistent; no safe content rewrite required this pass. |

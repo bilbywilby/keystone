@@ -73,3 +73,7 @@ Stdlib-only experimental modules (scaffolded, test-smoke-covered):
 - `scripts/promote_pack_check.sh` — fail-closed MPFS/GPCI/NCCI pack promotion preflight
 - `app/triage.html` — offline bilingual 48dp+ Top 3 Blockers / Top 3 Variances triage view (linked from app/index.html)
 - `scripts/run_case_audit.sh` — one-command real-world case audit (validate + plain report + optional unknowns gate/VoB prompts + receipt; fail-closed on HARD_BLOCKs)
+- `Health/src/metadata_correlations.py` — scrubbed denial/blocker co-occurrence + association datasets (k-anonymity suppression; no causal claims)
+- `Health/tests/test_metadata_correlations.py` — metadata correlation tests
+- `scripts/generate_metadata_correlations.py` — local JSON/CSV correlation dataset generator (fail-closed)
+- `docs/REAL_WORLD_CORRELATION_USE_CASES.md` — real-world scrubbed-data use cases for correlation datasets
