@@ -80,48 +80,48 @@
     },
     {
       "url": "https://www.cms.gov/newsroom/fact-sheets/contract-year-2027-medicare-advantage-part-d-final-rule",
-      "content_sha256": "804dc5670ba9da84b060f1b52580d722ab91e23285bb7837af2abf0a0dc8a667",
-      "bytes": 5218,
+      "content_sha256": "c0d92a9ce4f9f2c84d9034713bdd8398091033aa9ce307e7bc123b96c79ddca4",
+      "bytes": 56641,
       "retrieved_at": "2026-12-26",
-      "note": "Offline proof-of-flow: hash recorded from repo-local snapshot artifact; replace with authoritative saved source capture when available",
-      "source_file_basename": "2026-12-26.snapshot.json",
-      "capture_type": "proof_of_flow"
+      "capture_type": "authoritative_offline_capture",
+      "note": "Offline saved HTML capture of official source page (2026-12-26)",
+      "source_file_basename": "www.cms.gov_newsroom_fact-sheets_contract-year-2027-medicare-advantage-part-d-final-rule.html"
     },
     {
       "url": "https://www.pa.gov/agencies/dhs/newsroom/shapiro-admin-opt-in-to-six-month-hold-harmless-to-help-medicaid",
-      "content_sha256": "804dc5670ba9da84b060f1b52580d722ab91e23285bb7837af2abf0a0dc8a667",
-      "bytes": 5218,
+      "content_sha256": "7c93a3afc38185bc84ba38235957e9a0df6c94146a8ee4b0dac2e44e1e420136",
+      "bytes": 568796,
       "retrieved_at": "2026-12-26",
-      "note": "Offline proof-of-flow: hash recorded from repo-local snapshot artifact; replace with authoritative saved source capture when available",
-      "source_file_basename": "2026-12-26.snapshot.json",
-      "capture_type": "proof_of_flow"
+      "capture_type": "authoritative_offline_capture",
+      "note": "Offline saved HTML capture of official source page (2026-12-26)",
+      "source_file_basename": "www.pa.gov_agencies_dhs_newsroom_shapiro-admin-opt-in-to-six-month-hold-harmless-to-help-medicaid.html"
     },
     {
       "url": "https://www.pa.gov/agencies/dhs/resources/chip/eligibility-and-benefits",
-      "content_sha256": "804dc5670ba9da84b060f1b52580d722ab91e23285bb7837af2abf0a0dc8a667",
-      "bytes": 5218,
+      "content_sha256": "33009dbe9bd33238933924bc6c43dcaa30775be2ceb81cd2f714b23e649848a7",
+      "bytes": 571896,
       "retrieved_at": "2026-12-26",
-      "note": "Offline proof-of-flow: hash recorded from repo-local snapshot artifact; replace with authoritative saved source capture when available",
-      "source_file_basename": "2026-12-26.snapshot.json",
-      "capture_type": "proof_of_flow"
+      "capture_type": "authoritative_offline_capture",
+      "note": "Offline saved HTML capture of official source page (2026-12-26)",
+      "source_file_basename": "www.pa.gov_agencies_dhs_resources_chip_eligibility-and-benefits.html"
     },
     {
       "url": "https://www.pa.gov/agencies/dhs/resources/medicaid/medicaid-changes",
-      "content_sha256": "933cb55cefa5cf761ed226857441b165b9c6984877b5942c77a6a86dddfa2753",
-      "bytes": 19993,
+      "content_sha256": "7f6fa6164923f6c450f4b879bae3728700bb87d1fa63039c890df816b1be2a74",
+      "bytes": 651362,
       "retrieved_at": "2026-12-26",
-      "note": "Recorded from repo-local briefing artifact (offline proof-of-flow; replace with authoritative saved source capture when available)",
-      "source_file_basename": "2026-12-26.md",
-      "capture_type": "proof_of_flow"
+      "capture_type": "authoritative_offline_capture",
+      "note": "Offline saved HTML capture of official PA DHS page (2026-12-26)",
+      "source_file_basename": "www.pa.gov_agencies_dhs_resources_medicaid_medicaid-changes.html"
     },
     {
       "url": "https://www.pa.gov/agencies/dhs/resources/medicaid/medicaid-toolkit",
-      "content_sha256": "804dc5670ba9da84b060f1b52580d722ab91e23285bb7837af2abf0a0dc8a667",
-      "bytes": 5218,
+      "content_sha256": "e9f75441b4f340ce6820f279490192e902e5da91ca3408b6b017fe7fa55c40c5",
+      "bytes": 781949,
       "retrieved_at": "2026-12-26",
-      "note": "Offline proof-of-flow: hash recorded from repo-local snapshot artifact; replace with authoritative saved source capture when available",
-      "source_file_basename": "2026-12-26.snapshot.json",
-      "capture_type": "proof_of_flow"
+      "capture_type": "authoritative_offline_capture",
+      "note": "Offline saved HTML capture of official source page (2026-12-26)",
+      "source_file_basename": "www.pa.gov_agencies_dhs_resources_medicaid_medicaid-toolkit.html"
     }
   ]
 }
