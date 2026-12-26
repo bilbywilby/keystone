@@ -1,0 +1,67 @@
+[
+  {
+    "schema_version": "1.0.0",
+    "generated_utc": "2026-12-26T00:00:00Z",
+    "engine_version": "1.1.0",
+    "rule_pack_version": "2026.1",
+    "record_id": "EXP-2023-001-TF",
+    "metadata": {
+      "claim_fingerprint_sha256": "a3f1c2d4e5b697887766554433221100ffeeddccbbaa99887766554433221100",
+      "hmac_epoch": "2026-12",
+      "jurisdiction": "PA",
+      "payer_id": "PAYER-PA-001",
+      "plan_type": "COMMERCIAL",
+      "record_id": "EXP-2023-001-TF",
+      "fixture_family": "EXP-2023-001"
+    },
+    "claim_summary": {
+      "dos_start": "2024-01-10",
+      "dos_end": "2024-01-10",
+      "pos_code": "11",
+      "network_status": "IN",
+      "billed_cents": 27500,
+      "allowed_cents": 0,
+      "paid_cents": 0,
+      "qpa_or_fmv_cents": 18000,
+      "patient_resp_cents": 0,
+      "disputed_delta_cents": 27500
+    },
+    "chronology": [
+      {
+        "ref_id": "EXP-2023-001-TF-EVT-1",
+        "event_type": "SERVICE_DATE",
+        "event_date": "2024-01-10",
+        "description": "Office visit performed (CPT 99214)."
+      },
+      {
+        "ref_id": "EXP-2023-001-TF-EVT-2",
+        "event_type": "CLAIM_SUBMITTED",
+        "event_date": "2025-03-15",
+        "description": "Claim submitted 430 days after DOS; payer timely-filing limit 365 days."
+      },
+      {
+        "ref_id": "EXP-2023-001-TF-EVT-3",
+        "event_type": "DENIAL_RECEIVED",
+        "event_date": "2025-03-30",
+        "description": "Denied as timely filing exceeded (CO-29)."
+      }
+    ],
+    "findings": [
+      {
+        "finding_id": "F-EXP-2023-001-TF-01",
+        "severity": "MEDIUM",
+        "rule_code": "PA_SOL_EXPIRED",
+        "title": "Timely filing / statute window documentation gap",
+        "summary": "Claim submitted 430 days after DOS and denied CO-29; verify contract filing limit, proof of original submission, and any tolling/exception before write-off or patient billing.",
+        "denial_integrity_status": "PASS",
+        "exhibit_ids": [
+          "EX-TF-001",
+          "EX-TF-002"
+        ],
+        "observed_cents": 27500,
+        "threshold_cents": 0,
+        "variance_cents": 27500
+      }
+    ]
+  }
+]

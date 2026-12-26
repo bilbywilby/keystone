@@ -1,0 +1,35 @@
+{
+  "resource": "payer_denial_scenarios",
+  "version": "1.0.0",
+  "disclaimer": "Synthetic real-world-style scenarios for testing. No PHI.",
+  "scenarios": [
+    {
+      "id": "SCN-001",
+      "name": "Timely filing denial",
+      "trigger": "Claim submitted > 365 days after DOS (payer contract limit example).",
+      "expected_codes": ["CO-29"],
+      "recommended_evidence": ["original submission proof", "clearinghouse acceptance report", "payer filing-limit policy"]
+    },
+    {
+      "id": "SCN-002",
+      "name": "Duplicate claim denial",
+      "trigger": "Resubmission matches prior paid/processed line without correction code.",
+      "expected_codes": ["CO-18"],
+      "recommended_evidence": ["original claim number", "remit showing prior adjudication", "corrected claim indicator if applicable"]
+    },
+    {
+      "id": "SCN-003",
+      "name": "Missing authorization",
+      "trigger": "Service requires prior auth; none on file.",
+      "expected_codes": ["CO-197"],
+      "recommended_evidence": ["auth number/approval", "retro-auth request", "clinical urgency documentation"]
+    },
+    {
+      "id": "SCN-004",
+      "name": "Bundled/NCCI edit",
+      "trigger": "Component code billed with comprehensive code same DOS.",
+      "expected_codes": ["CO-97"],
+      "recommended_evidence": ["operative note", "distinct modifier support (59/XU)", "NCCI edit reference"]
+    }
+  ]
+}

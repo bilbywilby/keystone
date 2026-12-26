@@ -6,6 +6,10 @@ Reference data used for fixture design, validation rules, and audit scenarios. T
 - `pa_reference_data.json` — Pennsylvania/federal reference anchors (SOL, FDCPA/FCEUA concepts, NSA, 501(r), common timelines) with source notes.
 - `cpt_modifier_reference.json` — common CPT/HCPCS modifier reference used in fixtures (e.g., 26, TC, 59, XU).
 - `denial_reason_codes.json` — common claim adjustment/denial reason code examples used for denial-rationale scenarios.
+- `place_of_service_codes.json` — common CMS place-of-service code reference examples.
+- `health_audit_rules.json` — operational audit-rule reference (DUP/TF/MOD/COB/NCCI/ZP).
+- `payer_denial_scenarios.json` — synthetic real-world-style denial scenarios for testing.
+- `sample_eob_835_reference.json` — synthetic EOB/835-style reference example (no PHI).
 
 ## Usage
 ```sh

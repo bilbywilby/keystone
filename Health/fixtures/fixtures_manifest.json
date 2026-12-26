@@ -131,6 +131,24 @@
         "Health/tests/test_claim_fixtures_disk_validation.py"
       ],
       "sha256_canonical_jcs": "f9d623bbc9957d8b5909efefc78182a92639b4049e52976317924f76f05df6cd"
+    },
+    {
+      "file": "claim_fixtures_timely_filing.json",
+      "fixture_family": "timely_filing",
+      "record_count": 1,
+      "byte_length": 2146,
+      "sha256_raw_utf8": "a5e30aa31319b715787003efc70af11bd969eb86ec4a4982acfa533cc4f8ff9e",
+      "summary": "Timely filing denial scenario (CO-29): office visit submitted 430 days after DOS; tests SOL/timely-filing documentation and denial rationale handling.",
+      "expected_invariants": [
+        "integer-cent strictness (no bool/float)",
+        "chronology ref_ids follow <FAMILY>-TF-EVT-<N> pattern",
+        "paid_cents == 0 with explicit denial rationale (PASS)",
+        "billed/allowed/paid/patient responsibility reconcile as zero-payment denial"
+      ],
+      "related_tests": [
+        "Health/tests/test_claim_fixtures_schema.py",
+        "Health/tests/test_claim_fixtures_disk_validation.py"
+      ]
     }
   ]
 }

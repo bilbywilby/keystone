@@ -1,0 +1,15 @@
+{
+  "resource": "place_of_service_codes_reference",
+  "version": "1.0.0",
+  "disclaimer": "Common POS code reference examples only. Confirm current CMS POS code set before billing/audit decisions.",
+  "codes": [
+    {"code": "11", "name": "Office", "note": "Physician office."},
+    {"code": "12", "name": "Home", "note": "Patient home."},
+    {"code": "21", "name": "Inpatient Hospital", "note": "Facility inpatient setting."},
+    {"code": "22", "name": "On Campus-Outpatient Hospital", "note": "Hospital outpatient department."},
+    {"code": "23", "name": "Emergency Room - Hospital", "note": "Hospital emergency department."},
+    {"code": "24", "name": "Ambulatory Surgical Center", "note": "ASC setting."},
+    {"code": "31", "name": "Skilled Nursing Facility", "note": "SNF setting."},
+    {"code": "81", "name": "Independent Laboratory", "note": "Lab not part of hospital/physician office."}
+  ]
+}

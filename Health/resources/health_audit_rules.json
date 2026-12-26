@@ -1,0 +1,43 @@
+{
+  "resource": "health_audit_rules_reference",
+  "version": "1.0.0",
+  "disclaimer": "Operational audit-rule reference for engine scenarios; not legal/coverage determination.",
+  "rules": [
+    {
+      "rule_id": "DUP-001",
+      "name": "Duplicate claim line",
+      "description": "Same patient/member, DOS, CPT/HCPCS, modifier set, provider, and billed amount submitted more than once without valid correction indicator.",
+      "severity": "high"
+    },
+    {
+      "rule_id": "TF-001",
+      "name": "Timely filing exceeded",
+      "description": "Claim received after payer/contract filing limit without documented exception.",
+      "severity": "medium"
+    },
+    {
+      "rule_id": "MOD-001",
+      "name": "Modifier misuse",
+      "description": "Modifier inconsistent with service/professional-technical split (e.g., 26/TC misuse) or missing documentation.",
+      "severity": "high"
+    },
+    {
+      "rule_id": "COB-001",
+      "name": "COB reconciliation mismatch",
+      "description": "Primary/secondary payer amounts do not reconcile (CAS/SVD/paid/allowed/patient responsibility).",
+      "severity": "high"
+    },
+    {
+      "rule_id": "NCCI-001",
+      "name": "NCCI PTP bundle conflict",
+      "description": "Column 1/Column 2 code pair billed same day without appropriate modifier/documentation when bypass allowed.",
+      "severity": "high"
+    },
+    {
+      "rule_id": "ZP-001",
+      "name": "Zero payment without rationale",
+      "description": "Paid amount is zero but no explicit denial/adjustment code and rationale documented.",
+      "severity": "critical"
+    }
+  ]
+}

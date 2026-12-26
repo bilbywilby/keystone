@@ -34,6 +34,7 @@ REQUIRED_IN_MANIFEST = [
     ".github/workflows/fixtures_manifest_gate.yml",
     "scripts/verify_manifest_gate.sh",
     "scripts/hooks/pre-commit",
+    "scripts/refresh_manifest.sh",
 ]
 
 
