@@ -80,6 +80,8 @@ def _reject_symlink(path: Path, label: str) -> None:
             raise ValueError(f"Symlinked path component refused: {label}")
 
 
+# --- Manifest loading/verification ---
+
 def load_manifest(pack_dir: Path) -> dict[str, str]:
     manifest_path = pack_dir / "MANIFEST.sha256"
     _reject_symlink(manifest_path, str(manifest_path))
@@ -117,6 +119,8 @@ def verify_pack_manifest(pack_dir: Path) -> dict[str, str]:
     return entries
 
 
+# --- JSON record loading ---
+
 def load_json_records(path: Path) -> list[dict[str, Any]]:
     _reject_symlink(path, str(path))
     data = json.loads(path.read_text(encoding="utf-8"))
@@ -133,6 +137,8 @@ def load_json_records(path: Path) -> list[dict[str, Any]]:
         out.append(rec)
     return out
 
+
+# --- Deterministic diff ---
 
 def diff_records(old: list[dict[str, Any]], new: list[dict[str, Any]], key_fields: list[str], numeric_fields: list[str]) -> dict[str, Any]:
     def key(rec: dict[str, Any]) -> tuple[str, ...]:
@@ -205,6 +211,8 @@ def evaluate_policy(diff: dict[str, Any], max_pct: Decimal | None) -> list[str]:
                 issues.append(f"pct drift {pct_d}% exceeds {max_pct}% for {field} key={item.get('key')}")
     return issues
 
+
+# --- CLI / report ---
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="verify_pack_diff.py")

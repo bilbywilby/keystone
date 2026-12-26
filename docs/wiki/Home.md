@@ -26,6 +26,7 @@ Welcome. This wiki explains Keystone Health in plain language and technical deta
 - [Check a Bill/Claim File](Check-a-File.md)
 - [What To Gather for an Appeal](Appeal-Checklist.md)
 - [Real-World Scenarios](Real-World-Scenarios.md)
+- [Real-World Use Cases (copy/paste)](Real-World-Use-Cases.md)
 
 ## Technical
 - [Project Map](Project-Map.md)
