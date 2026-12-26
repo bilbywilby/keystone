@@ -1,0 +1,96 @@
+name: Sync Wiki
+
+on:
+  pull_request:
+    branches:
+      - master
+    paths:
+      - "docs/wiki/**"
+      - "scripts/sync_wiki.sh"
+      - ".github/workflows/sync-wiki.yml"
+  push:
+    branches:
+      - master
+    paths:
+      - "docs/wiki/**"
+      - "scripts/sync_wiki.sh"
+      - ".github/workflows/sync-wiki.yml"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Validate only (no clone/push)"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sync-wiki-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate-and-sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Verify sync script and Python runtime
+        run: |
+          set -eu
+          test -f scripts/sync_wiki.sh
+          sh -n scripts/sync_wiki.sh
+          python3 --version
+
+      - name: Validate wiki (always)
+        env:
+          TMPDIR: ${{ runner.temp }}
+        run: |
+          set -eu
+          umask 077
+          sh scripts/sync_wiki.sh --validate-only --repo "${GITHUB_WORKSPACE}"
+
+      - name: Configure SSH deploy key for wiki push
+        if: (github.event_name == 'push' && github.ref == 'refs/heads/master') || (github.event_name == 'workflow_dispatch' && !inputs.dry_run)
+        env:
+          WIKI_DEPLOY_KEY: ${{ secrets.WIKI_DEPLOY_KEY }}
+        run: |
+          set -eu
+          if [ -z "${WIKI_DEPLOY_KEY:-}" ]; then
+            echo "WIKI_DEPLOY_KEY not set; skipping wiki push setup."
+            echo "skip_push=true" >> "$GITHUB_ENV"
+            exit 0
+          fi
+          umask 077
+          mkdir -p "${HOME}/.ssh"
+          chmod 0700 "${HOME}/.ssh"
+          printf '%s\n' "${WIKI_DEPLOY_KEY}" > "${HOME}/.ssh/wiki_deploy_key"
+          chmod 0600 "${HOME}/.ssh/wiki_deploy_key"
+          ssh-keyscan -H github.com >> "${HOME}/.ssh/known_hosts" 2>/dev/null
+          chmod 0600 "${HOME}/.ssh/known_hosts"
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          echo "skip_push=false" >> "$GITHUB_ENV"
+
+      - name: Sync docs/wiki to keystone.wiki.git
+        if: ((github.event_name == 'push' && github.ref == 'refs/heads/master') || (github.event_name == 'workflow_dispatch' && !inputs.dry_run)) && env.skip_push != 'true'
+        env:
+          TMPDIR: ${{ runner.temp }}
+          GIT_SSH_COMMAND: "ssh -i ${HOME}/.ssh/wiki_deploy_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new"
+        run: |
+          set -eu
+          umask 077
+          if [ "${skip_push:-false}" = "true" ]; then
+            echo "Skipping wiki push (no deploy key)."
+            exit 0
+          fi
+          sh scripts/sync_wiki.sh --repo "${GITHUB_WORKSPACE}" --remote "git@github.com:bilbywilby/keystone.wiki.git" --branch master
+
+      - name: Scrub ephemeral SSH credentials
+        if: always()
+        run: |
+          set -eu
+          rm -f "${HOME}/.ssh/wiki_deploy_key" "${HOME}/.ssh/config" "${HOME}/.ssh/known_hosts" || true
