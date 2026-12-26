@@ -1,6 +1,6 @@
 # Keystone Health Wiki
 
-Welcome. This wiki is here to help you understand a medical bill or insurance letter without stress.
+Welcome. This wiki helps you understand a medical bill or insurance letter without stress.
 
 **You do not need to be technical.** Start with the plain-English pages, use the phone script, and print/save a packet when you need it.
 
@@ -12,51 +12,51 @@ Welcome. This wiki is here to help you understand a medical bill or insurance le
 5. **Get help.** A family member, clinic, or advocate can read this with you.
 
 ## Start here (easy)
-- [For Peepaw & Meemaw (Plain English)](For-Peepaw-and-Meemaw.md)
-- [Quick Start](Quick-Start.md)
-- [Quick Reference](Quick-Reference.md)
-- [Common Bill Words](Common-Bill-Words.md)
-- [How To Read an EOB](How-To-Read-EOB.md)
-- [Phone Script](Phone-Script.md)
-- [Troubleshooting](Troubleshooting.md)
-- [FAQ](FAQ.md)
-- [Use On Phone (Termux)](Use-On-Phone-Termux.md)
-- [Sample Case Walkthrough](Sample-Case-Walkthrough.md)
-- [Make a Case Folder](Make-a-Case-Folder.md)
-- [Denial Playbook](Denial-Playbook.md)
-- [Appeal and IDR Timelines](Appeal-and-IDR-Timelines.md)
-- [Notice and Consent Checklist](Notice-and-Consent-Checklist.md)
-- [Deadline Calculator](Deadline-Calculator.md)
+- [For Peepaw & Meemaw (Plain English)](For-Peepaw-and-Meemaw.md) — Calm, simple guide for seniors/family: what to do first and what not to panic about.
+- [Quick Start](Quick-Start.md) — Fastest way to run a check and make a printable packet.
+- [Quick Reference](Quick-Reference.md) — One-page cheat sheet of key steps and terms.
+- [Common Bill Words](Common-Bill-Words.md) — Plain-English meanings for EOB/denial/deductible/copay/etc.
+- [How To Read an EOB](How-To-Read-EOB.md) — How to read an Explanation of Benefits line by line.
+- [Phone Script](Phone-Script.md) — What to say on the phone and what to write down.
+- [Troubleshooting](Troubleshooting.md) — Fix common problems (file errors, missing info, command issues).
+- [FAQ](FAQ.md) — Quick answers to common questions (privacy, “is this advice?”, what BLOCKED means).
+- [Use On Phone (Termux)](Use-On-Phone-Termux.md) — How to run Keystone on Android/Termux.
+- [Sample Case Walkthrough](Sample-Case-Walkthrough.md) — Example case from start to finish.
+- [Make a Case Folder](Make-a-Case-Folder.md) — How to organize bills, EOBs, letters, and notes.
+- [Denial Playbook](Denial-Playbook.md) — Step-by-step plan when a claim is denied.
+- [Appeal and IDR Timelines](Appeal-and-IDR-Timelines.md) — Common appeal/external review/No Surprises IDR deadlines (verify your notice).
+- [Notice and Consent Checklist](Notice-and-Consent-Checklist.md) — What to check before signing out-of-network/surprise-billing forms.
+- [Deadline Calculator](Deadline-Calculator.md) — How to estimate appeal deadlines with the local calculator script.
 
 ## Templates
-- [Dispute Letter Template](Dispute-Letter-Template.md)
+- [Dispute Letter Template](Dispute-Letter-Template.md) — Fill-in letter to dispute a bill/charge.
 
 ## Easy App
 - Open `app/index.html` or run `sh scripts/open_app.sh`.
-- [How To Use The Easy App](How-To-Use-The-App.md)
-- [Printable Report](Printable-Report.md)
+- [How To Use The Easy App](How-To-Use-The-App.md) — Simple instructions for the local app.
+- [Printable Report](Printable-Report.md) — How to make/print a report or PDF-ready packet.
 
 ## Reference
-- [PA Health Insurance Briefing (2026-12-26)](PA-Health-Insurance-Briefing.md)
-- [PA Health Action Steps (EN/ES)](PA-Health-Action-Steps-EN-ES.md)
-- [Primary Sources (Verified Links)](Primary-Sources.md)
-- [PA Contacts and Help (Official)](PA-Contacts-and-Help.md)
-- [No Surprises / Medical Bill Rights (Real Help)](No-Surprises-Bill-Rights.md)
+- [PA Health Insurance Briefing (2026-12-26)](PA-Health-Insurance-Briefing.md) — PA-focused briefing (Medicaid/CHIP/Medicare/Pennie) with primary sources.
+- [PA Health Action Steps (EN/ES)](PA-Health-Action-Steps-EN-ES.md) — Bilingual action steps for PA coverage problems.
+- [Primary Sources (Verified Links)](Primary-Sources.md) — Official source links checked on 2026-12-26 (APA-style).
+- [PA Contacts and Help (Official)](PA-Contacts-and-Help.md) — Official PA/CMS/Pennie phone numbers and help links.
+- [No Surprises / Medical Bill Rights (Real Help)](No-Surprises-Bill-Rights.md) — No Surprises protections and CMS Help Desk (1-800-985-3059).
 
 ## Using the project
-- [Check a Bill/Claim File](Check-a-File.md)
-- [What To Gather for an Appeal](Appeal-Checklist.md)
-- [Real-World Scenarios](Real-World-Scenarios.md)
-- [Real-World Use Cases (copy/paste)](Real-World-Use-Cases.md)
+- [Check a Bill/Claim File](Check-a-File.md) — Validate a claim JSON and get plain-English output.
+- [What To Gather for an Appeal](Appeal-Checklist.md) — Checklist of documents/info to collect.
+- [Real-World Scenarios](Real-World-Scenarios.md) — Common situations and how to use the toolkit.
+- [Real-World Use Cases (copy/paste)](Real-World-Use-Cases.md) — Copy/paste command examples.
 
 ## Technical
-- [Project Map](Project-Map.md)
-- [File Guide](File-Guide.md)
-- [Integrity and Safety](Integrity-and-Safety.md)
-- [Fixtures and Resources](Fixtures-and-Resources.md)
-- [CLI and Scripts](CLI-and-Scripts.md)
-- [Limits and Verification Status](Limits-and-Verification-Status.md)
-- [How to Update This Wiki](How-to-Update-This-Wiki.md)
+- [Project Map](Project-Map.md) — Where code/docs/scripts/resources live.
+- [File Guide](File-Guide.md) — What important files do.
+- [Integrity and Safety](Integrity-and-Safety.md) — Safety rules, no-PHI/no-network, fail-closed behavior.
+- [Fixtures and Resources](Fixtures-and-Resources.md) — Test fixtures and reference data.
+- [CLI and Scripts](CLI-and-Scripts.md) — Command/script reference.
+- [Limits and Verification Status](Limits-and-Verification-Status.md) — What is verified vs still proof-of-flow/reference-only.
+- [How to Update This Wiki](How-to-Update-This-Wiki.md) — Safe workflow for editing/syncing wiki pages.
 
 ---
 **Navigation:** [Home](Home.md) · [For Peepaw & Meemaw](For-Peepaw-and-Meemaw.md) · [Quick Start](Quick-Start.md) · [Printable Report](Printable-Report.md) · [PA Action Steps (EN/ES)](PA-Health-Action-Steps-EN-ES.md)
