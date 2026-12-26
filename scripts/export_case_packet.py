@@ -115,6 +115,7 @@ def main(argv=None):
             pp = Path(p)
             if pp.exists():
                 md += f"\n\n## {pp.name}\n\n{pp.read_text(encoding='utf-8', errors='replace')}\n"
+        md += "\n\n## Official help (verified links)\n- PA Medicaid/COMPASS: https://www.compass.dhs.pa.gov/ (DHS Consumer Service Center: 1-866-550-4355)\n- PA DHS Medicaid info: https://www.pa.gov/agencies/dhs/resources/medicaid\n- PA Insurance Dept: https://www.pa.gov/agencies/insurance\n- No Surprises Help Desk (CMS): 1-800-985-3059 https://www.cms.gov/medical-bill-rights/help\n- Pennie: https://www.pennie.com/connect/\n\nLinks checked 2026-12-26. Confirm hours/details on official pages.\n"
         Path(args.out_md).write_text(md, encoding='utf-8')
     print(json.dumps({'ok': True, 'out_html': str(out), 'out_md': args.out_md or None, 'status': status}, ensure_ascii=False))
     return 0
