@@ -15,6 +15,7 @@ Reference data used for fixture design, validation rules, and audit scenarios. T
 - `case_intake_template.json` — de-identified case intake template (no real PHI/PII).
 - `common_words_plain_english.json` — plain-English explanations of common bill/insurance words.
 - `project_profile.json` — machine-readable project/profile state (entry points, safety, status).
+- `phone_script_plain_english.md` — plain-language phone script for calling insurance/provider.
 
 ## Usage
 ```sh
