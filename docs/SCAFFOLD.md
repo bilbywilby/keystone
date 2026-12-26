@@ -44,6 +44,10 @@ Stdlib-only experimental modules (scaffolded, test-smoke-covered):
 - `Health/tests/test_unknowns_ledger_jsonl.py` — JSONL schema/validation tests
 - `scripts/validate_unknowns_jsonl.py` — CLI validator/gate for unknowns_ledger.jsonl
 - `Health/tests/test_validate_unknowns_jsonl.py` — CLI validator tests
+- `Health/src/differential_replay.py` — DR-01..05 fail-closed claim-row differential replay (cent/rule/GPCI drift, PII guard, deterministic digest)
+- `Health/tests/test_wildcard_differential_replay.py` — DR matrix tests
+- `Health/src/ast_rule_pruner.py` — RP-01..05 AST dead-rule pruner (stdlib-import gate, dynamic-ref fail-closed)
+- `Health/tests/test_wildcard_ast_rule_pruner.py` — RP matrix tests
 - `scripts/replay_pa_audit_deltas.py` — differential replay harness for FMV/GPCI/NCCI-like expected deltas (JSONL)
 - `Health/tests/test_replay_pa_audit_deltas.py` — replay harness tests
 - `Health/resources/vob_checklist_en_es.md` / `.json` — bilingual VoB call checklist mapped to `vob_prompt_key`
