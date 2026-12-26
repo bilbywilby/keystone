@@ -37,4 +37,8 @@ Stdlib-only experimental modules (scaffolded, test-smoke-covered):
 - `Health/src/call_script.py` — plain-English call scripts by denial code
 - `Health/src/rule_pack_import.py` — hash-verified offline rule pack import
 - `app/sankey_delta.js` — integer-cent EOB delta helper
+- `Health/src/unknowns_ledger.py` — fail-closed missing-contract-term blockers
+- `Health/src/benefit_bunching.py` — integer-cents timing simulator
 - `Health/tests/test_wilds_scaffold.py` — smoke tests
+- `Health/tests/test_unknowns_and_bunching.py` — unknowns/bunching tests
+- `Health/tests/test_adversarial_malformed_inputs.py` — malformed-input fail-closed tests

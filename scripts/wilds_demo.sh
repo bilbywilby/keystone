@@ -18,6 +18,8 @@ from provenance import attach_provenance
 from pack_oracle import evaluate_pack
 from call_script import script_for
 from rule_pack_import import verify_pack_bytes
+from unknowns_ledger import build_unknowns_ledger
+from benefit_bunching import simulate_timing
 import hashlib, json
 
 clean, dropped = redact_payload({"member_id":"X123","claim_code":"CO-16","allowed_cents":12500})
@@ -28,6 +30,8 @@ print("provenance:", attach_provenance("F1","45 CFR 149.410","excerpt")["excerpt
 print("pack_oracle:", evaluate_pack("2026Q4", False, 10, 2))
 print("call_script CO-16:", script_for("CO-16")[0])
 print("rule_pack_import:", verify_pack_bytes(b"ok", hashlib.sha256(b"ok").hexdigest()))
+print("unknowns_ledger:", build_unknowns_ledger({"deductible_remaining_cents":1000})["status"])
+print("benefit_bunching:", simulate_timing(allowed_cents=20000, deductible_remaining_cents=5000, oop_remaining_cents=100000, coinsurance_numerator=20, coinsurance_denominator=100)["scenario_now"]["patient_resp_cents"])
 PY
 
 echo "demo ok"
