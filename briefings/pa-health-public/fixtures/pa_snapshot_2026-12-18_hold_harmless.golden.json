@@ -1,0 +1,19 @@
+[
+  {
+    "schema_version": "1.0.0",
+    "snapshot_id": "ma-2027-work-req-hold-harmless",
+    "program": "MEDICAID_MA",
+    "rule_layer": "OPERATIONAL_WINDOW",
+    "title": "PA Medicaid work/community engagement hold-harmless window",
+    "jurisdiction": "JOINT_FED_PA",
+    "effective_date": "2027-01-01",
+    "enforcement_start_date": "2027-07-01",
+    "expiration_date": "2027-06-30",
+    "status": "HOLD_HARMLESS",
+    "verified_date": "2026-12-18",
+    "authority_citation": "P.L. 119-21 (H.R. 1); PA DHS Medicaid Toolkit / hold-harmless opt-in",
+    "source_urls": [{"url": "https://www.pa.gov/agencies/dhs/resources/medicaid/medicaid-toolkit", "source_type": "STATE_AGENCY", "publisher": "PA DHS", "retrieved_at": "2026-12-18"}],
+    "parameters": {"work_hours_per_month": 80, "hold_harmless_end": "2027-06-30", "adverse_enforcement_start": "2027-07-01"},
+    "escalation_venue": {"excludes_pid_external_review": true}
+  }
+]

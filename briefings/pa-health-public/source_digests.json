@@ -19,6 +19,11 @@
       "bytes": 3348
     },
     {
+      "path": "briefings/pa-health-public/fixtures/pa_snapshot_2026-12-18_hold_harmless.golden.json",
+      "sha256": "163fdc387f6847c64446aed6e8c3dece193bd24e9d422569bc7f359b4e37059e",
+      "bytes": 932
+    },
+    {
       "path": "briefings/pa-health-public/fixtures/pa_snapshot_2026-12-25.golden.json",
       "sha256": "20ae1f0452e09e07967b1fa2c5837a4bce21feae976cbde5067650d8bb20bb57",
       "bytes": 769
@@ -27,6 +32,11 @@
       "path": "briefings/pa-health-public/fixtures/pa_snapshot_2026-12-26.golden.json",
       "sha256": "8d23aecd0df1dd5527cdd6475fb85404f4516a43c920a96c11b5369585ca7ade",
       "bytes": 769
+    },
+    {
+      "path": "briefings/pa-health-public/fixtures/pa_snapshot_2027-07-01_active.golden.json",
+      "sha256": "1685db4860d4b7f6f4995192780586d00557d6e1cd619e4d9f4ea5539171e969",
+      "bytes": 925
     },
     {
       "path": "briefings/pa-health-public/latest.md",

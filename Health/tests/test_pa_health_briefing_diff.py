@@ -76,5 +76,19 @@ class TestPaHealthBriefingDiff(unittest.TestCase):
         )
         self.assertEqual(p.stdout, expected)
 
+    def test_golden_hold_harmless_to_active_transition(self):
+        old = ROOT / "briefings" / "pa-health-public" / "fixtures" / "pa_snapshot_2026-12-18_hold_harmless.golden.json"
+        new = ROOT / "briefings" / "pa-health-public" / "fixtures" / "pa_snapshot_2027-07-01_active.golden.json"
+        p = subprocess.run([sys.executable, str(SCRIPT), str(old), str(new)], capture_output=True, text=True)
+        self.assertEqual(p.returncode, 0, p.stderr)
+        expected = (
+            f"### PA Health Snapshot Changelog (`{old}` -> `{new}`)\n\n"
+            "- **Added:** 0 | **Modified:** 1 | **Removed:** 0\n\n"
+            "#### Modified\n"
+            "- `ma-2027-work-req-hold-harmless` (MEDICAID_MA)\n"
+            "  - `status`: `HOLD_HARMLESS` -> `ACTIVE`\n"
+        )
+        self.assertEqual(p.stdout, expected)
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
