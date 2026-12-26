@@ -35,4 +35,17 @@ fi
 echo "pre-commit: running manifest/leak guard (discover -s $GUARD_DIR)..."
 python3 -m unittest discover -s "$GUARD_DIR" -p "$GUARD_PATTERN" -v
 
+# Lightweight sensitive-text guard (staged tracked files only).
+SENSITIVE_SCRIPT="scripts/check_sensitive_text.py"
+if [ -f "$SENSITIVE_SCRIPT" ]; then
+  echo "pre-commit: running sensitive-text guard..."
+  STAGED_FILES=$(git diff --cached --name-only --diff-filter=ACMR 2>/dev/null || true)
+  if [ -n "$STAGED_FILES" ]; then
+    # shellcheck disable=SC2086
+    python3 "$SENSITIVE_SCRIPT" $STAGED_FILES
+  else
+    echo "pre-commit: no staged files for sensitive-text scan."
+  fi
+fi
+
 echo "pre-commit: manifest gate and guard tests passed."

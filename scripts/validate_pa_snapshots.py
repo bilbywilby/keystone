@@ -275,6 +275,7 @@ def main(argv: list[str]) -> int:
     seen_ids: set[str] = set()
 
     files = _iter_json_files(args.paths, findings)
+    records_all: list[dict[str, Any]] = []
     for path in files:
         label = str(path)
         if path.is_symlink():
@@ -291,6 +292,33 @@ def main(argv: list[str]) -> int:
                 findings.append(Finding(label, "<non-object>", "NOT_AN_OBJECT", "ERROR", "Snapshot entry must be a JSON object"))
                 continue
             findings.extend(validate_snapshot(rec, label, as_of, args.max_age_days, seen_ids))
+            records_all.append(rec)
+
+    # Cross-record conflict lint: overlapping ACTIVE/HOLD_HARMLESS windows for same key.
+    by_key: dict[tuple, list[dict[str, Any]]] = {}
+    for rec in records_all:
+        key = (rec.get("program"), rec.get("rule_layer"), rec.get("jurisdiction"), rec.get("snapshot_id"))
+        # conflict key excludes snapshot_id? we want same semantic slot; use program/rule_layer/jurisdiction/title? better use program+rule_layer+jurisdiction+parameters? Keep conservative: same program/rule_layer/jurisdiction and same snapshot_id prefix family not enough.
+        pass
+    # Better: same (program, rule_layer, jurisdiction) with overlapping effective/expiration windows and both ACTIVE/HOLD_HARMLESS/FINALIZED.
+    active_statuses = {"ACTIVE","HOLD_HARMLESS","FINALIZED"}
+    windows: list[tuple[str,str,str,str,str,str]] = []
+    for rec in records_all:
+        if rec.get("status") not in active_statuses:
+            continue
+        prog = str(rec.get("program","")); layer=str(rec.get("rule_layer","")); jur=str(rec.get("jurisdiction","")); sid=str(rec.get("snapshot_id",""))
+        eff = rec.get("effective_date"); exp = rec.get("expiration_date")
+        if isinstance(eff,str) and ISO_DATE_RE.match(eff):
+            windows.append((prog,layer,jur,sid,eff,exp if isinstance(exp,str) and ISO_DATE_RE.match(exp) else "9999-12-31"))
+    for i in range(len(windows)):
+        a=windows[i]
+        for j in range(i+1,len(windows)):
+            b=windows[j]
+            if a[0]!=b[0] or a[1]!=b[1] or a[2]!=b[2] or a[3]==b[3]:
+                continue
+            # overlap if a.start <= b.end and b.start <= a.end
+            if a[4] <= b[5] and b[4] <= a[5]:
+                findings.append(Finding("cross-record", a[3], "OVERLAPPING_ACTIVE_WINDOW", "ERROR", f"overlapping active window with {b[3]} for {(a[0],a[1],a[2])}: {a[4]}..{a[5]} overlaps {b[4]}..{b[5]}"))
 
     has_error = any(f.severity == "ERROR" for f in findings)
     output = {
