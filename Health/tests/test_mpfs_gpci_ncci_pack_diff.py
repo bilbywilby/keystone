@@ -352,6 +352,26 @@ class PackDiffVerifierTests(unittest.TestCase):
                 self.mod.run_verifier(old_dir, new_dir, out, self.mod.GateConfig())
             self.assertEqual(real.read_text(encoding="utf-8"), "x")
 
+    def test_manifest_duplicate_key_and_directory_output_refused(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            old_dir = base / "old"
+            new_dir = base / "new"
+            write_pack(old_dir, SAMPLE_MPFS, SAMPLE_GPCI, SAMPLE_NCCI)
+            write_pack(new_dir, SAMPLE_MPFS, SAMPLE_GPCI, SAMPLE_NCCI)
+            # duplicate key in manifest
+            (new_dir / "pack.manifest.json").write_text('{"files":{},"files":{},"version":1}\n', encoding="utf-8")
+            with self.assertRaises(self.mod.PackDiffError) as ctx:
+                self.mod.run_verifier(old_dir, new_dir, base / "report.json", self.mod.GateConfig())
+            self.assertIn("Duplicate JSON key", str(ctx.exception))
+            # directory as output
+            write_pack(new_dir, SAMPLE_MPFS, SAMPLE_GPCI, SAMPLE_NCCI)
+            out_dir = base / "outdir"
+            out_dir.mkdir()
+            with self.assertRaises(self.mod.PackDiffError) as ctx:
+                self.mod.run_verifier(old_dir, new_dir, out_dir, self.mod.GateConfig())
+            self.assertIn("directory", str(ctx.exception).lower())
+
 
 if __name__ == "__main__":
     unittest.main()

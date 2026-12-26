@@ -103,6 +103,8 @@ def atomic_write_bytes(target: Path, data: bytes, mode: int = 0o600) -> None:
         raise PackDiffError(f"Refusing symlinked output directory: {parent}")
     if target.exists() and target.is_symlink():
         raise PackDiffError(f"Refusing symlinked output file: {target}")
+    if target.exists() and target.is_dir():
+        raise PackDiffError(f"Refusing directory as output file: {target}")
     parent.mkdir(parents=True, exist_ok=True)
     fd, tmp_name = tempfile.mkstemp(prefix=f".{target.name}.", suffix=".tmp", dir=str(parent))
     tmp_path = Path(tmp_name)
@@ -132,13 +134,21 @@ def _reject_unsafe_relpath(rel_name: str) -> None:
         raise PackDiffError(f"Unsafe manifest path: {rel_name!r}")
 
 
+def _load_json_object_no_dupes(path: Path) -> dict[str, Any]:
+    text = path.read_text(encoding="utf-8")
+    if text.startswith("\ufeff"):
+        raise PackDiffError(f"UTF-8 BOM not allowed: {path}")
+    obj = _json_object_no_dupes(text, where=str(path))
+    return obj
+
+
 def verify_pack_manifest(pack_dir: Path) -> dict[str, str]:
     if pack_dir.is_symlink() or not pack_dir.is_dir():
         raise PackDiffError(f"Invalid pack directory: {pack_dir}")
     manifest_path = pack_dir / "pack.manifest.json"
     if manifest_path.is_symlink() or not manifest_path.is_file():
         raise PackDiffError(f"Missing or symlinked pack.manifest.json in {pack_dir}")
-    raw = json.loads(manifest_path.read_text(encoding="utf-8"))
+    raw = _load_json_object_no_dupes(manifest_path)
     if not isinstance(raw, dict) or not isinstance(raw.get("files"), dict):
         raise PackDiffError(f"Malformed pack.manifest.json in {pack_dir}")
     files_map: dict[str, str] = {}
@@ -346,8 +356,10 @@ def diff_tables(
 def load_allowlist(path: Path | None) -> set[str]:
     if path is None:
         return set()
-    data = json.loads(path.read_text(encoding="utf-8"))
-    if not isinstance(data, dict) or not isinstance(data.get("allowed_violations"), list):
+    if path.is_symlink() or not path.is_file():
+        raise PackDiffError(f"Refusing non-regular or symlinked allowlist: {path}")
+    data = _load_json_object_no_dupes(path)
+    if not isinstance(data.get("allowed_violations"), list):
         raise PackDiffError("Malformed allowlist JSON: expected allowed_violations list")
     return {str(item).strip() for item in data["allowed_violations"]}
 
