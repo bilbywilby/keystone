@@ -50,6 +50,7 @@ targets = [
     "scripts/validate_pa_snapshots.py",
     "scripts/pa_health_briefing_diff.py",
     "scripts/check_pa_briefing.py",
+    "scripts/pa_next_steps.py",
     "scripts/hooks/pre-commit",
     "scripts/make_case_folder.sh",
     "scripts/make_report.sh",

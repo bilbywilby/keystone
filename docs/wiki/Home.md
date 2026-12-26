@@ -25,6 +25,7 @@ Welcome. This wiki explains Keystone Health in plain language and technical deta
 
 ## Reference
 - [PA Health Insurance Briefing (2026-12-26)](PA-Health-Insurance-Briefing.md)
+- [PA Health Action Steps (EN/ES)](PA-Health-Action-Steps-EN-ES.md)
 
 ## Using the project
 - [Check a Bill/Claim File](Check-a-File.md)
