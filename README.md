@@ -55,6 +55,9 @@ sh scripts/peepaw_meemaw_check.sh
 # Check one file (validation + plain-English summary)
 sh scripts/check_my_file.sh YOUR_FILE.json
 
+# Make a safe case folder (de-identified template)
+sh scripts/make_case_folder.sh my-case ./cases
+
 # Plain-English summary for an audit JSON file
 python3 Health/src/plain_english_summary.py Health/fixtures/claim_fixtures_nsa_oon.json
 

@@ -47,6 +47,12 @@ python3 Health/src/plain_english_summary.py Health/fixtures/claim_fixtures_nsa_o
 ```
 This shows the bill amounts, problems found, and what to do next in simple words.
 
+## Make a safe case folder
+```sh
+sh scripts/make_case_folder.sh my-case ./cases
+```
+This creates a folder with a checklist, intake template, phone script, and letter template (use de-identified info only).
+
 ## What to gather (real-world checklist)
 - Claim number and dates of service
 - Bill/EOB (Explanation of Benefits)

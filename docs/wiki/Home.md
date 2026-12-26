@@ -11,6 +11,9 @@ Welcome. This wiki explains Keystone Health in plain language and technical deta
 - [Troubleshooting](Troubleshooting.md)
 - [Use On Phone (Termux)](Use-On-Phone-Termux.md)
 
+## Templates
+- [Dispute Letter Template](Dispute-Letter-Template.md)
+
 ## Easy App
 - Open `app/index.html` or run `sh scripts/open_app.sh`.
 - [How To Use The Easy App](How-To-Use-The-App.md)
