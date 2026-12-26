@@ -1,0 +1,105 @@
+{
+  "schema_version": "1.0.0",
+  "resource": "vob_checklist_en_es",
+  "privacy": "Do not log PHI/PII. Record only blocker_id, claim_token, ref/call ID, date/time, confirmed values.",
+  "items": [
+    {
+      "vob_prompt_key": "outpatient_facility_coinsurance_cap",
+      "artifact_type": "EOC",
+      "term_domain": "COINSURANCE",
+      "en": "Confirm exact outpatient hospital/facility coinsurance after deductible, whether PA SB 1071 cap rules apply, and if a separate facility fee is billed.",
+      "es": "Confirme el porcentaje exacto de coseguro hospitalario/ambulatorio después del deducible, si aplican los topes de PA SB 1071 y si se factura una tarifa de instalación por separado.",
+      "evidence": [
+        "post_deductible_percent",
+        "facility_vs_professional_split",
+        "reference_number"
+      ]
+    },
+    {
+      "vob_prompt_key": "ytd_deductible_and_oop_remaining",
+      "artifact_type": "YTD_ACCUMULATOR",
+      "term_domain": "OOP_MAX",
+      "en": "Request individual/family year-to-date deductible met, out-of-pocket max met, remaining balances, and pending claims affecting accumulators.",
+      "es": "Solicite deducible individual/familiar acumulado, máximo de desembolso personal acumulado, saldos restantes y reclamos pendientes que afecten acumuladores.",
+      "evidence": [
+        "individual_family_ytd_remaining_cents",
+        "pending_count",
+        "as_of_date"
+      ]
+    },
+    {
+      "vob_prompt_key": "drug_tier_and_step_therapy_status",
+      "artifact_type": "FORMULARY",
+      "term_domain": "FORMULARY_TIER",
+      "en": "Verify NDC/HCPCS formulary tier, preferred/non-preferred status, prior auth requirement, and step-therapy/quantity-limit edits.",
+      "es": "Verifique nivel del medicamento (NDC/HCPCS), preferido/no preferido, autorización previa y terapia escalonada/límites de cantidad.",
+      "evidence": [
+        "tier",
+        "pa_st_flag",
+        "effective_date",
+        "formulary_id"
+      ]
+    },
+    {
+      "vob_prompt_key": "deductible_cross_accumulation_rules",
+      "artifact_type": "EOC",
+      "term_domain": "DEDUCTIBLE",
+      "en": "Ask whether medical and pharmacy deductibles cross-accumulate and whether embedded or aggregate family deductible governs this plan year.",
+      "es": "Pregunte si deducibles médicos y de farmacia se acumulan entre sí y si rige deducible familiar integrado o agregado este año.",
+      "evidence": [
+        "cross_accumulate",
+        "embedded_vs_aggregate",
+        "plan_year"
+      ]
+    },
+    {
+      "vob_prompt_key": "copay_vs_coinsurance_pos_trigger",
+      "artifact_type": "SBC",
+      "term_domain": "COPAY",
+      "en": "Confirm whether Place of Service triggers flat copay or coinsurance, and whether copays count toward deductible or only OOP max.",
+      "es": "Confirme si el lugar de servicio activa copago fijo o coseguro, y si copagos cuentan al deducible o solo al máximo de desembolso.",
+      "evidence": [
+        "pos_code",
+        "copay_or_coinsurance_rule",
+        "accumulator_target"
+      ]
+    },
+    {
+      "vob_prompt_key": "prior_auth_retro_review_window",
+      "artifact_type": "EOC",
+      "term_domain": "PRIOR_AUTH",
+      "en": "Confirm if prior auth was required for billed CPT/HCPCS, whether retro review is permitted, and appeal/auth reference number.",
+      "es": "Confirme si se requería autorización previa para CPT/HCPCS facturados, si se permite revisión retroactiva y número de referencia.",
+      "evidence": [
+        "auth_required",
+        "retro_window",
+        "reference_number"
+      ]
+    },
+    {
+      "vob_prompt_key": "network_status_by_npi_and_tin",
+      "artifact_type": "PROVIDER_NETWORK_ROSTER",
+      "term_domain": "IN_NETWORK_STATUS",
+      "en": "Verify network status on date of service for rendering provider NPI and billing TIN, plus any ancillary/NSA (45 CFR 149) carve-outs.",
+      "es": "Verifique estado en red en la fecha de servicio para NPI del proveedor y TIN de facturación, más excepciones auxiliares/NSA (45 CFR 149).",
+      "evidence": [
+        "npi_tin_status_dos",
+        "nsa_or_act252_flag",
+        "rep_id"
+      ]
+    },
+    {
+      "vob_prompt_key": "contracted_rate_or_allowable_basis",
+      "artifact_type": "FEE_SCHEDULE",
+      "term_domain": "FEE_SCHEDULE",
+      "en": "Ask whether allowed amount derives from contracted fee schedule, Medicare/MPFS reference, or UCR benchmark, and request allowance basis.",
+      "es": "Pregunte si el monto permitido proviene de arancel contratado, referencia Medicare/MPFS o UCR, y solicite base de cálculo.",
+      "evidence": [
+        "allowance_basis",
+        "repricing_note",
+        "reference_number"
+      ]
+    }
+  ],
+  "version": "1.0.0"
+}

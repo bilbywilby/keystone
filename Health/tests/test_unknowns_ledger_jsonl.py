@@ -83,3 +83,16 @@ class TestUnknownsLedgerJsonl(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+    def test_vob_checklist_resource_covers_prompt_keys(self):
+        import json
+        from pathlib import Path
+        root = Path(__file__).resolve().parents[2]
+        data = json.loads((root / "Health/resources/vob_checklist_en_es.json").read_text(encoding="utf-8"))
+        keys = [i["vob_prompt_key"] for i in data["items"]]
+        self.assertEqual(len(keys), len(set(keys)))
+        self.assertIn("ytd_deductible_and_oop_remaining", keys)
+        # all keys are snake_case
+        import re
+        for k in keys:
+            self.assertRegex(k, r"^[a-z0-9_]+$")
