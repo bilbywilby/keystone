@@ -31,6 +31,7 @@ targets = [
     "scripts/validate_unknowns_jsonl.py",
     "scripts/replay_pa_audit_deltas.py",
     "scripts/pii_salt_canary.py",
+    "scripts/apply_unknowns_patches.py",
     "scripts/hooks/pre-commit",
     "scripts/make_case_folder.sh",
     "scripts/make_report.sh",

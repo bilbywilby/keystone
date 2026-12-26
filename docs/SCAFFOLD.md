@@ -38,6 +38,9 @@ Stdlib-only experimental modules (scaffolded, test-smoke-covered):
 - `Health/src/rule_pack_import.py` — hash-verified offline rule pack import
 - `app/sankey_delta.js` — integer-cent EOB delta helper
 - `Health/src/unknowns_ledger.py` — fail-closed UNVERIFIED_CONTRACT_TERM JSONL ledger (deterministic blocker_id, no silent zeroing, append/load validation)
+- `Health/src/unknowns_ledger_patch.py` — append-only VoB patch schema/applier (CAS, hash-bound evidence, deterministic patch_id)
+- `Health/tests/test_unknowns_ledger_patch.py` — patch schema/apply/gate tests
+- `scripts/apply_unknowns_patches.py` — apply patches to ledger -> materialized JSONL (fail-closed)
 - `Health/tests/test_unknowns_ledger_jsonl.py` — JSONL schema/validation tests
 - `scripts/validate_unknowns_jsonl.py` — CLI validator/gate for unknowns_ledger.jsonl
 - `Health/tests/test_validate_unknowns_jsonl.py` — CLI validator tests
