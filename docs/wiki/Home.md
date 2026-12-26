@@ -17,6 +17,7 @@ Welcome. This wiki explains Keystone Health in plain language and technical deta
 ## Easy App
 - Open `app/index.html` or run `sh scripts/open_app.sh`.
 - [How To Use The Easy App](How-To-Use-The-App.md)
+- [Printable Report](Printable-Report.md)
 
 ## Using the project
 - [Check a Bill/Claim File](Check-a-File.md)
