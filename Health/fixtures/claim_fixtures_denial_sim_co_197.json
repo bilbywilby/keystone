@@ -1,0 +1,16 @@
+{
+  "allowed_cents": 0,
+  "authority_ref": "CARC-CO-197",
+  "billed_cents": 52000,
+  "currency": "USD",
+  "denial_code": "CO-197",
+  "expected_outcome": "APPEAL_AUTH_REVIEW",
+  "fixture_id": "fx-co-197",
+  "patient_resp_cents": 0,
+  "plan_paid_cents": 0,
+  "required_evidence": [
+    "auth_determination",
+    "clinical_necessity"
+  ],
+  "schema_version": "1.0"
+}

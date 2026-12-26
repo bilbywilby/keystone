@@ -1,0 +1,16 @@
+{
+  "allowed_cents": 0,
+  "authority_ref": "EOC-BENEFIT-EXCLUSION",
+  "billed_cents": 18500,
+  "currency": "USD",
+  "denial_code": "PR-96",
+  "expected_outcome": "AUDIT_NONCOVERED_BENEFIT",
+  "fixture_id": "fx-pr-96",
+  "patient_resp_cents": 18500,
+  "plan_paid_cents": 0,
+  "required_evidence": [
+    "eob_copy",
+    "eoc_excerpt"
+  ],
+  "schema_version": "1.0"
+}

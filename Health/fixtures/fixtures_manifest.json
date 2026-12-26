@@ -102,6 +102,101 @@
       ]
     },
     {
+      "file": "claim_fixtures_denial_sim_co_16.json",
+      "fixture_family": "denial_sim",
+      "record_count": 1,
+      "byte_length": 356,
+      "sha256_raw_utf8": "b08363512a10661c921d2835b84b941f9aff068288e0c76976768da26e6bbf5e",
+      "sha256_canonical_jcs": "20d716e1ecec78cc9fb7d6956bc5f06e17028b01f5067abbc57a7dfd7d89b425",
+      "summary": "CO-16 missing-information denial (resubmit missing info).",
+      "assumptions": [
+        "De-identified sample",
+        "Integer cents only"
+      ],
+      "expected_invariants": [
+        "denial_code == CO-16"
+      ],
+      "related_tests": [
+        "Health/tests/test_denial_sim_fixtures.py"
+      ]
+    },
+    {
+      "file": "claim_fixtures_denial_sim_co_197.json",
+      "fixture_family": "denial_sim",
+      "record_count": 1,
+      "byte_length": 364,
+      "sha256_raw_utf8": "97007536ea68228202c17b5130e1f1413ab19781561ff9ce862e17d5290e2bfa",
+      "sha256_canonical_jcs": "e73be867dc2e4f6b7a58f425c5ad70bd5c5c5be850d810a8d88fed1662d56a15",
+      "summary": "CO-197 prior-auth denial (appeal/auth review).",
+      "assumptions": [
+        "De-identified sample",
+        "Integer cents only"
+      ],
+      "expected_invariants": [
+        "denial_code == CO-197"
+      ],
+      "related_tests": [
+        "Health/tests/test_denial_sim_fixtures.py"
+      ]
+    },
+    {
+      "file": "claim_fixtures_denial_sim_cob.json",
+      "fixture_family": "denial_sim",
+      "record_count": 1,
+      "byte_length": 370,
+      "sha256_raw_utf8": "37d41fa372ccac8db1efe7464171f37fa29a1d8be513ccc95b48df1796e2ffbe",
+      "sha256_canonical_jcs": "09bcb2466acbc3a9ef1091b37a798c913ae3653aeae9f5985b60ff17c9c167f9",
+      "summary": "COB coordination-of-benefits reconciliation case.",
+      "assumptions": [
+        "De-identified sample",
+        "Integer cents only"
+      ],
+      "expected_invariants": [
+        "denial_code == COB"
+      ],
+      "related_tests": [
+        "Health/tests/test_denial_sim_fixtures.py"
+      ]
+    },
+    {
+      "file": "claim_fixtures_denial_sim_nsa.json",
+      "fixture_family": "denial_sim",
+      "record_count": 1,
+      "byte_length": 359,
+      "sha256_raw_utf8": "35fe7ca9b7830538cda6f22fe9a4b03568dbfbc3436ce989a05349de8dbbbe1f",
+      "sha256_canonical_jcs": "4a53577e5a5916ef256a38f912a0bde078d4abcd8e040afe7bce8eb36d4fa52e",
+      "summary": "NSA out-of-network/QPA challenge case.",
+      "assumptions": [
+        "De-identified sample",
+        "Integer cents only"
+      ],
+      "expected_invariants": [
+        "denial_code == NSA"
+      ],
+      "related_tests": [
+        "Health/tests/test_denial_sim_fixtures.py"
+      ]
+    },
+    {
+      "file": "claim_fixtures_denial_sim_pr_96.json",
+      "fixture_family": "denial_sim",
+      "record_count": 1,
+      "byte_length": 365,
+      "sha256_raw_utf8": "730a30579346a509dd3e8f19764f0a326c56e4260cc0dfc5b80f40385bea59d6",
+      "sha256_canonical_jcs": "247346e7cea25dffc8e8dc27905c7edb02c7cb938d4fa52b81462c55735171c6",
+      "summary": "PR-96 non-covered benefit audit case.",
+      "assumptions": [
+        "De-identified sample",
+        "Integer cents only"
+      ],
+      "expected_invariants": [
+        "denial_code == PR-96"
+      ],
+      "related_tests": [
+        "Health/tests/test_denial_sim_fixtures.py"
+      ]
+    },
+    {
       "file": "claim_fixtures_duplicate_denial.json",
       "fixture_family": "duplicate_denial",
       "record_count": 1,

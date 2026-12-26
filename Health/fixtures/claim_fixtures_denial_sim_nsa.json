@@ -1,0 +1,16 @@
+{
+  "allowed_cents": 48000,
+  "authority_ref": "45-CFR-149",
+  "billed_cents": 145000,
+  "currency": "USD",
+  "denial_code": "NSA",
+  "expected_outcome": "IDR_QPA_CHALLENGE",
+  "fixture_id": "fx-nsa",
+  "patient_resp_cents": 4800,
+  "plan_paid_cents": 43200,
+  "required_evidence": [
+    "itemized_bill",
+    "qpa_disclosure"
+  ],
+  "schema_version": "1.0"
+}

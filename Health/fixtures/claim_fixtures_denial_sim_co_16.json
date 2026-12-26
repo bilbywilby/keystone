@@ -1,0 +1,16 @@
+{
+  "allowed_cents": 0,
+  "authority_ref": "CARC-CO-16",
+  "billed_cents": 24000,
+  "currency": "USD",
+  "denial_code": "CO-16",
+  "expected_outcome": "RESUBMIT_MISSING_INFO",
+  "fixture_id": "fx-co-16",
+  "patient_resp_cents": 0,
+  "plan_paid_cents": 0,
+  "required_evidence": [
+    "corrected_claim",
+    "provider_note"
+  ],
+  "schema_version": "1.0"
+}

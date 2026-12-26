@@ -1,0 +1,16 @@
+{
+  "allowed_cents": 28000,
+  "authority_ref": "COB-ORDER-OF-BENEFITS",
+  "billed_cents": 36000,
+  "currency": "USD",
+  "denial_code": "COB",
+  "expected_outcome": "RECONCILE_PRIMARY_EOB",
+  "fixture_id": "fx-cob",
+  "patient_resp_cents": 8400,
+  "plan_paid_cents": 19600,
+  "required_evidence": [
+    "primary_eob",
+    "secondary_eob"
+  ],
+  "schema_version": "1.0"
+}
