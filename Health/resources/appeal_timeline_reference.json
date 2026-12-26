@@ -1,0 +1,76 @@
+{
+  "resource": "appeal_timeline_reference",
+  "version": "1.0.0",
+  "updated_utc": "2026-12-26T00:00:00Z",
+  "disclaimer": "General reference only. Deadlines vary by plan/contract/state/program. Always read the denial letter/EOB and confirm with the payer/plan.",
+  "timelines": [
+    {
+      "id": "medicare_part_b_claim_filing",
+      "program": "Medicare Part B",
+      "topic": "Claim filing deadline",
+      "typical_limit": "12 months from date of service (general rule; exceptions may apply)",
+      "source_hint": "Medicare Claims Processing Manual / CMS guidance",
+      "notes": "Confirm current CMS rule and any exception category."
+    },
+    {
+      "id": "medicare_redetermination",
+      "program": "Medicare",
+      "topic": "Appeal level 1 (Redetermination)",
+      "typical_limit": "120 days from receipt of initial determination (presumed 5 days after notice unless shown otherwise)",
+      "source_hint": "CMS Medicare appeals",
+      "notes": "Use the Medicare Redetermination form or written request as instructed on notice."
+    },
+    {
+      "id": "medicare_reconsideration",
+      "program": "Medicare",
+      "topic": "Appeal level 2 (Reconsideration / QIC)",
+      "typical_limit": "180 days from receipt of redetermination",
+      "source_hint": "CMS Medicare appeals",
+      "notes": "Include missing evidence early; QIC has specific timelines."
+    },
+    {
+      "id": "aca_internal_appeal",
+      "program": "ACA-compliant health plan (general)",
+      "topic": "Internal appeal",
+      "typical_limit": "180 days from notice of adverse benefit determination (common minimum standard)",
+      "source_hint": "Plan documents / ACA appeals rules",
+      "notes": "Urgent care appeals may be expedited."
+    },
+    {
+      "id": "aca_external_review",
+      "program": "ACA-compliant health plan (general)",
+      "topic": "External review",
+      "typical_limit": "Often 4 months after final internal adverse determination (plan/state specific)",
+      "source_hint": "Plan notice / state/federal external review process",
+      "notes": "Check the final denial notice for exact external-review instructions."
+    },
+    {
+      "id": "erisa_claim_appeal",
+      "program": "ERISA employer plan (general)",
+      "topic": "Internal appeal",
+      "typical_limit": "At least 180 days for health/disability benefit claims (plan must state deadline)",
+      "source_hint": "Plan SPD / ERISA claims procedure rules",
+      "notes": "Always use the plan's stated deadline in the SPD/denial letter."
+    },
+    {
+      "id": "pa_general_note",
+      "program": "Pennsylvania (general note)",
+      "topic": "State/plan-specific appeals",
+      "typical_limit": "Varies by coverage type (commercial, Medicaid, Medicare, CHIP, self-funded)",
+      "source_hint": "PA Insurance Department / plan documents",
+      "notes": "Do not assume one PA deadline applies to every plan. Confirm coverage type first."
+    }
+  ],
+  "recommended_fields_to_capture": [
+    "date_of_service",
+    "claim_number",
+    "denial_date",
+    "appeal_deadline_date",
+    "coverage_type",
+    "payer_name",
+    "plan_name",
+    "submission_method",
+    "tracking_number",
+    "contact_reference_number"
+  ]
+}

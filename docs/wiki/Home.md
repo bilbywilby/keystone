@@ -11,6 +11,8 @@ Welcome. This wiki explains Keystone Health in plain language and technical deta
 - [Troubleshooting](Troubleshooting.md)
 - [Use On Phone (Termux)](Use-On-Phone-Termux.md)
 - [Sample Case Walkthrough](Sample-Case-Walkthrough.md)
+- [Make a Case Folder](Make-a-Case-Folder.md)
+- [Denial Playbook](Denial-Playbook.md)
 
 ## Templates
 - [Dispute Letter Template](Dispute-Letter-Template.md)

@@ -1,0 +1,36 @@
+{
+  "resource": "insurance_call_log_template",
+  "version": "1.0.0",
+  "purpose": "Track phone/portal conversations so you have proof of what was said.",
+  "privacy_note": "Do not store full SSN, full DOB, or full medical records in shared/public places. Use de-identified IDs where possible.",
+  "case": {
+    "case_id": "CASE-EXAMPLE-001",
+    "patient_label": "Peepaw/Meemaw (de-identified)",
+    "claim_number": "",
+    "account_number": "",
+    "payer_or_provider": "",
+    "date_of_service": "",
+    "service_description": ""
+  },
+  "calls": [
+    {
+      "call_date_local": "2026-01-01",
+      "call_time_local": "09:30",
+      "phone_number_called": "",
+      "person_spoke_with": "",
+      "department": "",
+      "reference_number": "",
+      "reason_for_call": "Ask why claim was denied / why balance is owed",
+      "questions_asked": [
+        "Why was this denied or why do I owe this amount?",
+        "What is the denial code and exact reason?",
+        "What is the appeal deadline and where do I send the appeal?"
+      ],
+      "answers_received": "",
+      "documents_requested": [],
+      "next_step": "",
+      "follow_up_due_date": "",
+      "notes": ""
+    }
+  ]
+}

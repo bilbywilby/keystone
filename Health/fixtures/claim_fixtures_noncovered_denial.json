@@ -1,0 +1,67 @@
+[
+  {
+    "schema_version": "1.0.0",
+    "generated_utc": "2026-12-26T00:00:00Z",
+    "engine_version": "1.1.0",
+    "rule_pack_version": "2026.1",
+    "record_id": "EXP-2023-001-NC",
+    "metadata": {
+      "claim_fingerprint_sha256": "b1c2d3e4f5a697887766554433221100ffeeddccbbaa99887766554433221100",
+      "hmac_epoch": "2026-12",
+      "jurisdiction": "PA",
+      "payer_id": "PAYER-PA-001",
+      "plan_type": "COMMERCIAL",
+      "record_id": "EXP-2023-001-NC",
+      "fixture_family": "EXP-2023-001"
+    },
+    "claim_summary": {
+      "dos_start": "2025-06-02",
+      "dos_end": "2025-06-02",
+      "pos_code": "11",
+      "network_status": "IN",
+      "billed_cents": 32000,
+      "allowed_cents": 0,
+      "paid_cents": 0,
+      "qpa_or_fmv_cents": 21000,
+      "patient_resp_cents": 32000,
+      "disputed_delta_cents": 32000
+    },
+    "chronology": [
+      {
+        "ref_id": "EXP-2023-001-NC-EVT-1",
+        "event_type": "SERVICE_DATE",
+        "event_date": "2025-06-02",
+        "description": "Office service performed."
+      },
+      {
+        "ref_id": "EXP-2023-001-NC-EVT-2",
+        "event_type": "CLAIM_SUBMITTED",
+        "event_date": "2025-06-10",
+        "description": "Claim submitted to payer."
+      },
+      {
+        "ref_id": "EXP-2023-001-NC-EVT-3",
+        "event_type": "DENIAL_RECEIVED",
+        "event_date": "2025-06-25",
+        "description": "Denied as non-covered (CO-96). Plan cites benefit exclusion; member disputes coding/benefit classification."
+      }
+    ],
+    "findings": [
+      {
+        "finding_id": "F-EXP-2023-001-NC-01",
+        "severity": "MEDIUM",
+        "rule_code": "PA_BILLING_ACCURACY_NONCOVERED",
+        "title": "Non-covered denial requires benefit/coding review (CO-96)",
+        "summary": "Payer denied as non-covered (CO-96). Verify exact plan exclusion language, coding/modifier accuracy, and whether an exception or appeal route applies before patient balance is treated final.",
+        "denial_integrity_status": "PASS",
+        "exhibit_ids": [
+          "EX-NC-001",
+          "EX-NC-002"
+        ],
+        "observed_cents": 32000,
+        "threshold_cents": 0,
+        "variance_cents": 32000
+      }
+    ]
+  }
+]

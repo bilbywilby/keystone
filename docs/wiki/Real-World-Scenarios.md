@@ -14,9 +14,21 @@ These are safe example files you can practice with.
 | FDCPA scenario | `Health/fixtures/claim_fixtures_fdpa_scenario.json` | Time-barred collection behavior risk. |
 | Zero-payment documented | `Health/fixtures/claim_fixtures_zero_payment_doc.json` | $0 paid but denial reason must be clear. |
 | COB/multiline scenarios | `Health/fixtures/claim_fixtures_multiline*.json` / `claim_fixtures_advanced_cob.json` | Coordination of benefits and line-level reconciliation. |
+| Non-covered denial (CO-96) | `Health/fixtures/claim_fixtures_noncovered_denial.json` | Service denied as non-covered; verify plan exclusion/coding/appeal route. |
 | Clean pass (no issues) | `Health/fixtures/claim_fixtures_clean_pass.json` | Example where amounts reconcile and no findings are listed. |
 
 ## Try one
 ```sh
 python3 Health/src/plain_english_summary.py Health/fixtures/claim_fixtures_auth_denial.json
+```
+
+## Supporting resources
+- `Health/resources/denial_playbook.md` — what to check/do next for common denials.
+- `Health/resources/appeal_timeline_reference.json` — general filing/appeal timeline reference (verify plan-specific deadlines).
+- `Health/resources/insurance_call_log_template.json` — track calls/reference numbers.
+- `Health/resources/financial_assistance_501r_checklist.md` — charity care / 501(r) checklist.
+
+## Validate all fixtures
+```sh
+sh scripts/validate_all_fixtures.sh
 ```

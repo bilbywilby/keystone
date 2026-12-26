@@ -18,6 +18,10 @@ Reference data used for fixture design, validation rules, and audit scenarios. T
 - `phone_script_plain_english.md` — plain-language phone script for calling insurance/provider.
 - `dispute_letter_template.md` — plain-language appeal/dispute letter template.
 - `sample_case_walkthrough.md` — fake end-to-end walkthrough (Peepaw ER bill example).
+- `appeal_timeline_reference.json` — general appeal/filing timeline reference (verify plan-specific deadlines).
+- `insurance_call_log_template.json` — de-identified call/portal log template.
+- `financial_assistance_501r_checklist.md` — nonprofit hospital financial assistance / 501(r) checklist.
+- `denial_playbook.md` — real-world denial scenarios mapped to next steps and repo examples.
 
 ## Usage
 ```sh

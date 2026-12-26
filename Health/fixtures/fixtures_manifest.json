@@ -185,6 +185,24 @@
       "sha256_canonical_jcs": "4c871085b1bcbe5388e3f5208df0dda5adbebdbf60a0a5a69201cec428d75bbf"
     },
     {
+      "file": "claim_fixtures_noncovered_denial.json",
+      "fixture_family": "noncovered_denial",
+      "record_count": 1,
+      "byte_length": 2200,
+      "sha256_raw_utf8": "e00c352aa9844efcef27761614c6c8aa8f058ed2ed458cf0c5efb53ce88fcd52",
+      "summary": "Non-covered denial (CO-96) example; verify plan exclusion language, coding/modifiers, and appeal route.",
+      "expected_invariants": [
+        "integer-cent strictness (no bool/float)",
+        "chronology ref_ids follow <FAMILY>-NC-EVT-<N> pattern",
+        "disputed_delta_cents matches billed_cents for denied amount",
+        "finding cites CO-96/non-covered review path"
+      ],
+      "related_tests": [
+        "Health/tests/test_claim_fixtures_schema.py",
+        "Health/tests/test_claim_fixtures_disk_validation.py"
+      ]
+    },
+    {
       "file": "claim_fixtures_nsa_oon.json",
       "fixture_family": "nsa_oon",
       "record_count": 1,

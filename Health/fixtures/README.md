@@ -17,6 +17,7 @@ JSON fixtures used by schema/CLI/manifest tests.
 - `claim_fixtures_pa_act252_idr.json` — PA Act 252 / IDR escalation scenario.
 - `claim_fixtures_sb1071_coinsurance.json` — PA SB1071 coinsurance discrepancy scenario.
 - `claim_fixtures_clean_pass.json` — clean in-network example with no findings (reconciles).
+- `claim_fixtures_noncovered_denial.json` — non-covered denial (CO-96) example (verify benefit/coding).
 - `fixtures_manifest.json` — byte/sha256 ledger for fixture files (managed by `Health/src/fixtures_manifest_tool.py`).
 
 ## Verify
