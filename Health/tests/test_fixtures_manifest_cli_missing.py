@@ -21,6 +21,9 @@ class TestFixturesManifestCliMissing(unittest.TestCase):
         self.manifest_path = self.fixtures_dir / "fixtures_manifest.json"
         manifest_data = {
             "manifest_version": "1.0.0",
+            "schema_version": "1.0.0",
+            "hash_algorithm": "sha256",
+            "fixtures_dir": "fixtures",
             "entries": [
                 {
                     "file": "claim_fixtures_missing.json",

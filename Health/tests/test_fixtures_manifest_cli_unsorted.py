@@ -26,6 +26,9 @@ class TestFixturesManifestCliUnsorted(unittest.TestCase):
         # Intentionally reverse lexicographical order to trigger ordering failure.
         manifest_data = {
             "manifest_version": "1.0.0",
+            "schema_version": "1.0.0",
+            "hash_algorithm": "sha256",
+            "fixtures_dir": "fixtures",
             "entries": [
                 {
                     "file": "claim_fixtures_zulu.json",

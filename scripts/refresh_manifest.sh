@@ -22,6 +22,7 @@ targets = [
     "scripts/hooks/pre-commit",
     "scripts/refresh_manifest.sh",
     "scripts/verify_wiki.sh",
+    "scripts/run_manifest_negative_tests.sh",
 ]
 existing = {}
 manifest_file = root / 'MANIFEST.sha256'
