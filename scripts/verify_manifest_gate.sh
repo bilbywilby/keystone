@@ -27,13 +27,16 @@ PYTHONPATH="Health:Health/src" python3 -m unittest discover \
 PYTHONPATH="Health:Health/src" python3 -m unittest discover \
     -s "${TESTS_DIR}" -p "test_validation_summary.py" -v
 
+PYTHONPATH="Health:Health/src" python3 -m unittest discover \
+    -s "${TESTS_DIR}" -p "test_resources_integrity.py" -v
+
 if [ ! -f "${MANIFEST_FILE}" ]; then
     printf 'missing MANIFEST.sha256 at %s\n' "${MANIFEST_FILE}" >&2
     exit 1
 fi
 
 FILTERED_MANIFEST="${SCRATCH_DIR}/manifest_subset.sha256"
-grep -E '  (Health/fixtures/fixtures_manifest\.json|Health/src/fixtures_manifest_tool\.py|Health/src/validation_summary\.py|Health/tests/test_fixtures_manifest\.py|Health/tests/test_validation_summary\.py)$' \
+grep -E '  (Health/fixtures/fixtures_manifest\.json|Health/src/fixtures_manifest_tool\.py|Health/src/validation_summary\.py|Health/tests/test_fixtures_manifest\.py|Health/tests/test_validation_summary\.py|Health/tests/test_resources_integrity\.py)$' \
     "${MANIFEST_FILE}" > "${FILTERED_MANIFEST}"
 
 if [ ! -s "${FILTERED_MANIFEST}" ]; then

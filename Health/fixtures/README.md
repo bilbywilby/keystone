@@ -10,6 +10,7 @@ JSON fixtures used by schema/CLI/manifest tests.
 - `claim_fixtures_zero_payment_doc.json` — zero-payment with documented rationale.
 - `claim_fixtures_fdpa_scenario.json` — FDCPA/time-barred scenario.
 - `claim_fixtures_timely_filing.json` — timely filing / CO-29 denial scenario (SOL/timely-filing documentation).
+- `claim_fixtures_duplicate_denial.json` — duplicate claim denial scenario (CO-18) with documented rationale.
 - `fixtures_manifest.json` — byte/sha256 ledger for fixture files (managed by `Health/src/fixtures_manifest_tool.py`).
 
 ## Verify

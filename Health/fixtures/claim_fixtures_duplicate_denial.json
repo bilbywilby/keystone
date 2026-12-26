@@ -1,0 +1,64 @@
+[
+  {
+    "schema_version": "1.0.0",
+    "generated_utc": "2026-12-26T00:00:00Z",
+    "engine_version": "1.1.0",
+    "rule_pack_version": "2026.1",
+    "record_id": "EXP-2023-001-DUP",
+    "metadata": {
+      "claim_fingerprint_sha256": "b4e2d3c1a09876543210fedcba99887766554433221100ffeeddccbbaa112233",
+      "hmac_epoch": "2026-12",
+      "jurisdiction": "PA",
+      "payer_id": "PAYER-PA-001",
+      "plan_type": "COMMERCIAL",
+      "record_id": "EXP-2023-001-DUP",
+      "fixture_family": "EXP-2023-001"
+    },
+    "claim_summary": {
+      "dos_start": "2025-06-01",
+      "dos_end": "2025-06-01",
+      "pos_code": "11",
+      "network_status": "IN",
+      "billed_cents": 12000,
+      "allowed_cents": 0,
+      "paid_cents": 0,
+      "qpa_or_fmv_cents": 8000,
+      "patient_resp_cents": 0,
+      "disputed_delta_cents": 12000
+    },
+    "chronology": [
+      {
+        "ref_id": "EXP-2023-001-DUP-EVT-1",
+        "event_type": "SERVICE_DATE",
+        "event_date": "2025-06-01",
+        "description": "Office visit performed (CPT 99213)."
+      },
+      {
+        "ref_id": "EXP-2023-001-DUP-EVT-2",
+        "event_type": "CLAIM_SUBMITTED",
+        "event_date": "2025-06-10",
+        "description": "Original claim submitted."
+      },
+      {
+        "ref_id": "EXP-2023-001-DUP-EVT-3",
+        "event_type": "DENIAL_RECEIVED",
+        "event_date": "2025-07-01",
+        "description": "Duplicate denial received (CO-18) referencing prior processed claim."
+      }
+    ],
+    "findings": [
+      {
+        "finding_id": "F-EXP-2023-001-DUP-01",
+        "severity": "HIGH",
+        "rule_code": "DENIAL_RATIONALE_INTEGRITY",
+        "title": "Duplicate claim denial with documented rationale",
+        "summary": "Resubmitted line matches prior adjudicated claim; denial carries explicit CO-18 rationale. Verify original claim number/remit before appeal or corrected resubmission.",
+        "denial_integrity_status": "PASS",
+        "exhibit_ids": ["EX-DUP-001", "EX-DUP-002"],
+        "observed_cents": 12000,
+        "threshold_cents": 0,
+        "variance_cents": 12000
+      }
+    ]
+  }
+]

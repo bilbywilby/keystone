@@ -16,6 +16,7 @@ targets = [
     "Health/src/validation_summary.py",
     "Health/tests/test_fixtures_manifest.py",
     "Health/tests/test_validation_summary.py",
+    "Health/tests/test_resources_integrity.py",
     ".github/workflows/fixtures_manifest_gate.yml",
     "scripts/verify_manifest_gate.sh",
     "scripts/hooks/pre-commit",

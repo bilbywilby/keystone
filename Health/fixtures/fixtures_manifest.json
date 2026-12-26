@@ -149,6 +149,24 @@
         "Health/tests/test_claim_fixtures_schema.py",
         "Health/tests/test_claim_fixtures_disk_validation.py"
       ]
+    },
+    {
+      "file": "claim_fixtures_duplicate_denial.json",
+      "fixture_family": "duplicate_denial",
+      "record_count": 1,
+      "byte_length": 2105,
+      "sha256_raw_utf8": "86e923360fe74594cdf1c1d3bfb1eade8d559ad991eb1315ee8fcf1ad43cd04d",
+      "summary": "Duplicate-claim denial scenario (CO-18): resubmitted line matches prior adjudicated claim; explicit denial rationale documented.",
+      "expected_invariants": [
+        "integer-cent strictness (no bool/float)",
+        "chronology ref_ids follow <FAMILY>-DUP-EVT-<N> pattern",
+        "paid_cents == 0 with explicit denial rationale (PASS)",
+        "denial_integrity_status PASS for documented CO-18 duplicate denial"
+      ],
+      "related_tests": [
+        "Health/tests/test_claim_fixtures_schema.py",
+        "Health/tests/test_claim_fixtures_disk_validation.py"
+      ]
     }
   ]
 }
