@@ -88,6 +88,15 @@
       "source_file_basename": "www.cms.gov_newsroom_fact-sheets_contract-year-2027-medicare-advantage-part-d-final-rule.html"
     },
     {
+      "url": "https://www.medicare.gov/publications/12229-your-medicare-in-2027-whats-new-and-changing.pdf",
+      "content_sha256": "a7b4775055086b6a8a56db3cda4234ffcf58381e8ce5412b2b8f196b7a602ab8",
+      "bytes": 133426,
+      "retrieved_at": "2026-12-26",
+      "capture_type": "authoritative_offline_capture",
+      "note": "Offline saved PDF capture of official source (2026-12-26)",
+      "source_file_basename": "medicare-2027.pdf"
+    },
+    {
       "url": "https://www.pa.gov/agencies/dhs/newsroom/shapiro-admin-opt-in-to-six-month-hold-harmless-to-help-medicaid",
       "content_sha256": "7c93a3afc38185bc84ba38235957e9a0df6c94146a8ee4b0dac2e44e1e420136",
       "bytes": 568796,
@@ -122,6 +131,24 @@
       "capture_type": "authoritative_offline_capture",
       "note": "Offline saved HTML capture of official source page (2026-12-26)",
       "source_file_basename": "www.pa.gov_agencies_dhs_resources_medicaid_medicaid-toolkit.html"
+    },
+    {
+      "url": "https://www.pa.gov/content/dam/copapwp-pagov/en/dhs/documents/docs/publications/documents/forms-and-pubs-omap/mab2026100101.pdf",
+      "content_sha256": "26493d27786ad96d095ba3778a31cf45344813262ff4e470a902f1a116ad5231",
+      "bytes": 198081,
+      "retrieved_at": "2026-12-26",
+      "capture_type": "authoritative_offline_capture",
+      "note": "Offline saved PDF capture of official source (2026-12-26)",
+      "source_file_basename": "mab2026100101.pdf"
+    },
+    {
+      "url": "https://www.pa.gov/content/dam/copapwp-pagov/en/dhs/documents/docs/publications/oim-pcs-and-ops-memos/ops-26-09-01-changes-for-noncitizen-federally-funded-ma-eligibility-hr1.pdf",
+      "content_sha256": "14f6ec9136cd9896242f0565e7466ea6222d36db5a8b4b6bc5b48d992e173515",
+      "bytes": 379044,
+      "retrieved_at": "2026-12-26",
+      "capture_type": "authoritative_offline_capture",
+      "note": "Offline saved PDF capture of official source (2026-12-26)",
+      "source_file_basename": "ops-26-09-01.pdf"
     }
   ]
 }
