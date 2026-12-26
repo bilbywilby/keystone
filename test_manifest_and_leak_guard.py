@@ -156,6 +156,25 @@ class TestManifestAndLeakGuard(unittest.TestCase):
         bad = [rel for rel in tracked if "/__pycache__/" in f"/{rel}/" or rel.endswith(".pyc") or rel.endswith(".pyo")]
         self.assertEqual(bad, [], f"tracked bytecode artifacts present: {bad}")
 
+    def test_workflow_actions_are_sha_pinned(self) -> None:
+        # Require immutable 40-char commit SHAs for GitHub Actions uses: refs.
+        wf_dir = ROOT / ".github" / "workflows"
+        if not wf_dir.exists():
+            self.skipTest("no workflows")
+        import re
+        sha_re = re.compile(r"^[0-9a-f]{40}$")
+        for p in sorted(wf_dir.glob("*.yml")) + sorted(wf_dir.glob("*.yaml")):
+            for lineno, line in enumerate(p.read_text(encoding="utf-8").splitlines(), start=1):
+                m = re.match(r"^\s*-?\s*uses:\s*([^\s#]+)", line)
+                if not m:
+                    continue
+                ref = m.group(1)
+                if ref.startswith("./") or ref.startswith("docker://"):
+                    continue
+                self.assertIn("@", ref, f"{p}:{lineno} uses ref must include @: {ref}")
+                _name, ver = ref.rsplit("@", 1)
+                self.assertRegex(ver, sha_re, f"{p}:{lineno} action not pinned to 40-char SHA: {ref}")
+
 
 if __name__ == "__main__":
     unittest.main()
