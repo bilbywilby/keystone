@@ -21,6 +21,7 @@ targets = [
     "scripts/verify_manifest_gate.sh",
     "scripts/hooks/pre-commit",
     "scripts/refresh_manifest.sh",
+    "scripts/verify_wiki.sh",
 ]
 existing = {}
 manifest_file = root / 'MANIFEST.sha256'

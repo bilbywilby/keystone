@@ -17,4 +17,7 @@ PYTHONPATH="Health:Health/src" python3 -m unittest discover -s Health/tests -p "
 echo "== manifest/leak guard =="
 python3 -m unittest test_manifest_and_leak_guard -v
 
+echo "== wiki validation =="
+sh scripts/verify_wiki.sh
+
 echo "ALL CHECKS PASSED"

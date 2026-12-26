@@ -5,7 +5,7 @@ umask 077
 REPO_ROOT="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
 cd "$REPO_ROOT"
 TMPDIR="${TMPDIR:-/tmp}"
-cleanup() { rm -f "$TMPDIR/keystone_manifest_check.json" "$TMPDIR/keystone_manifest_check.err" "$TMPDIR/keystone_schema_tests.txt" "$TMPDIR/keystone_guard.txt"; }
+cleanup() { rm -f "$TMPDIR/keystone_manifest_check.json" "$TMPDIR/keystone_manifest_check.err" "$TMPDIR/keystone_schema_tests.txt" "$TMPDIR/keystone_guard.txt" "$TMPDIR/keystone_wiki_check.txt"; }
 trap cleanup EXIT INT TERM
 
 echo ""
@@ -42,7 +42,16 @@ else
 fi
 echo ""
 
-echo "Step 4/4: Checking the main safety guard..."
+echo "Step 4/5: Checking wiki/help pages..."
+sh scripts/verify_wiki.sh >"$TMPDIR/keystone_wiki_check.txt" 2>&1 || {
+  echo "  [PROBLEM] Wiki/help page check failed."
+  tail -20 "$TMPDIR/keystone_wiki_check.txt" 2>/dev/null || true
+  exit 1
+}
+echo "  [OK] Wiki/help pages look good."
+echo ""
+
+echo "Step 5/5: Checking the main safety guard..."
 python3 -m unittest test_manifest_and_leak_guard -v >${TMPDIR:-/tmp}/keystone_guard.txt 2>&1 || {
   echo "  [PROBLEM] Safety guard failed."
   tail -20 ${TMPDIR:-/tmp}/keystone_guard.txt 2>/dev/null || true
