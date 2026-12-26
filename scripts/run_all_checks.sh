@@ -23,6 +23,9 @@ PYTHONPATH="Health:Health/src" python3 -m unittest discover -s Health/tests -p "
 echo "== manifest/leak guard =="
 python3 -m unittest test_manifest_and_leak_guard -v
 
+echo "== tracked path allowlist =="
+python3 scripts/check_tracked_path_allowlist.py
+
 echo "== wiki validation =="
 sh scripts/verify_wiki.sh
 
