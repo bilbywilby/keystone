@@ -59,5 +59,27 @@ class TestPaAppealDeadlines(unittest.TestCase):
         self.assertIn('receipt_presumption_note', o['filing_model'])
         self.assertEqual(o['base_date'], '2027-01-15')  # presumed receipt 5d
 
+    def test_pa_state_closure_dataset_roll_forward(self):
+        # Custom closure dataset proves PA/state closure model is consumed (no-network).
+        import tempfile, os
+        with tempfile.TemporaryDirectory() as td:
+            closure = Path(td)/'closures.json'
+            closure.write_text('{"schema_version":"1.0.0","kind":"pa_state_closure_reference","closures":[{"date":"2027-02-08","name":"PA test closure","type":"PA_STATE"}]}')
+            # 2027-01-08 + 30d = 2027-02-07 (Sun) rolls to 2027-02-08, but PA closure forces 2027-02-09
+            p = subprocess.run([sys.executable, str(SCRIPT), '--program','MEDICAID_MA','--event','eligibility_appeal','--notice-date','2027-01-08','--roll-forward','business_day','--closures-file',str(closure)], capture_output=True, text=True)
+            self.assertEqual(p.returncode, 0, p.stderr)
+            o = json.loads(p.stdout)
+            self.assertEqual(o['due_date'], '2027-02-07')
+            self.assertEqual(o['due_date_adjusted'], '2027-02-09')
+            self.assertEqual(o['extra_closures_loaded'], 1)
+
+    def test_repo_pa_closure_dataset_loads(self):
+        closure = ROOT / 'briefings/pa-health-public/pa_state_closures_2026_2027.json'
+        self.assertTrue(closure.exists())
+        p = subprocess.run([sys.executable, str(SCRIPT), '--program','MEDICAID_MA','--event','eligibility_appeal','--notice-date','2027-01-08','--roll-forward','business_day','--closures-file',str(closure)], capture_output=True, text=True)
+        self.assertEqual(p.returncode, 0, p.stderr)
+        o = json.loads(p.stdout)
+        self.assertGreaterEqual(o['extra_closures_loaded'], 1)
+
 if __name__ == '__main__':
     unittest.main()

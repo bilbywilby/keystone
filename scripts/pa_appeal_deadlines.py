@@ -15,6 +15,7 @@ import argparse
 import json
 from datetime import date, timedelta
 import calendar as _calendar
+from pathlib import Path
 
 
 def add_days(d: date, days: int) -> date:
@@ -67,20 +68,43 @@ def us_federal_observed_holidays(year: int) -> set[date]:
     return out
 
 
-def is_business_day(d: date) -> bool:
+def load_closure_dates(path: Path | None) -> set[date]:
+    if path is None or not path.exists() or path.is_symlink() or not path.is_file():
+        return set()
+    try:
+        obj = json.loads(path.read_text(encoding="utf-8"))
+    except Exception:
+        return set()
+    closures = obj.get("closures", []) if isinstance(obj, dict) else []
+    out: set[date] = set()
+    for item in closures:
+        if not isinstance(item, dict):
+            continue
+        ds = item.get("date")
+        if isinstance(ds, str):
+            try:
+                out.add(date.fromisoformat(ds))
+            except ValueError:
+                pass
+    return out
+
+
+def is_business_day(d: date, extra_closures: set[date] | None = None) -> bool:
     if d.weekday() >= 5:
         return False
     hols = us_federal_observed_holidays(d.year)
     # also consider observed New Year from next/prev year boundary
     hols |= us_federal_observed_holidays(d.year - 1)
     hols |= us_federal_observed_holidays(d.year + 1)
+    if extra_closures:
+        hols |= extra_closures
     return d not in hols
 
 
-def roll_forward_business_day(d: date) -> date:
+def roll_forward_business_day(d: date, extra_closures: set[date] | None = None) -> date:
     cur = d
     for _ in range(14):  # safety bound
-        if is_business_day(cur):
+        if is_business_day(cur, extra_closures):
             return cur
         cur = cur + timedelta(days=1)
     return cur
@@ -101,7 +125,7 @@ RULES = {
 }
 
 
-def compute(program: str, event: str, anchor_date: date, anchor: str | None = None, roll_forward: str = "none") -> dict:
+def compute(program: str, event: str, anchor_date: date, anchor: str | None = None, roll_forward: str = "none", closures_file: str | None = None) -> dict:
     key = (program, event)
     if key not in RULES:
         raise KeyError(f"unsupported rule: {program}/{event}")
@@ -111,7 +135,8 @@ def compute(program: str, event: str, anchor_date: date, anchor: str | None = No
     if used_anchor == "receipt_presumed_5d":
         base = add_days(anchor_date, 5)
     due = add_days(base, rule["days"]) if "days" in rule else add_months(base, rule["months"])
-    due_adjusted = roll_forward_business_day(due) if roll_forward == "business_day" else due
+    extra = load_closure_dates(Path(closures_file)) if closures_file else set()
+    due_adjusted = roll_forward_business_day(due, extra) if roll_forward == "business_day" else due
     return {
         "program": program,
         "event": event,
@@ -122,6 +147,8 @@ def compute(program: str, event: str, anchor_date: date, anchor: str | None = No
         "due_date": due.isoformat(),
         "due_date_adjusted": due_adjusted.isoformat(),
         "roll_forward": roll_forward,
+        "closures_file": closures_file or "",
+        "extra_closures_loaded": len(extra) if roll_forward == "business_day" else 0,
         "window": (f"{rule['days']} days" if "days" in rule else f"{rule['months']} months"),
         "citation": rule["citation"],
         "note": rule["note"],
@@ -140,7 +167,8 @@ def main(argv=None) -> int:
     ap.add_argument("--event", required=True)
     ap.add_argument("--notice-date", required=True, help="Anchor date (YYYY-MM-DD). For receipt-presumed rules, pass notice date.")
     ap.add_argument("--anchor", default=None, help="Override anchor (e.g. notice_date, receipt_presumed_5d, termination_date, coverage_end_date, final_adverse_determination_date)")
-    ap.add_argument("--roll-forward", choices=["none","business_day"], default="none", help="Optionally roll due date forward to next business day (US federal observed holidays)")
+    ap.add_argument("--roll-forward", choices=["none","business_day"], default="none", help="Optionally roll due date forward to next business day (US federal observed holidays + optional PA closure dataset)")
+    ap.add_argument("--closures-file", default="", help="Optional JSON closure dataset (pa_state_closures_*.json) for PA/state closure roll-forward")
     ap.add_argument("--list", action="store_true", help="List supported program/event rules")
     args = ap.parse_args(argv)
 
@@ -152,7 +180,7 @@ def main(argv=None) -> int:
     except ValueError as e:
         print(json.dumps({"ok": False, "error": str(e)})); return 2
     try:
-        out = compute(args.program, args.event, d, args.anchor, args.roll_forward)
+        out = compute(args.program, args.event, d, args.anchor, args.roll_forward, args.closures_file or None)
     except KeyError as e:
         print(json.dumps({"ok": False, "error": str(e), "supported": [f"{k[0]}/{k[1]}" for k in RULES]})); return 2
     print(json.dumps(out, indent=2, ensure_ascii=False))

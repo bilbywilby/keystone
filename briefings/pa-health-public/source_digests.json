@@ -9,17 +9,7 @@
       "bytes": 19993
     },
     {
-      "path": "briefings/pa-health-public/latest.md",
-      "sha256": "933cb55cefa5cf761ed226857441b165b9c6984877b5942c77a6a86dddfa2753",
-      "bytes": 19993
-    },
-    {
       "path": "briefings/pa-health-public/2026-12-26.snapshot.json",
-      "sha256": "804dc5670ba9da84b060f1b52580d722ab91e23285bb7837af2abf0a0dc8a667",
-      "bytes": 5218
-    },
-    {
-      "path": "briefings/pa-health-public/latest.snapshot.json",
       "sha256": "804dc5670ba9da84b060f1b52580d722ab91e23285bb7837af2abf0a0dc8a667",
       "bytes": 5218
     },
@@ -27,11 +17,6 @@
       "path": "briefings/pa-health-public/ACTION_STEPS_EN_ES.md",
       "sha256": "a527da5a4cf26ca3a3ddc1a7f55dc21eb846ccce7ebc932ea928ff4effd3c46e",
       "bytes": 3348
-    },
-    {
-      "path": "briefings/pa-health-public/pa_health_snapshot.schema.json",
-      "sha256": "98c6ac4fce5c0c6c6c9c1e21db4d45d23aa44402c7766966f6eef2c11998b183",
-      "bytes": 2093
     },
     {
       "path": "briefings/pa-health-public/fixtures/pa_snapshot_2026-12-25.golden.json",
@@ -42,6 +27,26 @@
       "path": "briefings/pa-health-public/fixtures/pa_snapshot_2026-12-26.golden.json",
       "sha256": "8d23aecd0df1dd5527cdd6475fb85404f4516a43c920a96c11b5369585ca7ade",
       "bytes": 769
+    },
+    {
+      "path": "briefings/pa-health-public/latest.md",
+      "sha256": "933cb55cefa5cf761ed226857441b165b9c6984877b5942c77a6a86dddfa2753",
+      "bytes": 19993
+    },
+    {
+      "path": "briefings/pa-health-public/latest.snapshot.json",
+      "sha256": "804dc5670ba9da84b060f1b52580d722ab91e23285bb7837af2abf0a0dc8a667",
+      "bytes": 5218
+    },
+    {
+      "path": "briefings/pa-health-public/pa_health_snapshot.schema.json",
+      "sha256": "98c6ac4fce5c0c6c6c9c1e21db4d45d23aa44402c7766966f6eef2c11998b183",
+      "bytes": 2093
+    },
+    {
+      "path": "briefings/pa-health-public/pa_state_closures_2026_2027.json",
+      "sha256": "997be001ba4e8390290a43196a412229cc0a2af564d21f6b74c02f3dc69cfdbe",
+      "bytes": 824
     }
   ],
   "url_digests": [

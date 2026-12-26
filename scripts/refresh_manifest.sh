@@ -17,6 +17,7 @@ targets = [
     "LICENSE",
     "briefings/pa-health-public/pa_health_snapshot.schema.json",
     "briefings/pa-health-public/source_digests.json",
+    "briefings/pa-health-public/pa_state_closures_2026_2027.json",
     "Health/fixtures/fixtures_manifest.json",
     "Health/src/fixtures_manifest_tool.py",
     "Health/src/validation_summary.py",
