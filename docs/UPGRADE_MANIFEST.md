@@ -8,16 +8,17 @@ Policy: Safe upgrades only; no behavior-breaking rewrites; tests/gates must pass
 
 ## Summary
 
-- Scripts inventoried: **35** (all listed below).
-- Key project files inventoried: **207** (all listed below).
+- Scripts inventoried: **36** (all listed below).
+- Key project files inventoried: **211** (all listed below).
 - Safe consistency upgrades applied where needed (headers/umask/links/status tooling).
-- New usable CLIs: `generate_vob_prompts.py`, `gate_unknowns_export.py`, `compact_unknowns_ledger.py`, `promote_pack_check.sh`, `run_case_audit.sh`, `build_case_bundle.py`, `generate_metadata_correlations.py`, `denial_blocker_matrix_report.py`, `make_case_evidence_checklist.py`.
+- New usable CLIs: `generate_vob_prompts.py`, `gate_unknowns_export.py`, `compact_unknowns_ledger.py`, `promote_pack_check.sh`, `run_case_audit.sh`, `build_case_bundle.py`, `generate_metadata_correlations.py`, `denial_blocker_matrix_report.py`, `make_case_evidence_checklist.py`, `action_queue_report.py`.
 - No destructive mass rewrite of passing engine logic; behavior-preserving changes only.
 
 ## Scripts (all)
 
 | Script | Status | Notes |
 |---|---|---|
+| `scripts/action_queue_report.py` | upgraded | New deterministic blocker action-queue CLI. |
 | `scripts/apply_unknowns_patches.py` | reviewed | Reviewed: header/safety/contract consistent or no safe change needed this pass. |
 | `scripts/build_case_bundle.py` | upgraded | New deterministic case bundle packager with SHA-256 manifest (fail-closed). |
 | `scripts/check_action_pins.sh` | upgraded | Standardized Purpose/Use/Example/Note header (behavior unchanged). |
@@ -183,6 +184,7 @@ Policy: Safe upgrades only; no behavior-breaking rewrites; tests/gates must pass
 | `Health/resources/vob_checklist_en_es.json` | reviewed | Reviewed: present/consistent; no safe content rewrite required this pass. |
 | `Health/resources/vob_checklist_en_es.md` | reviewed | Reviewed: present/consistent; no safe content rewrite required this pass. |
 | `Health/src/__init__.py` | reviewed | Reviewed: present/consistent; no safe content rewrite required this pass. |
+| `Health/src/action_queue.py` | upgraded | New deterministic blocker-to-action queue (HARD_BLOCK priority, fail-closed). |
 | `Health/src/appeal_idr_packet.py` | reviewed | Reviewed: present/consistent; no safe content rewrite required this pass. |
 | `Health/src/appeal_packet_gate.py` | reviewed | Reviewed: present/consistent; no safe content rewrite required this pass. |
 | `Health/src/appeal_packet_io.py` | reviewed | Reviewed: present/consistent; no safe content rewrite required this pass. |
@@ -193,6 +195,8 @@ Policy: Safe upgrades only; no behavior-breaking rewrites; tests/gates must pass
 | `Health/src/call_script.py` | reviewed | Reviewed: present/consistent; no safe content rewrite required this pass. |
 | `Health/src/case_vault.py` | reviewed | Reviewed: present/consistent; no safe content rewrite required this pass. |
 | `Health/src/cli_driver.py` | reviewed | Reviewed: present/consistent; no safe content rewrite required this pass. |
+| `Health/src/contradiction_detector.py` | upgraded | New fail-closed contradiction checks (cents mismatch / unresolved hard-block export block). |
+| `Health/src/deadline_metadata.py` | upgraded | New fail-closed date-window metadata calculator (no legal advice, no guessing). |
 | `Health/src/dedup_hashing.py` | reviewed | Reviewed: present/consistent; no safe content rewrite required this pass. |
 | `Health/src/denial_blacklist.py` | reviewed | Reviewed: present/consistent; no safe content rewrite required this pass. |
 | `Health/src/denial_blocker_matrix.py` | upgraded | New denial-code + blocker co-occurrence matrix with k-anonymity suppression (no telemetry). |
@@ -263,6 +267,7 @@ Policy: Safe upgrades only; no behavior-breaking rewrites; tests/gates must pass
 | `Health/tests/test_wildcard_ast_rule_pruner.py` | reviewed | Reviewed: present/consistent; no safe content rewrite required this pass. |
 | `Health/tests/test_wildcard_differential_replay.py` | reviewed | Reviewed: present/consistent; no safe content rewrite required this pass. |
 | `Health/tests/test_wildcard_idr_compiler.py` | reviewed | Reviewed: present/consistent; no safe content rewrite required this pass. |
+| `Health/tests/test_wildcard_scaffold_2.py` | upgraded | New tests for action queue/deadline metadata/contradiction detector. |
 | `Health/tests/test_wilds_scaffold.py` | reviewed | Reviewed: present/consistent; no safe content rewrite required this pass. |
 | `Health/verify_implementation.py` | reviewed | Reviewed: present/consistent; no safe content rewrite required this pass. |
 

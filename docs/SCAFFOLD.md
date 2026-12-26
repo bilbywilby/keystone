@@ -80,3 +80,8 @@ Stdlib-only experimental modules (scaffolded, test-smoke-covered):
 - `scripts/denial_blocker_matrix_report.py` — local denial x blocker matrix CLI (JSON/CSV, k-suppressed)
 - `scripts/make_case_evidence_checklist.py` — plain-English case evidence checklist from unknowns ledger (PHI-free)
 - `scripts/build_case_bundle.py` — deterministic local case bundle packager with SHA-256 manifest (fail-closed, no PHI)
+- `Health/src/action_queue.py` — deterministic blocker-to-action queue (HARD_BLOCK priority, fail-closed)
+- `Health/src/deadline_metadata.py` — fail-closed date-window metadata calculator (no legal advice, no guessing)
+- `Health/src/contradiction_detector.py` — fail-closed contradiction checks (cents mismatch / unresolved hard-block export block)
+- `Health/tests/test_wildcard_scaffold_2.py` — tests for action queue/deadline/contradiction
+- `scripts/action_queue_report.py` — action queue CLI

@@ -42,6 +42,7 @@ targets = [
     "scripts/generate_metadata_correlations.py",
     "scripts/denial_blocker_matrix_report.py",
     "scripts/make_case_evidence_checklist.py",
+    "scripts/action_queue_report.py",
     "scripts/hooks/pre-commit",
     "scripts/make_case_folder.sh",
     "scripts/make_report.sh",
