@@ -13,6 +13,12 @@ Open a terminal in this folder and run:
 sh scripts/peepaw_meemaw_check.sh
 ```
 
+## Check one of your files
+```sh
+sh scripts/check_my_file.sh YOUR_FILE.json
+```
+This shows if the file is OK and also gives a plain-English summary.
+
 It will:
 1. Check that the files in this project are not damaged.
 2. Check the example claim files.

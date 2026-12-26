@@ -1,0 +1,17 @@
+{
+  "resource": "common_words_plain_english",
+  "version": "1.0.0",
+  "disclaimer": "Plain-language explanations only. Not legal or medical advice.",
+  "terms": [
+    {"term": "EOB (Explanation of Benefits)", "plain_english": "A letter from the insurance company that explains what they paid, what they did not pay, and what you may owe."},
+    {"term": "Deductible", "plain_english": "The amount you may have to pay before insurance starts paying."},
+    {"term": "Coinsurance", "plain_english": "Your share of the cost, usually a percent (for example 20%)."},
+    {"term": "Copay", "plain_english": "A fixed amount you pay for a visit or medicine."},
+    {"term": "Prior authorization", "plain_english": "Insurance approval needed before some services. If it was missing, the claim may be denied."},
+    {"term": "Appeal", "plain_english": "Asking the insurance company to review a decision again."},
+    {"term": "Timely filing", "plain_english": "A deadline for sending a claim. If it was sent late, it may be denied."},
+    {"term": "Duplicate claim", "plain_english": "The same claim was sent more than once."},
+    {"term": "Out of network (OON)", "plain_english": "The doctor or hospital is not in your insurance plan's usual network."},
+    {"term": "QPA (Qualifying Payment Amount)", "plain_english": "A number insurers use in some No Surprises Act cases to help figure out payment/cost sharing."}
+  ]
+}

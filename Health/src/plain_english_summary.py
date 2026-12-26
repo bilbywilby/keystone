@@ -39,6 +39,36 @@ def _load(path: Path) -> list[dict[str, Any]]:
 
 def summarize(payload: dict[str, Any]) -> str:
     lines: list[str] = []
+
+    # Raw claim record shape (simple input fixture)
+    if "claim_summary" not in payload and "findings" not in payload and ("claim_id" in payload or "billed_amount" in payload):
+        record_id = payload.get("record_id") or payload.get("claim_id") or "Unknown claim"
+        lines.append(f"Claim: {record_id}")
+        lines.append(f"  Date of service: {payload.get('service_date', 'unknown')}")
+        billed = payload.get("billed_cents") if "billed_cents" in payload else payload.get("billed_amount")
+        allowed = payload.get("allowed_cents") if "allowed_cents" in payload else payload.get("allowed_amount")
+        paid = payload.get("paid_cents") if "paid_cents" in payload else payload.get("paid_amount")
+        # raw fixtures may use dollars-as-number; show as-is if not cents
+        def amt(v):
+            if isinstance(v, int) and not isinstance(v, bool):
+                # heuristic: cents fields or large ints
+                return _money(v)
+            if isinstance(v, (int, float)) and not isinstance(v, bool):
+                return f"${float(v):,.2f}"
+            return "unknown"
+        lines.append(f"  Billed: {amt(billed)}")
+        lines.append(f"  Allowed/Plan amount: {amt(allowed)}")
+        lines.append(f"  Paid: {amt(paid)}")
+        denial = payload.get("denial_reason") or payload.get("denial_reason_code")
+        lines.append("")
+        if denial:
+            lines.append("Problem found:")
+            lines.append(f"  - The claim was denied or needs review: {denial}")
+            lines.append("  What to do next: Ask the provider/payer for the denial reason in writing, check the date, and gather your EOB/bill.")
+        else:
+            lines.append("Problems found: none listed in this file.")
+        return "\n".join(lines)
+
     meta = payload.get("metadata", {}) if isinstance(payload.get("metadata"), dict) else {}
     summary = payload.get("claim_summary", {}) if isinstance(payload.get("claim_summary"), dict) else {}
     findings = payload.get("findings", []) if isinstance(payload.get("findings"), list) else []
