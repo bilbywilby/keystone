@@ -8,10 +8,10 @@ Policy: Safe upgrades only; no behavior-breaking rewrites; tests/gates must pass
 
 ## Summary
 
-- Scripts inventoried: **27** (all listed below).
-- Key project files inventoried: **199** (all listed below).
+- Scripts inventoried: **28** (all listed below).
+- Key project files inventoried: **200** (all listed below).
 - Safe consistency upgrades applied where needed (headers/umask/links/status tooling).
-- New usable CLI: `scripts/generate_vob_prompts.py` (VoB prompt sheets from unknowns ledger).
+- New usable CLIs: `scripts/generate_vob_prompts.py`, `scripts/gate_unknowns_export.py`.
 - No destructive mass rewrite of passing engine logic; behavior-preserving changes only.
 
 ## Scripts (all)
@@ -22,6 +22,7 @@ Policy: Safe upgrades only; no behavior-breaking rewrites; tests/gates must pass
 | `scripts/check_action_pins.sh` | upgraded | Standardized Purpose/Use/Example/Note header (behavior unchanged). |
 | `scripts/check_my_file.sh` | reviewed | Reviewed: header/safety/contract consistent or no safe change needed this pass. |
 | `scripts/fold_all_in.sh` | reviewed | Reviewed: header/safety/contract consistent or no safe change needed this pass. |
+| `scripts/gate_unknowns_export.py` | upgraded | New fail-closed appeal/IDR export gate CLI (hard-blocks + optional patch/evidence checks). |
 | `scripts/generate_vob_prompts.py` | upgraded | New CLI to generate PHI-free VoB prompt sheets (JSON/MD) from unknowns ledger. |
 | `scripts/hooks/pre-commit` | upgraded | Added umask 077 + Purpose/Use/Example header (behavior unchanged). |
 | `scripts/make_case_folder.sh` | reviewed | Reviewed: header/safety/contract consistent or no safe change needed this pass. |
@@ -238,6 +239,7 @@ Policy: Safe upgrades only; no behavior-breaking rewrites; tests/gates must pass
 | `Health/tests/test_resources_integrity.py` | reviewed | Reviewed: present/consistent; no safe content rewrite required this pass. |
 | `Health/tests/test_sol_math.py` | reviewed | Reviewed: present/consistent; no safe content rewrite required this pass. |
 | `Health/tests/test_unknowns_and_bunching.py` | reviewed | Reviewed: present/consistent; no safe content rewrite required this pass. |
+| `Health/tests/test_unknowns_gate_and_patch_cli.py` | upgraded | New end-to-end tests for gate_unknowns_export.py and apply_unknowns_patches.py. |
 | `Health/tests/test_unknowns_ledger_jsonl.py` | reviewed | Reviewed: present/consistent; no safe content rewrite required this pass. |
 | `Health/tests/test_unknowns_ledger_patch.py` | reviewed | Reviewed: present/consistent; no safe content rewrite required this pass. |
 | `Health/tests/test_unknowns_ledger_wildcards.py` | reviewed | Reviewed: present/consistent; no safe content rewrite required this pass. |

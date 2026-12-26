@@ -47,6 +47,8 @@ Stdlib-only experimental modules (scaffolded, test-smoke-covered):
 - `Health/tests/test_unknowns_ledger_wildcards.py` — gate/compaction/synth/adversarial mutation tests
 - `Health/tests/test_unknowns_ledger_patch.py` — patch schema/apply/gate tests
 - `scripts/apply_unknowns_patches.py` — apply patches to ledger -> materialized JSONL (fail-closed)
+- `scripts/gate_unknowns_export.py` — fail-closed appeal/IDR export gate (unresolved HARD_BLOCKs / optional patch apply / evidence allowlist)
+- `Health/tests/test_unknowns_gate_and_patch_cli.py` — gate + patch CLI end-to-end tests
 - `Health/tests/test_unknowns_ledger_jsonl.py` — JSONL schema/validation tests
 - `scripts/validate_unknowns_jsonl.py` — CLI validator/gate for unknowns_ledger.jsonl
 - `Health/tests/test_validate_unknowns_jsonl.py` — CLI validator tests
