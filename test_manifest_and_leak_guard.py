@@ -82,6 +82,15 @@ class TestManifestAndLeakGuard(unittest.TestCase):
             for m in markers:
                 self.assertNotIn(m, text, f"potential secret marker {m!r} found in {p}")
 
+    def test_fixtures_manifest_entries_sorted_and_unique(self) -> None:
+        import json
+        manifest_path = ROOT / "Health" / "fixtures" / "fixtures_manifest.json"
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        entries = manifest.get("entries") or manifest.get("fixtures") or []
+        files = [e.get("file") for e in entries if isinstance(e, dict)]
+        self.assertEqual(files, sorted(files), "fixtures_manifest entries must be sorted by file")
+        self.assertEqual(len(files), len(set(files)), "fixtures_manifest entries must be unique by file")
+
 
 if __name__ == "__main__":
     unittest.main()

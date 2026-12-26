@@ -523,6 +523,10 @@ def populate_manifest(
                 stub["sha256_canonical_jcs"] = _canonical_jcs_sha256(parsed)
             entries.append(stub)
 
+    # Deterministic order: sort entries by file name.
+    entries.sort(key=lambda e: str(e.get("file", "")))
+    manifest[entries_key] = entries
+
     _atomic_write_json(manifest_path, manifest)
     return manifest
 

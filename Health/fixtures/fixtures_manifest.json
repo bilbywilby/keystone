@@ -28,6 +28,24 @@
       "sha256_canonical_jcs": "fe13d2549d799fd1e6135bd9b04771ab4a48e8958d9cb02baac82434cf46920e"
     },
     {
+      "file": "claim_fixtures_501r_eca.json",
+      "fixture_family": "501r_eca",
+      "record_count": 1,
+      "byte_length": 2878,
+      "sha256_raw_utf8": "df5a9ebbb74f839e7a052328bd925a00b057c2c65f42ac1b92a3d2af13862591",
+      "summary": "501(r) extraordinary collection action (ECA) scenario with FAP timeline breach indicators before collection.",
+      "expected_invariants": [
+        "integer-cent strictness (no bool/float)",
+        "chronology ref_ids follow <FAMILY>-501R-EVT-<N> pattern",
+        "self-pay/outpatient context with ECA timeline evidence",
+        "denial_integrity_status PASS with documented 501(r) rationale"
+      ],
+      "related_tests": [
+        "Health/tests/test_claim_fixtures_schema.py",
+        "Health/tests/test_claim_fixtures_disk_validation.py"
+      ]
+    },
+    {
       "file": "claim_fixtures_advanced_cob.json",
       "fixture_family": "advanced_cob",
       "record_count": 1,
@@ -46,6 +64,60 @@
         "Health/tests/test_claim_fixtures_disk_validation.py"
       ],
       "sha256_canonical_jcs": "49ed267b6bdd743ca9d56fbda1b2a9f4329a5dc5b453b4fd6844121fa84539fe"
+    },
+    {
+      "file": "claim_fixtures_auth_denial.json",
+      "fixture_family": "auth_denial",
+      "record_count": 1,
+      "byte_length": 2124,
+      "sha256_raw_utf8": "6851a442e097420474f21a5e0bba1eefb584f7797651581917c61e617c2806c2",
+      "summary": "Missing prior-authorization denial scenario (CO-197) with documented denial rationale and appeal evidence checklist cues.",
+      "expected_invariants": [
+        "integer-cent strictness (no bool/float)",
+        "chronology ref_ids follow <FAMILY>-AUTH-EVT-<N> pattern",
+        "paid_cents == 0 with explicit denial rationale (PASS)",
+        "denial_integrity_status PASS for documented CO-197 denial"
+      ],
+      "related_tests": [
+        "Health/tests/test_claim_fixtures_schema.py",
+        "Health/tests/test_claim_fixtures_disk_validation.py"
+      ]
+    },
+    {
+      "file": "claim_fixtures_clean_pass.json",
+      "fixture_family": "clean_pass",
+      "record_count": 1,
+      "byte_length": 1312,
+      "sha256_raw_utf8": "7a28da50e401dfef35ec1a28092353de62efef63c2fcca4c281b55a6e38605f7",
+      "summary": "Clean in-network claim example with no findings (amounts reconcile; nothing in dispute).",
+      "expected_invariants": [
+        "integer-cent strictness (no bool/float)",
+        "chronology ref_ids follow <FAMILY>-CLEAN-EVT-<N> pattern",
+        "disputed_delta_cents == 0",
+        "findings empty (no issues)"
+      ],
+      "related_tests": [
+        "Health/tests/test_claim_fixtures_schema.py",
+        "Health/tests/test_claim_fixtures_disk_validation.py"
+      ]
+    },
+    {
+      "file": "claim_fixtures_duplicate_denial.json",
+      "fixture_family": "duplicate_denial",
+      "record_count": 1,
+      "byte_length": 2105,
+      "sha256_raw_utf8": "86e923360fe74594cdf1c1d3bfb1eade8d559ad991eb1315ee8fcf1ad43cd04d",
+      "summary": "Duplicate-claim denial scenario (CO-18): resubmitted line matches prior adjudicated claim; explicit denial rationale documented.",
+      "expected_invariants": [
+        "integer-cent strictness (no bool/float)",
+        "chronology ref_ids follow <FAMILY>-DUP-EVT-<N> pattern",
+        "paid_cents == 0 with explicit denial rationale (PASS)",
+        "denial_integrity_status PASS for documented CO-18 duplicate denial"
+      ],
+      "related_tests": [
+        "Health/tests/test_claim_fixtures_schema.py",
+        "Health/tests/test_claim_fixtures_disk_validation.py"
+      ]
     },
     {
       "file": "claim_fixtures_fdpa_scenario.json",
@@ -113,98 +185,6 @@
       "sha256_canonical_jcs": "4c871085b1bcbe5388e3f5208df0dda5adbebdbf60a0a5a69201cec428d75bbf"
     },
     {
-      "file": "claim_fixtures_zero_payment_doc.json",
-      "fixture_family": "zero_payment_doc",
-      "record_count": 1,
-      "byte_length": 2411,
-      "sha256_raw_utf8": "c2c52066912c62d1d4ce3f955522c5c1ef58d5c7c75abe2b129e4dbad0d8ea2a",
-      "summary": "Zero-payment adjudication with documented rationale (appeal-readiness/denial-integrity scenario).",
-      "assumptions": [
-        "Zero payment is accompanied by explicit documented rationale/codes."
-      ],
-      "expected_invariants": [
-        "paid_cents is 0 where applicable and rationale is present",
-        "integer-cent strictness (no bool/float)"
-      ],
-      "related_tests": [
-        "Health/tests/test_claim_fixtures_schema.py",
-        "Health/tests/test_claim_fixtures_disk_validation.py"
-      ],
-      "sha256_canonical_jcs": "f9d623bbc9957d8b5909efefc78182a92639b4049e52976317924f76f05df6cd"
-    },
-    {
-      "file": "claim_fixtures_timely_filing.json",
-      "fixture_family": "timely_filing",
-      "record_count": 1,
-      "byte_length": 2146,
-      "sha256_raw_utf8": "a5e30aa31319b715787003efc70af11bd969eb86ec4a4982acfa533cc4f8ff9e",
-      "summary": "Timely filing denial scenario (CO-29): office visit submitted 430 days after DOS; tests SOL/timely-filing documentation and denial rationale handling.",
-      "expected_invariants": [
-        "integer-cent strictness (no bool/float)",
-        "chronology ref_ids follow <FAMILY>-TF-EVT-<N> pattern",
-        "paid_cents == 0 with explicit denial rationale (PASS)",
-        "billed/allowed/paid/patient responsibility reconcile as zero-payment denial"
-      ],
-      "related_tests": [
-        "Health/tests/test_claim_fixtures_schema.py",
-        "Health/tests/test_claim_fixtures_disk_validation.py"
-      ]
-    },
-    {
-      "file": "claim_fixtures_duplicate_denial.json",
-      "fixture_family": "duplicate_denial",
-      "record_count": 1,
-      "byte_length": 2105,
-      "sha256_raw_utf8": "86e923360fe74594cdf1c1d3bfb1eade8d559ad991eb1315ee8fcf1ad43cd04d",
-      "summary": "Duplicate-claim denial scenario (CO-18): resubmitted line matches prior adjudicated claim; explicit denial rationale documented.",
-      "expected_invariants": [
-        "integer-cent strictness (no bool/float)",
-        "chronology ref_ids follow <FAMILY>-DUP-EVT-<N> pattern",
-        "paid_cents == 0 with explicit denial rationale (PASS)",
-        "denial_integrity_status PASS for documented CO-18 duplicate denial"
-      ],
-      "related_tests": [
-        "Health/tests/test_claim_fixtures_schema.py",
-        "Health/tests/test_claim_fixtures_disk_validation.py"
-      ]
-    },
-    {
-      "file": "claim_fixtures_auth_denial.json",
-      "fixture_family": "auth_denial",
-      "record_count": 1,
-      "byte_length": 2124,
-      "sha256_raw_utf8": "6851a442e097420474f21a5e0bba1eefb584f7797651581917c61e617c2806c2",
-      "summary": "Missing prior-authorization denial scenario (CO-197) with documented denial rationale and appeal evidence checklist cues.",
-      "expected_invariants": [
-        "integer-cent strictness (no bool/float)",
-        "chronology ref_ids follow <FAMILY>-AUTH-EVT-<N> pattern",
-        "paid_cents == 0 with explicit denial rationale (PASS)",
-        "denial_integrity_status PASS for documented CO-197 denial"
-      ],
-      "related_tests": [
-        "Health/tests/test_claim_fixtures_schema.py",
-        "Health/tests/test_claim_fixtures_disk_validation.py"
-      ]
-    },
-    {
-      "file": "claim_fixtures_501r_eca.json",
-      "fixture_family": "501r_eca",
-      "record_count": 1,
-      "byte_length": 2878,
-      "sha256_raw_utf8": "df5a9ebbb74f839e7a052328bd925a00b057c2c65f42ac1b92a3d2af13862591",
-      "summary": "501(r) extraordinary collection action (ECA) scenario with FAP timeline breach indicators before collection.",
-      "expected_invariants": [
-        "integer-cent strictness (no bool/float)",
-        "chronology ref_ids follow <FAMILY>-501R-EVT-<N> pattern",
-        "self-pay/outpatient context with ECA timeline evidence",
-        "denial_integrity_status PASS with documented 501(r) rationale"
-      ],
-      "related_tests": [
-        "Health/tests/test_claim_fixtures_schema.py",
-        "Health/tests/test_claim_fixtures_disk_validation.py"
-      ]
-    },
-    {
       "file": "claim_fixtures_nsa_oon.json",
       "fixture_family": "nsa_oon",
       "record_count": 1,
@@ -259,22 +239,42 @@
       ]
     },
     {
-      "file": "claim_fixtures_clean_pass.json",
-      "fixture_family": "clean_pass",
+      "file": "claim_fixtures_timely_filing.json",
+      "fixture_family": "timely_filing",
       "record_count": 1,
-      "byte_length": 1312,
-      "sha256_raw_utf8": "7a28da50e401dfef35ec1a28092353de62efef63c2fcca4c281b55a6e38605f7",
-      "summary": "Clean in-network claim example with no findings (amounts reconcile; nothing in dispute).",
+      "byte_length": 2146,
+      "sha256_raw_utf8": "a5e30aa31319b715787003efc70af11bd969eb86ec4a4982acfa533cc4f8ff9e",
+      "summary": "Timely filing denial scenario (CO-29): office visit submitted 430 days after DOS; tests SOL/timely-filing documentation and denial rationale handling.",
       "expected_invariants": [
         "integer-cent strictness (no bool/float)",
-        "chronology ref_ids follow <FAMILY>-CLEAN-EVT-<N> pattern",
-        "disputed_delta_cents == 0",
-        "findings empty (no issues)"
+        "chronology ref_ids follow <FAMILY>-TF-EVT-<N> pattern",
+        "paid_cents == 0 with explicit denial rationale (PASS)",
+        "billed/allowed/paid/patient responsibility reconcile as zero-payment denial"
       ],
       "related_tests": [
         "Health/tests/test_claim_fixtures_schema.py",
         "Health/tests/test_claim_fixtures_disk_validation.py"
       ]
+    },
+    {
+      "file": "claim_fixtures_zero_payment_doc.json",
+      "fixture_family": "zero_payment_doc",
+      "record_count": 1,
+      "byte_length": 2411,
+      "sha256_raw_utf8": "c2c52066912c62d1d4ce3f955522c5c1ef58d5c7c75abe2b129e4dbad0d8ea2a",
+      "summary": "Zero-payment adjudication with documented rationale (appeal-readiness/denial-integrity scenario).",
+      "assumptions": [
+        "Zero payment is accompanied by explicit documented rationale/codes."
+      ],
+      "expected_invariants": [
+        "paid_cents is 0 where applicable and rationale is present",
+        "integer-cent strictness (no bool/float)"
+      ],
+      "related_tests": [
+        "Health/tests/test_claim_fixtures_schema.py",
+        "Health/tests/test_claim_fixtures_disk_validation.py"
+      ],
+      "sha256_canonical_jcs": "f9d623bbc9957d8b5909efefc78182a92639b4049e52976317924f76f05df6cd"
     }
   ]
 }
