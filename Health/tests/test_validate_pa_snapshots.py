@@ -183,5 +183,25 @@ class TestCliAndSymlinkGuards(unittest.TestCase):
             self.assertEqual(rc, 1)
 
 
+
+class TestStaleFailFlags(unittest.TestCase):
+    def test_fail_on_stale_promotes_warning(self):
+        snap = _base_snapshot(status='ACTIVE', verified_date='2025-01-01')
+        # simulate by running CLI so flag logic is exercised
+        import tempfile, json, subprocess, sys, pathlib
+        root = pathlib.Path(__file__).resolve().parents[2]
+        script = root / 'scripts' / 'validate_pa_snapshots.py'
+        with tempfile.TemporaryDirectory() as td:
+            fp = pathlib.Path(td) / 's.json'
+            fp.write_text(json.dumps(snap))
+            p = subprocess.run([sys.executable, str(script), str(fp), '--as-of','2026-12-26','--max-age-days','30'], capture_output=True, text=True)
+            self.assertEqual(p.returncode, 0)
+            obj = json.loads(p.stdout)
+            self.assertTrue(any(f['code']=='STALE_VERIFICATION' and f['severity']=='WARN' for f in obj['findings']))
+            p2 = subprocess.run([sys.executable, str(script), str(fp), '--as-of','2026-12-26','--max-age-days','30','--fail-on-stale'], capture_output=True, text=True)
+            self.assertEqual(p2.returncode, 1)
+            obj2 = json.loads(p2.stdout)
+            self.assertFalse(obj2['valid'])
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

@@ -263,6 +263,8 @@ def main(argv: list[str]) -> int:
     parser.add_argument("paths", nargs="+", help="Snapshot JSON files or directories")
     parser.add_argument("--as-of", default=date.today().isoformat(), help="Reference date (YYYY-MM-DD)")
     parser.add_argument("--max-age-days", type=int, default=180, help="Staleness warning threshold")
+    parser.add_argument("--fail-on-stale", action="store_true", help="Treat STALE_VERIFICATION warnings as errors")
+    parser.add_argument("--fail-on-warn", action="store_true", help="Treat any warning as an error")
     args = parser.parse_args(argv)
 
     try:
@@ -320,6 +322,14 @@ def main(argv: list[str]) -> int:
             if a[4] <= b[5] and b[4] <= a[5]:
                 findings.append(Finding("cross-record", a[3], "OVERLAPPING_ACTIVE_WINDOW", "ERROR", f"overlapping active window with {b[3]} for {(a[0],a[1],a[2])}: {a[4]}..{a[5]} overlaps {b[4]}..{b[5]}"))
 
+    if args.fail_on_stale:
+        for i, f in enumerate(findings):
+            if f.code == "STALE_VERIFICATION":
+                findings[i] = Finding(f.file, f.snapshot_id, f.code, "ERROR", f.message)
+    if args.fail_on_warn:
+        for i, f in enumerate(findings):
+            if f.severity == "WARN":
+                findings[i] = Finding(f.file, f.snapshot_id, f.code, "ERROR", f.message)
     has_error = any(f.severity == "ERROR" for f in findings)
     output = {
         "valid": not has_error,
