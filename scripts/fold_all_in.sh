@@ -20,28 +20,32 @@ echo "== Keystone fold-all-in =="
 echo "repo: $REPO_ROOT"
 
 echo ""
-echo "[1/6] Validate fixture JSONs"
+echo "[1/7] PII/salt canary (fail-closed scan)"
+python3 scripts/pii_salt_canary.py --scan-path Health/fixtures --scan-path Health/resources --scan-path docs --scan-path app
+
+echo ""
+echo "[2/7] Validate fixture JSONs"
 sh scripts/validate_all_fixtures.sh
 
 echo ""
-echo "[2/6] Verify fixture manifest (read-only)"
+echo "[3/7] Verify fixture manifest (read-only)"
 python3 Health/src/fixtures_manifest_tool.py verify --json >/dev/null
 echo "ok (manifest verify)"
 
 echo ""
-echo "[3/6] Run manifest negative tests"
+echo "[4/7] Run manifest negative tests"
 sh scripts/run_manifest_negative_tests.sh
 
 echo ""
-echo "[4/6] Run full unit tests"
+echo "[5/7] Run full unit tests"
 PYTHONDONTWRITEBYTECODE=1 PYTHONPATH="Health:Health/src" python3 -m unittest discover -s Health/tests -p "test_*.py"
 
 echo ""
-echo "[5/6] Run manifest/leak guard"
+echo "[6/7] Run manifest/leak guard"
 python3 -m unittest test_manifest_and_leak_guard -v
 
 echo ""
-echo "[6/6] Validate wiki"
+echo "[7/7] Validate wiki"
 sh scripts/sync_wiki.sh --validate-only
 
 if [ "$REFRESH" -eq 1 ]; then

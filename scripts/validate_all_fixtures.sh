@@ -2,7 +2,7 @@
 set -eu
 umask 077
 
-# Purpose: Validate all fixture JSON files (audit-output + raw claim input).
+# Purpose: Validate all fixture JSON files (audit-output + raw claim input + denial-sim).
 # Use case: Maintainer check before commit/CI.
 # Example: sh scripts/validate_all_fixtures.sh
 REPO_ROOT="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
@@ -16,15 +16,8 @@ out="$TMPDIR/keystone_validate_one.json"
 err="$TMPDIR/keystone_validate_one.err"
 trap 'rm -f "$out" "$err"' EXIT INT TERM
 
-for f in Health/fixtures/claim_fixtures_*.json Health/fixtures/claim_fixtures.json; do
-  [ -f "$f" ] || continue
-  checked=$((checked + 1))
-  if python3 Health/src/validate_audit_json.py --json "$f" >"$out" 2>"$err"; then
-    echo "OK  $f"
-  else
-    # raw claim fixture is expected to be non-audit shape; validate with raw schema logic
-    if grep -q "SHAPE_UNSUPPORTED" "$out" "$err" 2>/dev/null; then
-      if python3 - "$f" <<'PY' >"$out" 2>"$err"
+validate_raw() {
+  python3 - "$1" <<'PY' >"$out" 2>"$err"
 import json, sys
 from pathlib import Path
 p = Path(sys.argv[1])
@@ -48,14 +41,45 @@ for i,item in enumerate(data):
         raise SystemExit(f'root[{i}].denial_reason invalid')
 print('ok')
 PY
-      then
+}
+
+validate_denial_sim() {
+  python3 - "$1" <<'PY' >"$out" 2>"$err"
+import json, sys
+from pathlib import Path
+p = Path(sys.argv[1])
+d=json.loads(p.read_text(encoding='utf-8'))
+if not isinstance(d, dict): raise SystemExit('not object')
+req={"schema_version","fixture_id","denial_code","currency","billed_cents","allowed_cents","plan_paid_cents","patient_resp_cents","expected_outcome","authority_ref","required_evidence"}
+if set(d.keys())!=req: raise SystemExit('key mismatch')
+for k in ("billed_cents","allowed_cents","plan_paid_cents","patient_resp_cents"):
+    v=d[k]
+    if isinstance(v,bool) or not isinstance(v,int) or v<0: raise SystemExit('bad cents')
+if d.get("currency")!="USD": raise SystemExit('currency')
+if not isinstance(d["required_evidence"], list) or not d["required_evidence"]: raise SystemExit('bad evidence')
+print('ok')
+PY
+}
+
+for f in Health/fixtures/claim_fixtures_*.json Health/fixtures/claim_fixtures.json; do
+  [ -f "$f" ] || continue
+  checked=$((checked + 1))
+  if python3 Health/src/validate_audit_json.py --json "$f" >"$out" 2>"$err"; then
+    echo "OK  $f"
+  else
+    if grep -q "SHAPE_UNSUPPORTED" "$out" "$err" 2>/dev/null; then
+      if validate_raw "$f"; then
         echo "OK(raw) $f"
+      elif validate_denial_sim "$f"; then
+        echo "OK(sim) $f"
       else
-        echo "FAIL(raw) $f"
+        echo "FAIL(raw/sim) $f"
         cat "$err" 2>/dev/null || true
         cat "$out" 2>/dev/null || true
         fail=1
       fi
+    elif validate_denial_sim "$f"; then
+      echo "OK(sim) $f"
     else
       echo "FAIL $f"
       cat "$err" 2>/dev/null || true
