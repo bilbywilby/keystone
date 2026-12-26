@@ -22,6 +22,7 @@ targets = [
     "Health/tests/test_mpfs_gpci_ncci_pack_diff.py",
     "Health/tests/test_wilds_scaffold.py",
     "Health/tests/test_validate_pa_snapshots.py",
+    "Health/tests/test_pa_health_briefing_diff.py",
     "Health/tests/test_resources_integrity.py",
     "Health/tests/test_validation_summary.py",
     ".github/workflows/fixtures_manifest_gate.yml",
