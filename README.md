@@ -44,6 +44,18 @@ python3 -m src.cli_driver appeal-packet fixtures/claim_fixtures.json -o /tmp/out
 ## Real-world resources
 See `Health/resources/` for PA/NSA/501(r)/FDCPA references, CPT/modifier and CARC/RARC examples, NCCI PTP examples, denial scenarios, appeal checklist, and a de-identified case intake template.
 
+## Utilities
+```sh
+# Validate audit-output JSON files (structural, stdlib-only)
+python3 Health/src/validate_audit_json.py --json Health/fixtures/claim_fixtures_nsa_oon.json
+
+# Refresh MANIFEST.sha256 after tracked gate/manifest changes
+sh scripts/refresh_manifest.sh
+
+# Run all local checks
+sh scripts/run_all_checks.sh
+```
+
 
 ## Safety / scope
 This project is for audit-engineering and data-quality workflows. It is not legal or medical advice. Validate outputs against source records and applicable regulations before use.
