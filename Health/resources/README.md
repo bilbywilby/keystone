@@ -22,6 +22,7 @@ Reference data used for fixture design, validation rules, and audit scenarios. T
 - `insurance_call_log_template.json` — de-identified call/portal log template.
 - `financial_assistance_501r_checklist.md` — nonprofit hospital financial assistance / 501(r) checklist.
 - `denial_playbook.md` — real-world denial scenarios mapped to next steps and repo examples.
+- `golden_claim_matrix.json` — golden regression matrix mapping scenarios/codes to expected fixture outcomes.
 
 ## Usage
 ```sh

@@ -1,0 +1,124 @@
+{
+  "resource": "golden_claim_regression_matrix",
+  "version": "1.0.0",
+  "updated_utc": "2026-12-26T00:00:00Z",
+  "disclaimer": "Synthetic regression matrix for tests/docs. Not legal/medical advice. Verify statutory deadlines and plan terms for real cases.",
+  "money_rule": "All money values in this file are integer cents (*_cents). No floats.",
+  "cases": [
+    {
+      "case_id": "GF-CO16-01",
+      "primary_code": "CO-16",
+      "scenario": "Missing/incomplete information denial",
+      "fixture": "Health/fixtures/claim_fixtures_missing_info_denial.json",
+      "expected": {
+        "classification": "MISSING_INFORMATION",
+        "appeal_action": "Correct claim or attach missing documentation/modifier; resubmit within timely-filing limit.",
+        "patient_liability_cents": 0,
+        "disputed_delta_cents": 42500
+      },
+      "invariants": ["allowed_cents==0", "paid_cents==0", "disputed_delta_cents==billed_cents", "finding references CO-16"]
+    },
+    {
+      "case_id": "GF-CO18-01",
+      "primary_code": "CO-18",
+      "scenario": "Duplicate claim denial",
+      "fixture": "Health/fixtures/claim_fixtures_duplicate_denial.json",
+      "expected": {
+        "classification": "DUPLICATE_DENIAL",
+        "appeal_action": "Confirm original claim status; appeal/resubmit as corrected claim only if not a true duplicate."
+      },
+      "invariants": ["finding references CO-18", "integer cents only"]
+    },
+    {
+      "case_id": "GF-CO29-01",
+      "primary_code": "CO-29",
+      "scenario": "Timely filing / late claim denial",
+      "fixture": "Health/fixtures/claim_fixtures_timely_filing.json",
+      "expected": {
+        "classification": "TIMELY_FILING",
+        "appeal_action": "Provide proof of timely filing/tolling and request deadline-policy review."
+      },
+      "invariants": ["finding references CO-29/timely filing", "integer cents only"]
+    },
+    {
+      "case_id": "GF-CO197-01",
+      "primary_code": "CO-197",
+      "scenario": "Prior authorization missing denial",
+      "fixture": "Health/fixtures/claim_fixtures_auth_denial.json",
+      "expected": {
+        "classification": "AUTH_MISSING",
+        "appeal_action": "Submit auth proof or request retro-authorization/clinical review per plan rules."
+      },
+      "invariants": ["finding references CO-197/authorization", "integer cents only"]
+    },
+    {
+      "case_id": "GF-CO96-01",
+      "primary_code": "CO-96",
+      "scenario": "Non-covered denial",
+      "fixture": "Health/fixtures/claim_fixtures_noncovered_denial.json",
+      "expected": {
+        "classification": "NONCOVERED_DENIAL",
+        "appeal_action": "Verify plan exclusion/coding/modifier; appeal with written benefit basis if appropriate."
+      },
+      "invariants": ["finding references CO-96/non-covered", "integer cents only"]
+    },
+    {
+      "case_id": "GF-NSA-EMG-01",
+      "primary_code": "NSA_45CFR149",
+      "scenario": "No Surprises Act out-of-network emergency balance-billing risk",
+      "fixture": "Health/fixtures/claim_fixtures_nsa_oon.json",
+      "expected": {
+        "classification": "NSA_PROTECTED_EMERGENCY",
+        "appeal_action": "Request QPA/cost-sharing calculation; pause balance billing pending review.",
+        "statute": "45 C.F.R. Part 149 (No Surprises Act)"
+      },
+      "invariants": ["disputed_delta_cents > 0", "finding references NSA/45 C.F.R. Part 149"]
+    },
+    {
+      "case_id": "GF-501R-01",
+      "primary_code": "IRS_501R",
+      "scenario": "501(r) financial assistance / ECA timing concern",
+      "fixture": "Health/fixtures/claim_fixtures_501r_eca.json",
+      "expected": {
+        "classification": "501R_ECA_RISK",
+        "appeal_action": "Request FAP/AGB review and pause extraordinary collection actions pending screening."
+      },
+      "invariants": ["integer cents only", "finding references 501(r)/ECA"]
+    },
+    {
+      "case_id": "GF-PA-IDR-01",
+      "primary_code": "PA_ACT252_IDR",
+      "scenario": "PA Act 252 IDR escalation",
+      "fixture": "Health/fixtures/claim_fixtures_pa_act252_idr.json",
+      "expected": {
+        "classification": "PA_ACT252_IDR",
+        "appeal_action": "Prepare IDR packet with required documents and timeline evidence."
+      },
+      "invariants": ["integer cents only"]
+    },
+    {
+      "case_id": "GF-COB-SEC-01",
+      "primary_code": "COB_SECONDARY",
+      "scenario": "Medicare primary + secondary COB coordination reconciled",
+      "fixture": "Health/fixtures/claim_fixtures_medicare_cob_secondary.json",
+      "expected": {
+        "classification": "COB_RECONCILED",
+        "appeal_action": "No dispute if reconciled; retain EOBs from both payers.",
+        "disputed_delta_cents": 0
+      },
+      "invariants": ["disputed_delta_cents==0", "findings empty", "integer cents only"]
+    },
+    {
+      "case_id": "GF-CLEAN-01",
+      "primary_code": "NONE",
+      "scenario": "Clean reconciled in-network claim (no findings)",
+      "fixture": "Health/fixtures/claim_fixtures_clean_pass.json",
+      "expected": {
+        "classification": "CLEAN_PASS",
+        "appeal_action": "No action needed; keep records.",
+        "disputed_delta_cents": 0
+      },
+      "invariants": ["findings empty", "disputed_delta_cents==0"]
+    }
+  ]
+}

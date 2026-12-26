@@ -20,6 +20,7 @@ Reference data (not legal advice):
 - Financial assistance / 501(r) checklist (`financial_assistance_501r_checklist.md`)
 - Denial playbook (`denial_playbook.md`)
 - Plain-English common words and sample walkthrough
+- Golden regression matrix (`golden_claim_matrix.json`)
 - Project profile/status (`project_profile.json`)
 
 All JSON resources are checked by `Health/tests/test_resources_integrity.py`.
