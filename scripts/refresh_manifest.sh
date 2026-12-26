@@ -24,6 +24,8 @@ targets = [
     "scripts/verify_wiki.sh",
     "scripts/run_manifest_negative_tests.sh",
     "scripts/check_action_pins.sh",
+    "scripts/verify_mpfs_gpci_ncci_pack_diff.py",
+    "Health/tests/test_mpfs_gpci_ncci_pack_diff.py",
 ]
 existing = {}
 manifest_file = root / 'MANIFEST.sha256'

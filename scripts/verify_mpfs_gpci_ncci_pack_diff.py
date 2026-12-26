@@ -153,19 +153,34 @@ def verify_pack_manifest(pack_dir: Path) -> dict[str, str]:
     return dict(sorted(files_map.items()))
 
 
+def _json_object_no_dupes(s: str, *, where: str) -> dict[str, Any]:
+    def _hook(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+        out: dict[str, Any] = {}
+        for k, v in pairs:
+            if k in out:
+                raise PackDiffError(f"Duplicate JSON key {k!r} at {where}")
+            out[k] = v
+        return out
+    obj = json.loads(s, object_pairs_hook=_hook)
+    if not isinstance(obj, dict):
+        raise PackDiffError(f"Expected object at {where}")
+    return obj
+
+
 def load_jsonl(path: Path) -> list[dict[str, Any]]:
     rows: list[dict[str, Any]] = []
     with path.open("r", encoding="utf-8") as fh:
         for line_no, line in enumerate(fh, start=1):
+            if line_no == 1 and line.startswith("\ufeff"):
+                raise PackDiffError(f"UTF-8 BOM not allowed: {path}")
             stripped = line.strip()
             if not stripped:
                 continue
+            where = f"{path}:{line_no}"
             try:
-                obj = json.loads(stripped)
+                obj = _json_object_no_dupes(stripped, where=where)
             except json.JSONDecodeError as exc:
-                raise PackDiffError(f"Invalid JSON at {path}:{line_no}") from exc
-            if not isinstance(obj, dict):
-                raise PackDiffError(f"Expected object at {path}:{line_no}")
+                raise PackDiffError(f"Invalid JSON at {where}") from exc
             rows.append(obj)
     return rows
 

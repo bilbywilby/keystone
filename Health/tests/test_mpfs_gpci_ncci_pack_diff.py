@@ -12,12 +12,21 @@ SCRIPT_PATH = REPO_ROOT / "scripts" / "verify_mpfs_gpci_ncci_pack_diff.py"
 
 def load_module():
     import sys
-    spec = importlib.util.spec_from_file_location("verify_mpfs_gpci_ncci_pack_diff", SCRIPT_PATH)
+    name = "verify_mpfs_gpci_ncci_pack_diff"
+    spec = importlib.util.spec_from_file_location(name, SCRIPT_PATH)
     if spec is None or spec.loader is None:
         raise RuntimeError(f"Unable to load {SCRIPT_PATH}")
     mod = importlib.util.module_from_spec(spec)
-    sys.modules[spec.name] = mod
-    spec.loader.exec_module(mod)
+    prev = sys.modules.get(name)
+    sys.modules[name] = mod
+    try:
+        spec.loader.exec_module(mod)
+    except Exception:
+        if prev is None:
+            sys.modules.pop(name, None)
+        else:
+            sys.modules[name] = prev
+        raise
     return mod
 
 
@@ -241,6 +250,51 @@ class PackDiffVerifierTests(unittest.TestCase):
             proc3 = subprocess.run([sys.executable, str(SCRIPT_PATH), "--old", str(old_dir), "--new", str(tampered), "--out", str(out3)], capture_output=True, text=True)
             self.assertEqual(proc3.returncode, 2, proc3.stdout + proc3.stderr)
             self.assertIn("SHA-256 mismatch", proc3.stderr)
+
+    def test_malformed_jsonl_reports_line_number(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            old_dir = base / "old"
+            new_dir = base / "new"
+            write_pack(old_dir, SAMPLE_MPFS, SAMPLE_GPCI, SAMPLE_NCCI)
+            write_pack(new_dir, SAMPLE_MPFS, SAMPLE_GPCI, SAMPLE_NCCI)
+            # corrupt mpfs with invalid JSON on line 2 (after a blank line)
+            (new_dir / "mpfs.jsonl").write_text(json.dumps(SAMPLE_MPFS[0], sort_keys=True) + "\n\n{bad json\n", encoding="utf-8")
+            # update manifest to match corrupted bytes so gate reaches parser
+            manifest = json.loads((new_dir / "pack.manifest.json").read_text(encoding="utf-8"))
+            manifest["files"]["mpfs.jsonl"] = hashlib.sha256((new_dir / "mpfs.jsonl").read_bytes()).hexdigest()
+            (new_dir / "pack.manifest.json").write_text(json.dumps(manifest, sort_keys=True) + "\n", encoding="utf-8")
+            with self.assertRaises(self.mod.PackDiffError) as ctx:
+                self.mod.run_verifier(old_dir, new_dir, base / "report.json", self.mod.GateConfig())
+            self.assertIn("Invalid JSON", str(ctx.exception))
+            self.assertIn(":3", str(ctx.exception))
+
+    def test_duplicate_json_key_and_bom_rejected(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            old_dir = base / "old"
+            new_dir = base / "new"
+            write_pack(old_dir, SAMPLE_MPFS, SAMPLE_GPCI, SAMPLE_NCCI)
+            write_pack(new_dir, SAMPLE_MPFS, SAMPLE_GPCI, SAMPLE_NCCI)
+            # duplicate key
+            dup = '{"hcpcs_code":"99213","hcpcs_code":"99213","modifier":"","locality_or_ra":"RA1","work_rvu":"1.30","pe_rvu_nonfac":"0.95","pe_rvu_fac":"0.60","mp_rvu":"0.10","conversion_factor":"32.3465","status_indicator":"A"}\n'
+            (new_dir / "mpfs.jsonl").write_text(dup, encoding="utf-8")
+            manifest = json.loads((new_dir / "pack.manifest.json").read_text(encoding="utf-8"))
+            manifest["files"]["mpfs.jsonl"] = hashlib.sha256((new_dir / "mpfs.jsonl").read_bytes()).hexdigest()
+            (new_dir / "pack.manifest.json").write_text(json.dumps(manifest, sort_keys=True) + "\n", encoding="utf-8")
+            with self.assertRaises(self.mod.PackDiffError) as ctx:
+                self.mod.run_verifier(old_dir, new_dir, base / "report.json", self.mod.GateConfig())
+            self.assertIn("Duplicate JSON key", str(ctx.exception))
+            # BOM
+            bom_dir = base / "bom"
+            write_pack(bom_dir, SAMPLE_MPFS, SAMPLE_GPCI, SAMPLE_NCCI)
+            (bom_dir / "mpfs.jsonl").write_bytes(b"\xef\xbb\xbf" + (bom_dir / "mpfs.jsonl").read_bytes())
+            manifest = json.loads((bom_dir / "pack.manifest.json").read_text(encoding="utf-8"))
+            manifest["files"]["mpfs.jsonl"] = hashlib.sha256((bom_dir / "mpfs.jsonl").read_bytes()).hexdigest()
+            (bom_dir / "pack.manifest.json").write_text(json.dumps(manifest, sort_keys=True) + "\n", encoding="utf-8")
+            with self.assertRaises(self.mod.PackDiffError) as ctx:
+                self.mod.run_verifier(old_dir, bom_dir, base / "report2.json", self.mod.GateConfig())
+            self.assertIn("BOM", str(ctx.exception))
 
 
 if __name__ == "__main__":
