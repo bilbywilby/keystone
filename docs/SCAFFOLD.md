@@ -48,6 +48,8 @@ Stdlib-only experimental modules (scaffolded, test-smoke-covered):
 - `Health/tests/test_wildcard_differential_replay.py` — DR matrix tests
 - `Health/src/ast_rule_pruner.py` — RP-01..05 AST dead-rule pruner (stdlib-import gate, dynamic-ref fail-closed)
 - `Health/tests/test_wildcard_ast_rule_pruner.py` — RP matrix tests
+- `Health/src/idr_compiler.py` — IDR-01..05 fail-closed evidence-linked packet compiler (hash/path/cents/PII guards, deterministic packet_sha256)
+- `Health/tests/test_wildcard_idr_compiler.py` — IDR matrix tests
 - `scripts/replay_pa_audit_deltas.py` — differential replay harness for FMV/GPCI/NCCI-like expected deltas (JSONL)
 - `Health/tests/test_replay_pa_audit_deltas.py` — replay harness tests
 - `Health/resources/vob_checklist_en_es.md` / `.json` — bilingual VoB call checklist mapped to `vob_prompt_key`
