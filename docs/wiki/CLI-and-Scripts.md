@@ -3,6 +3,8 @@
 ## Easy / family
 - `sh scripts/peepaw_meemaw_check.sh` — friendly health check.
 - `sh scripts/check_my_file.sh YOUR_FILE.json` — validate + plain-English summary.
+- `sh scripts/make_report.sh INPUT.json OUTPUT.md` — printable plain-English Markdown report.
+- `sh scripts/make_case_folder.sh my-case ./cases` — safe de-identified case folder.
 
 ## Core
 - `python3 Health/src/fixtures_manifest_tool.py verify --json`
