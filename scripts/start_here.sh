@@ -7,6 +7,9 @@ umask 077
 #   sh scripts/start_here.sh Health/fixtures/claim_fixtures_nsa_oon.json
 #   sh scripts/start_here.sh my_claim.json --unknowns my_unknowns.jsonl
 
+REPO_ROOT="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
+cd "$REPO_ROOT"
+
 if [ "$#" -lt 1 ]; then
   echo "Keystone Health — Start Here"
   echo ""

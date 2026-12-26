@@ -34,6 +34,7 @@ targets = [
     "Health/tests/test_pa_briefing_status.py",
     "Health/tests/test_make_release_checkpoint.py",
     "Health/tests/test_check_wiki_links.py",
+    "Health/tests/test_start_here.py",
     "Health/tests/test_export_case_packet.py",
     "Health/tests/test_pa_next_steps.py",
     "Health/tests/test_resources_integrity.py",
