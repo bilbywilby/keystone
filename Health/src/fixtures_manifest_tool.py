@@ -439,6 +439,20 @@ def validate_manifest(fixtures_dir: Path, manifest_path: Path, check_canonical: 
     if names != sorted(names):
         add(entries_key, "entries must be sorted by file name (run populate to normalize)")
 
+    # Duplicate digest detection (catches accidental copy-paste fixtures)
+    seen_digests: dict[str, str] = {}
+    for entry in entries:
+        if not isinstance(entry, dict):
+            continue
+        rel_file = entry.get("file")
+        dig = entry.get("sha256_raw_utf8")
+        if isinstance(rel_file, str) and isinstance(dig, str) and re.fullmatch(r"[0-9a-f]{64}", dig):
+            prev = seen_digests.get(dig)
+            if prev and prev != rel_file:
+                add(rel_file, f"duplicate sha256_raw_utf8 shared with {prev} (possible copy-paste fixture)")
+            else:
+                seen_digests[dig] = rel_file
+
     # Orphan/missing-on-disk detection (only claim_fixtures*.json, exclude manifest itself)
     try:
         disk_fixtures = _list_disk_fixtures(fixtures_dir)

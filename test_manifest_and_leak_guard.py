@@ -81,11 +81,22 @@ class TestManifestAndLeakGuard(unittest.TestCase):
             "-----BEGIN PRIVATE KEY-----",
             "-----BEGIN RSA PRIVATE KEY-----",
             "AKIA",  # AWS access key id prefix heuristic
+            "ghp_",
+            "xoxb-",
         ]
-        for p in (ROOT / "Health" / "fixtures").glob("*.json"):
-            text = p.read_text(encoding="utf-8", errors="ignore")
-            for m in markers:
-                self.assertNotIn(m, text, f"potential secret marker {m!r} found in {p}")
+        scan_roots = [ROOT / "Health" / "fixtures", ROOT / "Health" / "src", ROOT / "Health" / "tests", ROOT / "scripts", ROOT / "docs"]
+        skip = { (ROOT / "test_manifest_and_leak_guard.py").resolve() }
+        for root in scan_roots:
+            if not root.exists():
+                continue
+            for p in sorted(root.rglob("*")):
+                if not p.is_file() or p.resolve() in skip:
+                    continue
+                if p.suffix not in {".json", ".py", ".sh", ".md", ".yml", ".yaml", ".txt"}:
+                    continue
+                text = p.read_text(encoding="utf-8", errors="ignore")
+                for m in markers:
+                    self.assertNotIn(m, text, f"potential secret marker {m!r} found in {p}")
 
     def test_fixtures_manifest_entries_sorted_and_unique(self) -> None:
         import json
