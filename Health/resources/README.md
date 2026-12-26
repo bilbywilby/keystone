@@ -17,6 +17,7 @@ Reference data used for fixture design, validation rules, and audit scenarios. T
 - `project_profile.json` — machine-readable project/profile state (entry points, safety, status).
 - `phone_script_plain_english.md` — plain-language phone script for calling insurance/provider.
 - `dispute_letter_template.md` — plain-language appeal/dispute letter template.
+- `sample_case_walkthrough.md` — fake end-to-end walkthrough (Peepaw ER bill example).
 
 ## Usage
 ```sh

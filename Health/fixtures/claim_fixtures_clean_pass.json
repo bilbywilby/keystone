@@ -1,0 +1,45 @@
+[
+  {
+    "schema_version": "1.0.0",
+    "generated_utc": "2026-12-26T00:00:00Z",
+    "engine_version": "1.1.0",
+    "rule_pack_version": "2026.1",
+    "record_id": "EXP-2023-001-CLEAN",
+    "metadata": {
+      "claim_fingerprint_sha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+      "hmac_epoch": "2026-12",
+      "jurisdiction": "PA",
+      "payer_id": "PAYER-PA-001",
+      "plan_type": "COMMERCIAL",
+      "record_id": "EXP-2023-001-CLEAN",
+      "fixture_family": "EXP-2023-001"
+    },
+    "claim_summary": {
+      "dos_start": "2025-05-01",
+      "dos_end": "2025-05-01",
+      "pos_code": "11",
+      "network_status": "IN",
+      "billed_cents": 15000,
+      "allowed_cents": 10000,
+      "paid_cents": 8000,
+      "qpa_or_fmv_cents": 10000,
+      "patient_resp_cents": 2000,
+      "disputed_delta_cents": 0
+    },
+    "chronology": [
+      {
+        "ref_id": "EXP-2023-001-CLEAN-EVT-1",
+        "event_type": "SERVICE_DATE",
+        "event_date": "2025-05-01",
+        "description": "Office visit performed."
+      },
+      {
+        "ref_id": "EXP-2023-001-CLEAN-EVT-2",
+        "event_type": "EOB_RECEIVED",
+        "event_date": "2025-05-15",
+        "description": "EOB received; allowed/paid/patient responsibility reconcile."
+      }
+    ],
+    "findings": []
+  }
+]

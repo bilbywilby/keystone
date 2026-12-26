@@ -10,6 +10,7 @@ Welcome. This wiki explains Keystone Health in plain language and technical deta
 - [Phone Script](Phone-Script.md)
 - [Troubleshooting](Troubleshooting.md)
 - [Use On Phone (Termux)](Use-On-Phone-Termux.md)
+- [Sample Case Walkthrough](Sample-Case-Walkthrough.md)
 
 ## Templates
 - [Dispute Letter Template](Dispute-Letter-Template.md)

@@ -257,6 +257,24 @@
         "Health/tests/test_claim_fixtures_schema.py",
         "Health/tests/test_claim_fixtures_disk_validation.py"
       ]
+    },
+    {
+      "file": "claim_fixtures_clean_pass.json",
+      "fixture_family": "clean_pass",
+      "record_count": 1,
+      "byte_length": 1312,
+      "sha256_raw_utf8": "7a28da50e401dfef35ec1a28092353de62efef63c2fcca4c281b55a6e38605f7",
+      "summary": "Clean in-network claim example with no findings (amounts reconcile; nothing in dispute).",
+      "expected_invariants": [
+        "integer-cent strictness (no bool/float)",
+        "chronology ref_ids follow <FAMILY>-CLEAN-EVT-<N> pattern",
+        "disputed_delta_cents == 0",
+        "findings empty (no issues)"
+      ],
+      "related_tests": [
+        "Health/tests/test_claim_fixtures_schema.py",
+        "Health/tests/test_claim_fixtures_disk_validation.py"
+      ]
     }
   ]
 }
