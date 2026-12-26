@@ -39,6 +39,8 @@ Stdlib-only experimental modules (scaffolded, test-smoke-covered):
 - `app/sankey_delta.js` — integer-cent EOB delta helper
 - `Health/src/unknowns_ledger.py` — fail-closed UNVERIFIED_CONTRACT_TERM JSONL ledger (deterministic blocker_id, no silent zeroing, append/load validation)
 - `Health/tests/test_unknowns_ledger_jsonl.py` — JSONL schema/validation tests
+- `scripts/validate_unknowns_jsonl.py` — CLI validator/gate for unknowns_ledger.jsonl
+- `Health/tests/test_validate_unknowns_jsonl.py` — CLI validator tests
 - `Health/resources/vob_checklist_en_es.md` / `.json` — bilingual VoB call checklist mapped to `vob_prompt_key`
 - `Health/src/benefit_bunching.py` — integer-cents timing simulator
 - `Health/tests/test_wilds_scaffold.py` — smoke tests
