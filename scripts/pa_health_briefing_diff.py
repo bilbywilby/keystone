@@ -35,6 +35,14 @@ def _load_snapshots(path: Path) -> dict[str, dict[str, Any]]:
     return indexed
 
 
+def _strip_metadata(obj: Any) -> Any:
+    if isinstance(obj, dict):
+        return {k: _strip_metadata(v) for k, v in obj.items() if k not in METADATA_FIELDS}
+    if isinstance(obj, list):
+        return [_strip_metadata(v) for v in obj]
+    return obj
+
+
 def _flatten(obj: Any, prefix: str = "", include_metadata: bool = False) -> dict[str, Any]:
     out: dict[str, Any] = {}
     if isinstance(obj, dict):
@@ -45,6 +53,8 @@ def _flatten(obj: Any, prefix: str = "", include_metadata: bool = False) -> dict
             val = obj[key]
             if isinstance(val, dict):
                 out.update(_flatten(val, path, include_metadata))
+            elif isinstance(val, list) and not include_metadata:
+                out[path] = _strip_metadata(val)
             else:
                 out[path] = val
     else:

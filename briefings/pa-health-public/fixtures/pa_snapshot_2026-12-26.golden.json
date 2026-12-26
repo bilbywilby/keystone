@@ -1,0 +1,18 @@
+[
+  {
+    "schema_version": "1.0.0",
+    "snapshot_id": "ma-2027-retroactive-window",
+    "program": "MEDICAID_MA",
+    "rule_layer": "MUTABLE_THRESHOLD",
+    "title": "PA Medicaid retroactive coverage compression (2027)",
+    "jurisdiction": "JOINT_FED_PA",
+    "effective_date": "2027-01-01",
+    "enforcement_start_date": "2027-01-01",
+    "expiration_date": null,
+    "status": "ACTIVE",
+    "verified_date": "2026-12-26",
+    "authority_citation": "P.L. 119-21; PA DHS Medicaid Changes",
+    "source_urls": [{"url": "https://www.pa.gov/agencies/dhs/resources/medicaid/medicaid-changes", "source_type": "STATE_AGENCY", "publisher": "PA DHS", "retrieved_at": "2026-12-26"}],
+    "parameters": {"retroactive_months_expansion": 1, "retroactive_months_other": 2}
+  }
+]

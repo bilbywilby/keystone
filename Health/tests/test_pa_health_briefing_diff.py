@@ -61,5 +61,20 @@ class TestPaHealthBriefingDiff(unittest.TestCase):
             self.assertIn("Refusing symlinked path", p.stderr + p.stdout)
 
 
+    def test_golden_2026_2027_rollover_fixture(self):
+        old = ROOT / "briefings" / "pa-health-public" / "fixtures" / "pa_snapshot_2026-12-25.golden.json"
+        new = ROOT / "briefings" / "pa-health-public" / "fixtures" / "pa_snapshot_2026-12-26.golden.json"
+        p = subprocess.run([sys.executable, str(SCRIPT), str(old), str(new)], capture_output=True, text=True)
+        self.assertEqual(p.returncode, 0, p.stderr)
+        expected = (
+            f"### PA Health Snapshot Changelog (`{old}` -> `{new}`)\n\n"
+            "- **Added:** 0 | **Modified:** 1 | **Removed:** 0\n\n"
+            "#### Modified\n"
+            "- `ma-2027-retroactive-window` (MEDICAID_MA)\n"
+            "  - `parameters.retroactive_months_expansion`: `3` -> `1`\n"
+            "  - `parameters.retroactive_months_other`: `3` -> `2`\n"
+        )
+        self.assertEqual(p.stdout, expected)
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

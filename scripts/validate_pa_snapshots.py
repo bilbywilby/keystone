@@ -258,6 +258,78 @@ def _iter_json_files(paths: list[str], findings: list[Finding]) -> list[Path]:
     return out
 
 
+def _load_schema(schema_path: Path) -> dict[str, Any] | None:
+    try:
+        if schema_path.is_symlink() or not schema_path.is_file():
+            return None
+        return json.loads(schema_path.read_text(encoding="utf-8"))
+    except Exception:
+        return None
+
+
+def _schema_validate_record(rec: dict[str, Any], schema: dict[str, Any], file_label: str, snap_id: str) -> list[Finding]:
+    # Minimal stdlib structural gate tied to canonical schema (required/type/enum/const/pattern/minItems).
+    findings: list[Finding] = []
+    for k in schema.get("required", []):
+        if k not in rec:
+            findings.append(Finding(file_label, snap_id, "SCHEMA_REQUIRED", "ERROR", f"schema required missing: {k}"))
+    props = schema.get("properties", {})
+    for k, spec in props.items():
+        if k not in rec:
+            continue
+        v = rec[k]
+        if "const" in spec and v != spec["const"]:
+            findings.append(Finding(file_label, snap_id, "SCHEMA_CONST", "ERROR", f"{k} must be {spec['const']!r}"))
+        if "enum" in spec and v not in spec["enum"]:
+            findings.append(Finding(file_label, snap_id, "SCHEMA_ENUM", "ERROR", f"{k} not in enum: {v!r}"))
+        t = spec.get("type")
+        if t == "string" and not isinstance(v, str):
+            findings.append(Finding(file_label, snap_id, "SCHEMA_TYPE", "ERROR", f"{k} must be string"))
+        if t == "object" and not isinstance(v, dict):
+            findings.append(Finding(file_label, snap_id, "SCHEMA_TYPE", "ERROR", f"{k} must be object"))
+        if t == "array" and not isinstance(v, list):
+            findings.append(Finding(file_label, snap_id, "SCHEMA_TYPE", "ERROR", f"{k} must be array"))
+        if isinstance(t, list) and "null" in t and v is None:
+            pass
+        elif isinstance(t, list) and "string" in t and isinstance(v, str):
+            pass
+        elif isinstance(t, list):
+            ok = False
+            if "object" in t and isinstance(v, dict): ok = True
+            if "array" in t and isinstance(v, list): ok = True
+            if "string" in t and isinstance(v, str): ok = True
+            if "null" in t and v is None: ok = True
+            if not ok and v is not None:
+                findings.append(Finding(file_label, snap_id, "SCHEMA_TYPE", "ERROR", f"{k} has wrong type"))
+        if isinstance(v, str) and "minLength" in spec and len(v) < spec["minLength"]:
+            findings.append(Finding(file_label, snap_id, "SCHEMA_MINLEN", "ERROR", f"{k} too short"))
+        if isinstance(v, str) and "pattern" in spec and not re.match(spec["pattern"], v):
+            findings.append(Finding(file_label, snap_id, "SCHEMA_PATTERN", "ERROR", f"{k} fails pattern"))
+        if isinstance(v, list) and "minItems" in spec and len(v) < spec["minItems"]:
+            findings.append(Finding(file_label, snap_id, "SCHEMA_MINITEMS", "ERROR", f"{k} has too few items"))
+        if k == "source_urls" and isinstance(v, list):
+            item_spec = spec.get("items", {})
+            item_req = item_spec.get("required", [])
+            item_props = item_spec.get("properties", {})
+            for idx, item in enumerate(v):
+                if not isinstance(item, dict):
+                    findings.append(Finding(file_label, snap_id, "SCHEMA_ITEM_TYPE", "ERROR", f"source_urls[{idx}] must be object"))
+                    continue
+                for rk in item_req:
+                    if rk not in item:
+                        findings.append(Finding(file_label, snap_id, "SCHEMA_REQUIRED", "ERROR", f"source_urls[{idx}] missing {rk}"))
+                for pk, ps in item_props.items():
+                    if pk not in item: continue
+                    pv = item[pk]
+                    if "enum" in ps and pv not in ps["enum"]:
+                        findings.append(Finding(file_label, snap_id, "SCHEMA_ENUM", "ERROR", f"source_urls[{idx}].{pk} invalid"))
+                    if ps.get("type") == "string" and not isinstance(pv, str):
+                        findings.append(Finding(file_label, snap_id, "SCHEMA_TYPE", "ERROR", f"source_urls[{idx}].{pk} must be string"))
+                    if isinstance(pv, str) and "pattern" in ps and not re.match(ps["pattern"], pv):
+                        findings.append(Finding(file_label, snap_id, "SCHEMA_PATTERN", "ERROR", f"source_urls[{idx}].{pk} fails pattern"))
+    return findings
+
+
 def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(description="Validate PA health snapshot JSON files.")
     parser.add_argument("paths", nargs="+", help="Snapshot JSON files or directories")
@@ -265,6 +337,7 @@ def main(argv: list[str]) -> int:
     parser.add_argument("--max-age-days", type=int, default=180, help="Staleness warning threshold")
     parser.add_argument("--fail-on-stale", action="store_true", help="Treat STALE_VERIFICATION warnings as errors")
     parser.add_argument("--fail-on-warn", action="store_true", help="Treat any warning as an error")
+    parser.add_argument("--schema", default="", help="Path to canonical pa_health_snapshot.schema.json (optional but recommended)")
     args = parser.parse_args(argv)
 
     try:
@@ -275,6 +348,15 @@ def main(argv: list[str]) -> int:
 
     findings: list[Finding] = []
     seen_ids: set[str] = set()
+
+    schema = None
+    schema_path = Path(args.schema) if args.schema else (Path(__file__).resolve().parents[1] / "briefings" / "pa-health-public" / "pa_health_snapshot.schema.json")
+    if schema_path.exists():
+        schema = _load_schema(schema_path)
+        if schema is None:
+            findings.append(Finding(str(schema_path), "<schema>", "SCHEMA_LOAD_FAILED", "ERROR", "Failed to load canonical schema"))
+    elif args.schema:
+        findings.append(Finding(str(schema_path), "<schema>", "SCHEMA_NOT_FOUND", "ERROR", "Schema path not found"))
 
     files = _iter_json_files(args.paths, findings)
     records_all: list[dict[str, Any]] = []
@@ -293,6 +375,8 @@ def main(argv: list[str]) -> int:
             if not isinstance(rec, dict):
                 findings.append(Finding(label, "<non-object>", "NOT_AN_OBJECT", "ERROR", "Snapshot entry must be a JSON object"))
                 continue
+            if schema is not None:
+                findings.extend(_schema_validate_record(rec, schema, label, str(rec.get("snapshot_id", "<missing>"))))
             findings.extend(validate_snapshot(rec, label, as_of, args.max_age_days, seen_ids))
             records_all.append(rec)
 
