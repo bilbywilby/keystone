@@ -4,3 +4,14 @@ __pycache__/
 .DS_Store
 *.tmp
 *.swp
+local.properties
+repro_audit_summary.json
+synthetic_clean.json
+synthetic_cob.json
+synthetic_fifty_one_r.json
+synthetic_lab_bundle.json
+synthetic_lab_hash.txt
+synthetic_nsa_emergency.json
+synthetic_sol_boundary.json
+synthetic_test_export
+*.bak
