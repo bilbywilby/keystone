@@ -1,4 +1,5 @@
 // Offline integer-cent EOB money-flow Sankey renderer (zero dependencies, no floats).
+"use strict";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 

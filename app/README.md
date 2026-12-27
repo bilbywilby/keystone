@@ -12,10 +12,19 @@ A simple local browser app for Peepaw & Meemaw. No internet needed. Your file st
   Then open `http://localhost:8080` in your browser.
 
 ## What it does
-- Lets you pick a claim JSON file.
-- Shows a plain-English summary (amounts, problems found, what to do next).
+- **Easy Bill Checker** (`index.html`): pick a claim JSON file (or paste JSON), see a plain-English summary, print it, or download a Markdown report.
+- **Top 3 Triage** (`triage.html`): paste unknowns-ledger / variance JSON or JSONL and see the top blockers and variances (EN/ES toggle).
+- Shows a local money-flow chart when claim totals are present (integer cents, no external libraries).
 - Includes a built-in example.
 
-## Safety
+## Privacy and safety
+- Works offline. No network requests, no analytics, no cookies.
+- Files you load are read in the browser only; they are not uploaded.
 - Do not load files containing real SSN/full DOB/medical record numbers into shared environments.
 - This is not legal or medical advice.
+
+## Frontend quality notes
+- Semantic HTML with labels, skip link, visible focus, and live status updates.
+- `noscript` fallback, print styles, reduced-motion support, and strong color contrast.
+- Restrictive CSP meta (`default-src 'none'`) appropriate for a local file-based tool.
+- See `docs/FRONTEND_CHECKLIST_AUDIT.md` for the rule-by-rule mapping.

@@ -3,20 +3,32 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Keystone Health Triage: a local, private tool to view top blockers and variances from claim JSON/JSONL. No internet needed.">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0b1020">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex,nofollow">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'none'; font-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
   <title>Keystone Health — Triage (Top 3)</title>
   <style>
-    :root { --bg:#0b1020; --card:#18233a; --text:#f5f7ff; --muted:#c7d2ea; --warn:#ffcc66; --bad:#ff8a8a; --ok:#8ee6a2; --accent:#8ecbff; }
-    body { margin:0; font-family: system-ui, -apple-system, sans-serif; background:var(--bg); color:var(--text); font-size:20px; line-height:1.4; }
+    :root { --bg:#0b1020; --card:#18233a; --text:#f5f7ff; --muted:#c7d2ea; --warn:#ffcc66; --bad:#ff8a8a; --ok:#8ee6a2; --accent:#8ecbff; --focus:#ffd166; }
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin:0; font-family: system-ui, -apple-system, sans-serif; background:var(--bg); color:var(--text); font-size:20px; line-height:1.45; }
+    .skip-link { position:absolute; left:-9999px; top:auto; width:1px; height:1px; overflow:hidden; }
+    .skip-link:focus { position:static; width:auto; height:auto; display:inline-block; margin:8px 16px; padding:10px 14px; background:#fff; color:#08111f; border:2px solid var(--focus); border-radius:6px; font-weight:700; }
     main { max-width:900px; margin:0 auto; padding:16px; }
-    h1 { font-size:1.8rem; margin:0 0 8px; }
-    p { color:var(--muted); }
-    .row { display:flex; gap:12px; flex-wrap:wrap; margin:12px 0; }
+    h1 { font-size:1.8rem; margin:0 0 8px; line-height:1.2; }
+    p { color:var(--muted); margin-top: 0; }
+    .row { display:flex; gap:12px; flex-wrap:wrap; margin:12px 0; align-items:center; }
     button, .btn { min-height:48px; min-width:48px; padding:12px 18px; font-size:1rem; border-radius:12px; border:0; background:var(--accent); color:#08111f; font-weight:700; cursor:pointer; }
-    button.secondary { background:#334766; color:var(--text); }
-    textarea { width:100%; min-height:160px; font-size:16px; border-radius:12px; border:1px solid #445; background:#111a2d; color:var(--text); padding:12px; box-sizing:border-box; }
+    button:hover, .btn:hover { filter: brightness(1.05); }
+    button.secondary, .btn.secondary { background:#334766; color:var(--text); border:1px solid #4a6288; }
+    button.secondary:hover, .btn.secondary:hover { background:#3d567a; }
+    textarea { width:100%; min-height:160px; font-size:16px; border-radius:12px; border:1px solid #667a99; background:#111a2d; color:var(--text); padding:12px; }
+    label { display:block; font-weight:700; margin-bottom:6px; }
     .cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:14px; margin-top:16px; }
     .card { background:var(--card); border-radius:16px; padding:16px; border:2px solid #2e3f5f; }
-    .card h2 { font-size:1.1rem; margin:0 0 8px; }
+    .card h2 { font-size:1.1rem; margin:0 0 8px; color:var(--text); }
     .badge { display:inline-block; padding:6px 10px; border-radius:999px; font-size:0.85rem; font-weight:700; margin-bottom:8px; }
     .hard { background:#5a1f1f; color:#ffd6d6; }
     .soft { background:#5a4a1f; color:#ffe9b8; }
@@ -24,26 +36,48 @@
     .small { font-size:0.9rem; color:var(--muted); }
     .lang { margin-left:auto; }
     a { color: var(--accent); }
+    a:focus-visible, button:focus-visible, textarea:focus-visible, .btn:focus-visible {
+      outline: 3px solid var(--focus); outline-offset: 2px;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+    }
+    @media print {
+      body { background:#fff; color:#000; font-size:12pt; }
+      .card { border:1px solid #999; background:#fff; color:#000; }
+      .small, p, label { color:#222; }
+      button, .btn, .skip-link, noscript { display:none !important; }
+      textarea { border:1px solid #999; color:#000; background:#fff; }
+      a { color:#000; }
+    }
   </style>
 </head>
 <body>
-<main>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+<main id="main-content" tabindex="-1">
+  <noscript>
+    <div class="card" role="alert">
+      <h2>JavaScript is needed</h2>
+      <p>This triage page needs JavaScript to parse and show your data. Your data stays on your device.</p>
+    </div>
+  </noscript>
   <h1 id="title">Top 3 Blockers / Top 3 Variances</h1>
   <p id="subtitle">Local only. Paste unknowns ledger JSONL/JSON or a variance summary JSON. No data leaves this device.</p>
   <div class="row">
-    <button id="langBtn" class="secondary" aria-label="Toggle language">EN / ES</button>
-    <button id="loadSample" class="secondary">Load sample / Cargar ejemplo</button>
+    <button id="langBtn" type="button" class="secondary" aria-label="Toggle language between English and Spanish">EN / ES</button>
+    <button id="loadSample" type="button" class="secondary">Load sample / Cargar ejemplo</button>
     <a class="btn secondary" href="index.html" style="text-decoration:none;display:inline-flex;align-items:center;">Back / Volver</a>
   </div>
   <label id="inputLabel" for="input">Paste JSON or JSONL</label>
-  <textarea id="input" placeholder='{"unresolved_count":1,...} or JSONL lines'></textarea>
+  <textarea id="input" spellcheck="false" autocomplete="off" placeholder='{"unresolved_count":1,...} or JSONL lines'></textarea>
   <div class="row">
-    <button id="renderBtn">Show Top 3 / Mostrar Top 3</button>
-    <button id="clearBtn" class="secondary">Clear / Limpiar</button>
+    <button id="renderBtn" type="button">Show Top 3 / Mostrar Top 3</button>
+    <button id="clearBtn" type="button" class="secondary">Clear / Limpiar</button>
   </div>
-  <div id="status" class="small" aria-live="polite"></div>
-  <section><h2 id="blockersHdr">Top 3 Blockers</h2><div id="blockers" class="cards"></div></section>
-  <section><h2 id="variancesHdr">Top 3 Variances</h2><div id="variances" class="cards"></div></section>
+  <div id="status" class="small" role="status" aria-live="polite" aria-atomic="true"></div>
+  <section aria-labelledby="blockersHdr"><h2 id="blockersHdr">Top 3 Blockers</h2><div id="blockers" class="cards"></div></section>
+  <section aria-labelledby="variancesHdr"><h2 id="variancesHdr">Top 3 Variances</h2><div id="variances" class="cards"></div></section>
+  <p class="small" style="margin-top:16px;">Private and local: this page works offline and does not send your data anywhere. Not legal or medical advice.</p>
 </main>
 <script>
 const I18N = {
@@ -56,14 +90,20 @@ const I18N = {
 };
 let lang='en';
 function t(k){return I18N[lang][k]||k;}
-function setLang(){document.getElementById('title').textContent=t('title');document.getElementById('subtitle').textContent=t('subtitle');
- document.getElementById('blockersHdr').textContent=t('blockers');document.getElementById('variancesHdr').textContent=t('variances');}
+function setLang(){
+  document.documentElement.lang = lang;
+  document.getElementById('title').textContent=t('title');
+  document.getElementById('subtitle').textContent=t('subtitle');
+  document.getElementById('blockersHdr').textContent=t('blockers');
+  document.getElementById('variancesHdr').textContent=t('variances');
+}
 function parseInput(text){
   text=text.trim(); if(!text) return [];
   try { const obj=JSON.parse(text); if(Array.isArray(obj)) return obj; if(obj.records) return obj.records; if(obj.sheets) return obj.sheets; if(obj.blockers) return obj.blockers; if(obj.items) return obj.items; return [obj]; }
   catch(e){ return text.split(/\n+/).map(l=>l.trim()).filter(Boolean).map(l=>{try{return JSON.parse(l)}catch(_){return null}}).filter(Boolean); }
 }
 function money(cents, hasNull){ if(hasNull && (cents===0||cents==null)) return t('unknown'); const v=(Number(cents||0)/100).toFixed(2); return hasNull? `$${v} + ${t('unknown')}`:`$${v}`; }
+function esc(s){ return String(s).replace(/[&<>"']/g, c=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c])); }
 function blockerCard(rec){
   const sev = rec.blocking_severity || rec.severity_max || 'SOFT_BLOCK';
   const cls = sev==='HARD_BLOCK'?'hard':'soft';
@@ -72,21 +112,21 @@ function blockerCard(rec){
   const action = rec.prompt_es && lang==='es' ? rec.prompt_es : (rec.prompt_en || `Verify ${key} (VoB call / EOC / SBC).`);
   const exp = money(rec.estimated_exposure_cents ?? rec.total_known_exposure_cents, rec.estimated_exposure_cents==null || rec.has_null_exposure);
   return `<div class="card"><span class="badge ${cls}">${sev==='HARD_BLOCK'?t('hard'):t('soft')}</span>
-    <h2>${key}</h2><div class="small">${t('reason')}: ${why}</div><p>${action}</p><div class="small">${t('exposure')}: ${exp}</div></div>`;
+    <h2>${esc(key)}</h2><div class="small">${t('reason')}: ${esc(why)}</div><p>${esc(action)}</p><div class="small">${t('exposure')}: ${esc(exp)}</div></div>`;
 }
 function varianceCard(rec, i){
   const amt = rec.disputed_delta_cents ?? rec.delta_cents ?? rec.amount_cents;
   const label = rec.label || rec.rule_id || rec.denial_code || `Variance ${i+1}`;
   const exp = typeof amt==='number' ? `$${(amt/100).toFixed(2)}` : t('unknown');
   return `<div class="card"><span class="badge ${typeof amt==='number'&&amt!==0?'hard':'ok'}">${t('variances')}</span>
-    <h2>${label}</h2><p class="small">${t('exposure')}: ${exp}</p></div>`;
+    <h2>${esc(label)}</h2><p class="small">${t('exposure')}: ${esc(exp)}</p></div>`;
 }
 function render(){
   const items = parseInput(document.getElementById('input').value);
   const blockers = items.filter(x=>x && (x.code==='UNVERIFIED_CONTRACT_TERM' || x.blocker_id || x.blocking_severity || x.vob_prompt_key && x.term_domain)).slice(0,3);
   const variances = items.filter(x=>x && (x.disputed_delta_cents!=null || x.delta_cents!=null || x.variance_cents!=null)).slice(0,3);
-  document.getElementById('blockers').innerHTML = blockers.length? blockers.map(blockerCard).join('') : `<div class="card"><span class="badge ok">${t('ok')}</span><p>${t('none')}</p></div>`;
-  document.getElementById('variances').innerHTML = variances.length? variances.map(varianceCard).join('') : `<div class="card"><span class="badge ok">${t('ok')}</span><p>${t('none')}</p></div>`;
+  document.getElementById('blockers').innerHTML = blockers.length? blockers.map(blockerCard).join('') : `<div class="card"><span class="badge ok">${esc(t('ok'))}</span><p>${esc(t('none'))}</p></div>`;
+  document.getElementById('variances').innerHTML = variances.length? variances.map(varianceCard).join('') : `<div class="card"><span class="badge ok">${esc(t('ok'))}</span><p>${esc(t('none'))}</p></div>`;
   document.getElementById('status').textContent = `Items parsed: ${items.length} | blockers shown: ${Math.min(blockers.length,3)} | variances shown: ${Math.min(variances.length,3)}`;
 }
 document.getElementById('renderBtn').onclick=render;
