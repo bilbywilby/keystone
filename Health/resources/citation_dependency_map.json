@@ -1,0 +1,130 @@
+{
+  "schema_version": "1.0.0",
+  "kind": "citation_dependency_map",
+  "resource": "citation_dependency_map",
+  "version": "1.0.0",
+  "disclaimer": "Operational citation dependency tracking for the kill switch; not legal advice. Source captures are offline artifacts, not live fetches.",
+  "note": "Maps each tracked external source to the rules, deadlines, forms, and letters that cite it. When a source is withdrawn or its digest changes, every dependent listed here is automatically BLOCKED by the citation kill switch.",
+  "sources": [
+    {
+      "source_id": "https://www.pa.gov/agencies/dhs/resources/chip/eligibility-and-benefits",
+      "source_type": "url",
+      "capture_type": "authoritative_offline_capture",
+      "citation_family": ["55 Pa. Code § 275.3", "55 Pa. Code § 275.3(b)"],
+      "dependents": [
+        {"type": "deadline", "id": "pa_appeal_deadlines:CHIP/eligibility_appeal", "citation": "55 Pa. Code § 275.3(b)", "role": "CHIP eligibility appeal deadline (30 days from notice date)"},
+        {"type": "next_step", "id": "pa_next_steps:missed_renewal", "citation": "55 Pa. Code § 275.3(b)", "role": "MA/CHIP appeal within 30 days of notice date"},
+        {"type": "next_step", "id": "pa_next_steps:loss_of_coverage", "citation": "55 Pa. Code § 275.3(b)", "role": "MA/CHIP appeal within 30 days of notice date"},
+        {"type": "rule", "id": "audit_engine:CHIP_APPEAL_WINDOW", "citation": "55 Pa. Code § 275.3(b)", "role": "CHIP appeal-window rule"}
+      ]
+    },
+    {
+      "source_id": "https://www.pa.gov/agencies/dhs/resources/medicaid/medicaid-changes",
+      "source_type": "url",
+      "capture_type": "authoritative_offline_capture",
+      "citation_family": ["42 CFR § 435.916", "55 Pa. Code § 275.4"],
+      "dependents": [
+        {"type": "deadline", "id": "pa_appeal_deadlines:MEDICAID_MA/missed_renewal_reopening", "citation": "42 CFR § 435.916(a)(3)(iii)", "role": "Medicaid missed-renewal reopening (90 days post-termination)"},
+        {"type": "deadline", "id": "pa_appeal_deadlines:MEDICAID_MA/aid_paid_pending", "citation": "55 Pa. Code § 275.4", "role": "Medicaid Aid Paid Pending request before effective date"},
+        {"type": "next_step", "id": "pa_next_steps:missed_renewal", "citation": "42 CFR § 435.916", "role": "MA reopening within 90 days of termination"},
+        {"type": "next_step", "id": "pa_next_steps:loss_of_coverage", "citation": "42 CFR § 435.916", "role": "MA reopening if closure was procedural"},
+        {"type": "rule", "id": "audit_engine:MEDICAID_REOPENING_WINDOW", "citation": "42 CFR § 435.916", "role": "Medicaid renewal-reopening rule"}
+      ]
+    },
+    {
+      "source_id": "https://www.pa.gov/agencies/dhs/resources/medicaid/medicaid-toolkit",
+      "source_type": "url",
+      "capture_type": "authoritative_offline_capture",
+      "citation_family": ["P.L. 119-21", "PA DHS Medicaid Toolkit"],
+      "dependents": [
+        {"type": "next_step", "id": "pa_next_steps:work_req_notice", "citation": "PA DHS Medicaid Toolkit", "role": "PA MA work/community engagement hold-harmless guidance"},
+        {"type": "rule", "id": "audit_engine:MA_HOLD_HARMLESS", "citation": "P.L. 119-21; PA DHS Medicaid Toolkit", "role": "Medicaid hold-harmless opt-in rule"}
+      ]
+    },
+    {
+      "source_id": "https://www.pa.gov/agencies/dhs/newsroom/shapiro-admin-opt-in-to-six-month-hold-harmless-to-help-medicaid",
+      "source_type": "url",
+      "capture_type": "authoritative_offline_capture",
+      "citation_family": ["P.L. 119-21"],
+      "dependents": [
+        {"type": "rule", "id": "audit_engine:MA_HOLD_HARMLESS", "citation": "P.L. 119-21 (H.R. 1)", "role": "Medicaid six-month hold-harmless opt-in"},
+        {"type": "next_step", "id": "pa_next_steps:work_req_notice", "citation": "P.L. 119-21", "role": "PA MA work/community engagement hold-harmless window"}
+      ]
+    },
+    {
+      "source_id": "https://www.pa.gov/content/dam/copapwp-pagov/en/dhs/documents/docs/publications/documents/forms-and-pubs-omap/mab2026100101.pdf",
+      "source_type": "url",
+      "capture_type": "authoritative_offline_capture",
+      "citation_family": ["P.L. 119-21", "PA DHS Medicaid Bulletin"],
+      "dependents": [
+        {"type": "rule", "id": "audit_engine:MA_BULLETIN_RATES", "citation": "PA DHS MAB 2026-10-01", "role": "Medicaid bulletin rate updates"},
+        {"type": "next_step", "id": "pa_next_steps:work_req_notice", "citation": "P.L. 119-21", "role": "Medicaid policy context for work-req notices"}
+      ]
+    },
+    {
+      "source_id": "https://www.pa.gov/content/dam/copapwp-pagov/en/dhs/documents/docs/publications/oim-pcs-and-ops-memos/ops-26-09-01-changes-for-noncitizen-federally-funded-ma-eligibility-hr1.pdf",
+      "source_type": "url",
+      "capture_type": "authoritative_offline_capture",
+      "citation_family": ["P.L. 119-21", "45 CFR § 147.136"],
+      "dependents": [
+        {"type": "rule", "id": "audit_engine:NONCITIZEN_APTC_CSR", "citation": "P.L. 119-21; 45 CFR § 147.136", "role": "APTC/CSR narrowing for lawfully present non-citizens"},
+        {"type": "next_step", "id": "pa_next_steps:denial_medical", "citation": "45 CFR § 147.136", "role": "Pennie/commercial external review context"}
+      ]
+    },
+    {
+      "source_id": "https://pennie.com/whats-new/",
+      "source_type": "url",
+      "capture_type": "proof_of_flow",
+      "citation_family": ["45 CFR § 147.136", "P.L. 119-21"],
+      "dependents": [
+        {"type": "deadline", "id": "pa_appeal_deadlines:PENNIE/external_review", "citation": "45 CFR § 147.136", "role": "Pennie PID external review (4 months from final adverse determination)"},
+        {"type": "next_step", "id": "pa_next_steps:denial_medical", "citation": "45 CFR § 147.136", "role": "Pennie/commercial external review within 4 months"},
+        {"type": "rule", "id": "audit_engine:PENNIE_EXTERNAL_REVIEW", "citation": "45 CFR § 147.136", "role": "Pennie external-review window rule"}
+      ]
+    },
+    {
+      "source_id": "https://agency.pennie.com/pennies-open-enrollment-deadline-has-been-extended-for-2027-coverage-until-december-22",
+      "source_type": "url",
+      "capture_type": "proof_of_flow",
+      "citation_family": ["Pennie/ACA SEP rules"],
+      "dependents": [
+        {"type": "deadline", "id": "pa_appeal_deadlines:PENNIE/sep_loss_of_coverage", "citation": "Pennie/ACA SEP rules (verify current)", "role": "Pennie SEP loss-of-coverage window"},
+        {"type": "next_step", "id": "pa_next_steps:missed_renewal", "citation": "Pennie/ACA SEP rules", "role": "Pennie SEP within 60 days before/after coverage end date"},
+        {"type": "next_step", "id": "pa_next_steps:loss_of_coverage", "citation": "Pennie/ACA SEP rules", "role": "Pennie SEP enrollment after MA/CHIP ineligibility"}
+      ]
+    },
+    {
+      "source_id": "https://www.cms.gov/newsroom/fact-sheets/contract-year-2027-medicare-advantage-part-d-final-rule",
+      "source_type": "url",
+      "capture_type": "authoritative_offline_capture",
+      "citation_family": ["42 CFR § 405.942", "CMS-4208-F3", "CMS-4212-F"],
+      "dependents": [
+        {"type": "deadline", "id": "pa_appeal_deadlines:MEDICARE_ORIGINAL/mac_redetermination", "citation": "42 CFR § 405.942", "role": "Original Medicare MAC redetermination (120 days)"},
+        {"type": "next_step", "id": "pa_next_steps:denial_medical", "citation": "42 CFR § 405.942", "role": "Original Medicare appeal from receipt"},
+        {"type": "rule", "id": "audit_engine:MEDICARE_LEVEL5_AIC", "citation": "42 CFR § 405.942", "role": "Medicare Level 5 Federal District Court AIC threshold"}
+      ]
+    },
+    {
+      "source_id": "https://www.medicare.gov/publications/12229-your-medicare-in-2027-whats-new-and-changing.pdf",
+      "source_type": "url",
+      "capture_type": "authoritative_offline_capture",
+      "citation_family": ["42 CFR § 405.942", "Medicare 2027"],
+      "dependents": [
+        {"type": "rule", "id": "audit_engine:MEDICARE_2027_RATES", "citation": "Medicare 2027 (publication 12229)", "role": "Medicare 2027 rate and AIC threshold context"},
+        {"type": "deadline", "id": "pa_appeal_deadlines:MEDICARE_ORIGINAL/federal_court", "citation": "Medicare Level 5; AIC $2000 on/after 2027-01-01", "role": "Medicare Level 5 federal court deadline"}
+      ]
+    },
+    {
+      "source_id": "briefings/pa-health-public/2026-12-26.snapshot.json",
+      "source_type": "file",
+      "capture_type": "authoritative_offline_capture",
+      "citation_family": ["P.L. 119-21", "45 CFR § 147.136", "42 CFR § 405.942", "55 Pa. Code § 275.3"],
+      "dependents": [
+        {"type": "letter", "id": "Health/resources/dispute_letter_template.md", "citation": "multiple statutes", "role": "dispute/appeal letter body citing statutory deadlines"},
+        {"type": "form", "id": "Health/packets/NSA-2023-017_APPEAL_IDR_PACKET.md", "citation": "45 CFR 149", "role": "NSA IDR appeal packet citing balance-billing prohibition"},
+        {"type": "form", "id": "Health/packets/501R-2023-042_APPEAL_IDR_PACKET.md", "citation": "IRS 501(r)", "role": "501(r) ECA appeal packet citing ECA moratorium"},
+        {"type": "form", "id": "Health/packets/EXP-2023-001_APPEAL_IDR_PACKET.md", "citation": "PA SOL 4-year", "role": "expired-contract appeal packet citing PA SOL"}
+      ]
+    }
+  ]
+}
