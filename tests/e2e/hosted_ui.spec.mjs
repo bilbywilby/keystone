@@ -203,4 +203,32 @@ test.describe('Hosted UI smoke & CSP checks', () => {
     expect(cspViolations, `CSP violations:\n${cspViolations.join('\n')}`).toEqual([]);
     expect(pageErrors, `Page errors:\n${pageErrors.join('\n')}`).toEqual([]);
   });
+
+  test('file:// parity: index.html loads and example works with no page errors', async ({ page }) => {
+    const pageErrors = [];
+    page.on('pageerror', (err) => pageErrors.push(err.message));
+    await page.addInitScript(() => {
+      window.__printCalls = 0;
+      window.print = () => { window.__printCalls += 1; };
+    });
+
+    const fileUrl = 'file://' + path.resolve('app/index.html');
+    await page.goto(fileUrl, { waitUntil: 'domcontentloaded' });
+    await expect(page.getByRole('button', { name: /show example/i }).first()).toBeVisible();
+    await page.getByRole('button', { name: /show example/i }).first().click();
+
+    const moneyFlow = page.locator('#moneyFlow');
+    if ((await moneyFlow.count()) > 0) {
+      await expect(moneyFlow).toBeVisible();
+    }
+
+    const printBtn = page.getByRole('button', { name: /print/i }).first();
+    if ((await printBtn.count()) > 0) {
+      await printBtn.click();
+      const printCalls = await page.evaluate(() => window.__printCalls);
+      expect(printCalls).toBeGreaterThanOrEqual(1);
+    }
+
+    expect(pageErrors, `Page errors:\n${pageErrors.join('\n')}`).toEqual([]);
+  });
 });
