@@ -42,6 +42,8 @@ def main(argv=None) -> int:
     denial = run([sys.executable, str(root/"scripts/denial_pattern_radar.py"), "--input", args.input, "--out", str(denial_out)])
     variance = run([sys.executable, str(root/"scripts/variance_heatmap.py"), "--input", args.input, "--out", str(var_out)])
     kanon = run([sys.executable, str(root/"scripts/k_anonymity_aggregate.py"), "--input", args.input, "--out", str(kanon_out), "--k", str(args.k)])
+    outlier_out = tmp / ".outlier.tmp.json"
+    outliers = run([sys.executable, str(root/"scripts/outlier_detector.py"), "--input", args.input, "--out", str(outlier_out)])
     overlay = None
     if args.benchmarks:
         overlay = run([sys.executable, str(root/"scripts/rate_benchmark_overlay.py"), "--input", args.input, "--benchmarks", args.benchmarks, "--out", str(overlay_out)])
@@ -52,6 +54,7 @@ def main(argv=None) -> int:
         "denial_radar": json.loads(denial_out.read_text()),
         "variance_heatmap": json.loads(var_out.read_text()),
         "k_anonymity": json.loads(kanon_out.read_text()),
+        "outliers": json.loads(outlier_out.read_text()) if outlier_out.exists() else None,
         "rate_benchmark_overlay": json.loads(overlay_out.read_text()) if args.benchmarks and overlay_out.exists() else None,
     }
     Path(args.out_json).write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
@@ -64,6 +67,8 @@ def main(argv=None) -> int:
     md.append(f"- Denial rate: {report['denial_radar'].get('denial_rate')}")
     md.append(f"- Variance groups: {report['variance_heatmap'].get('groups')}")
     md.append(f"- k-anonymity groups: {report['k_anonymity'].get('groups')} (suppressed={report['k_anonymity'].get('suppressed_groups')}, k={report['k_anonymity'].get('k')})")
+    if report.get('outliers'):
+        md.append(f"- Outliers flagged: {len(report['outliers'].get('outliers',[]))}")
     if report["rate_benchmark_overlay"]:
         md.append(f"- Benchmark matched rows: {report['rate_benchmark_overlay'].get('matched_rows')}/{report['rate_benchmark_overlay'].get('input_rows')}")
     md.append("\n## Top CARC codes\n")
@@ -71,7 +76,7 @@ def main(argv=None) -> int:
         md.append(f"- `{row['code']}` count={row['count']} denied={row['denied_count']} amount_sum={row['amount_sum']}")
     Path(args.out_md).write_text("\n".join(md) + "\n", encoding="utf-8")
 
-    for p in [denial_out, var_out, kanon_out, overlay_out]:
+    for p in [denial_out, var_out, kanon_out, overlay_out, outlier_out]:
         if p.exists():
             p.unlink()
     print(json.dumps({"ok": True, "out_json": args.out_json, "out_md": args.out_md}, ensure_ascii=False))
