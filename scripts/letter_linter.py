@@ -27,15 +27,23 @@ BOILERPLATE_PREFIXES = (
 )
 
 
-def load_reference_ids(path: Path | None) -> set[str]:
+def load_reference_ids(path: Path | None, *, required: bool = False) -> set[str]:
     ids: set[str] = set()
-    if path is None or not path.exists():
+    if path is None:
+        if required:
+            raise FileNotFoundError("references file is required but was not provided")
+        return ids
+    if not path.exists():
+        if required:
+            raise FileNotFoundError(f"references file not found: {path}")
         return ids
     with path.open('r', encoding='utf-8', newline='') as f:
         for row in csv.DictReader(f):
             ref_id = (row.get('ref_id') or '').strip()
             if ref_id:
                 ids.add(ref_id.upper())
+    if required and not ids:
+        raise ValueError(f"references file has no ref_id entries: {path}")
     return ids
 
 
@@ -55,7 +63,15 @@ def main(argv=None):
 
     text = Path(args.file).read_text(encoding='utf-8', errors='replace')
     lines = text.splitlines()
-    ref_ids = load_reference_ids(Path(args.references)) if args.references else set()
+    ref_path = Path(args.references) if args.references else None
+    if args.require_citations and ref_path is None:
+        print(json.dumps({'ok': False, 'file': args.file, 'findings': [{'code': 'REFERENCES_REQUIRED', 'error': '--require-citations requires --references <REFERENCES.csv>'}], 'has_citation': False}, ensure_ascii=False, indent=2))
+        return 1
+    try:
+        ref_ids = load_reference_ids(ref_path, required=bool(args.references) or bool(args.require_citations))
+    except Exception as e:
+        print(json.dumps({'ok': False, 'file': args.file, 'findings': [{'code': 'REFERENCES_LOAD_ERROR', 'error': str(e)}], 'has_citation': False}, ensure_ascii=False, indent=2))
+        return 1
     findings = []
 
     for pat in PLACEHOLDERS:

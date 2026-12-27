@@ -8,15 +8,36 @@ import json
 
 BLOCKED_KEYS = frozenset({"name", "ssn", "dob", "member_id", "address", "phone", "mrn", "email"})
 
-def redact_payload(payload: dict) -> tuple[dict, list[str]]:
+
+def _is_blocked_key(key: str) -> bool:
+    low = key.lower()
+    return any(tok in low for tok in BLOCKED_KEYS)
+
+
+def _redact_value(value, *, path: str, blocked: list[str]):
+    if isinstance(value, dict):
+        return redact_payload(value, _path=path, _blocked=blocked)[0]
+    if isinstance(value, list):
+        out = []
+        for i, item in enumerate(value):
+            item_path = f"{path}[{i}]" if path else f"[{i}]"
+            out.append(_redact_value(item, path=item_path, blocked=blocked))
+        return out
+    return value
+
+
+def redact_payload(payload: dict, *, _path: str = "", _blocked: list[str] | None = None) -> tuple[dict, list[str]]:
     redacted: dict = {}
-    blocked: list[str] = []
+    blocked: list[str] = [] if _blocked is None else _blocked
     for key, val in sorted(payload.items()):
-        low = key.lower()
-        if any(tok in low for tok in BLOCKED_KEYS):
-            blocked.append(key)
+        key_path = f"{_path}.{key}" if _path else key
+        if _is_blocked_key(key):
+            blocked.append(key_path)
             continue
-        redacted[key] = val
+        if isinstance(val, (dict, list)):
+            redacted[key] = _redact_value(val, path=key_path, blocked=blocked)
+        else:
+            redacted[key] = val
     return redacted, blocked
 
 if __name__ == "__main__":
