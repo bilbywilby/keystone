@@ -90,6 +90,6 @@ This maps the Keystone Health frontend to relevant rules from [frontendchecklist
 ## Next frontend improvements (safe, high value)
 1. Add a tiny automated a11y smoke test (axe/pa11y) in CI for hosted builds.
 2. Add a web manifest + icons only if the app is packaged for installable/offline-PWA use.
-3. Add a browser-level Playwright smoke test (file:// + hosted static server) for “load example → paste JSON → copy/download/print” and assert no console/CSP violations.
+3. Extend `tests/e2e/hosted_ui.spec.mjs` with file:// parity and axe checks (currently covers hosted strict-CSP smoke: load example, paste JSON, copy/download/print, no CSP/page errors).
 4. Add a sample fixture picker (local file list) for common cases to reduce user errors.
 5. Add Subresource Integrity (SRI) hashes when hosted assets are versioned/published (build already emits SHA-256 hashes in `csp-manifest.json`).
