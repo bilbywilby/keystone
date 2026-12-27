@@ -24,5 +24,18 @@ class DeadlineIcsRemindersTests(unittest.TestCase):
             self.assertIn("Mail-by reminder", ics)
 
 
+    def test_fixed_dtstamp_is_deterministic(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            td = Path(td)
+            inp = td / "d.json"
+            inp.write_text(json.dumps({"summary": "Appeal due", "due_date": "2027-02-09"}), encoding="utf-8")
+            out = td / "d.ics"
+            r = subprocess.run([sys.executable, str(ROOT / "scripts/deadline_radar_ics.py"), "--input", str(inp), "--out", str(out), "--dtstamp", "20260101T000000Z", "--reminder-days", ""], capture_output=True, text=True)
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            ics = out.read_text(encoding="utf-8")
+            self.assertIn("DTSTAMP:20260101T000000Z", ics)
+            self.assertNotIn("BEGIN:VALARM", ics)
+
+
 if __name__ == "__main__":
     unittest.main()

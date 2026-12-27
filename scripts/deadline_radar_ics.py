@@ -23,6 +23,7 @@ def main(argv=None):
     ap.add_argument('--out', required=True)
     ap.add_argument('--reminder-days', default='7,3,1', help='Comma-separated days before due date for VALARM reminders (practical reminders, not legal advice). Use empty to disable.')
     ap.add_argument('--mail-days', type=int, default=0, help='Optional practical mail-by reminder N days before due date (0 disables).')
+    ap.add_argument('--dtstamp', default='', help='Optional fixed DTSTAMP UTC (YYYYMMDDTHHMMSSZ) for deterministic output.')
     args = ap.parse_args(argv)
 
     reminder_days = []
@@ -66,7 +67,8 @@ def main(argv=None):
                 desc_full = (desc_full + '\n' + mail_note).strip() if desc_full else mail_note
             except Exception:
                 pass
-        lines += ['BEGIN:VEVENT', f'UID:{uid}', f'DTSTAMP:{datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")}', f'DTSTART;VALUE=DATE:{date}', f'SUMMARY:{summary}']
+        dtstamp = args.dtstamp.strip() or datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')
+        lines += ['BEGIN:VEVENT', f'UID:{uid}', f'DTSTAMP:{dtstamp}', f'DTSTART;VALUE=DATE:{date}', f'SUMMARY:{summary}']
         if desc_full:
             lines.append(f'DESCRIPTION:{esc(desc_full)}')
         for d in reminder_days:
