@@ -13,7 +13,8 @@
     "rule_pack_version",
     "metadata",
     "claim_summary",
-    "findings"
+    "findings",
+    "receipt"
   ],
   "properties": {
     "schema_version": {
@@ -191,6 +192,42 @@
     },
     "record_id": {
       "$ref": "#/$defs/recordId"
+    },
+    "receipt": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "input_hash",
+        "rule_version",
+        "rate_table_hash",
+        "commit"
+      ],
+      "properties": {
+        "receipt_schema_version": {
+          "type": "string",
+          "const": "1.0.0"
+        },
+        "input_hash": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$",
+          "description": "SHA-256 of the sanitized claim record as audited"
+        },
+        "rule_version": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Rule-set version stamped on the claim"
+        },
+        "rate_table_hash": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}|unknown$",
+          "description": "SHA-256 of the benchmark / rate-table file used"
+        },
+        "commit": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Source-control commit the engine ran from"
+        }
+      }
     }
   },
   "$defs": {

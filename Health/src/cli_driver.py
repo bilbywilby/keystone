@@ -100,6 +100,18 @@ def format_report(report: AuditReport) -> str:
     # Footer metadata
     lines.append(f"*Audit run ID: {report.claim_record.audit_run_id or 'n/a'}  |  Rules version: {report.claim_record.rules_version}*")
 
+    # Audit receipt (deterministic, PII-free, byte-identical on rerun)
+    receipt = report.receipt
+    if receipt is not None:
+        lines.append("")
+        lines.append("## Audit Receipt")
+        lines.append("")
+        lines.append(f"- **input_hash:** `{receipt.input_hash}`")
+        lines.append(f"- **rule_version:** `{receipt.rule_version}`")
+        lines.append(f"- **rate_table_hash:** `{receipt.rate_table_hash}`")
+        lines.append(f"- **commit:** `{receipt.commit}`")
+        lines.append(f"- **receipt_schema_version:** `{receipt.receipt_schema_version}`")
+
     return "\n".join(lines)
 
 
@@ -143,9 +155,13 @@ def audit_claim_file(claim_path: Path, benchmark_path: Path | None = None) -> in
         print(f"Error parsing claim record {claim_path}: {exc}", file=sys.stderr)
         return 1
 
-    # Load benchmark & run engine
+    # Load benchmark & run engine.  Pass the resolved benchmark path so the
+    # audit receipt can hash the rate table used.
+    effective_benchmark_path = (
+        benchmark_path if isinstance(benchmark_path, Path) else None
+    )
     benchmark = load_benchmark(benchmark_path)
-    engine = AuditEngine(benchmark)
+    engine = AuditEngine(benchmark, benchmark_path=effective_benchmark_path)
     report = engine.audit(record)
 
     # Output markdown
