@@ -179,11 +179,20 @@ test.describe('Hosted UI smoke & CSP checks', () => {
       expect(printCalls).toBeGreaterThanOrEqual(1);
     }
 
+    // 6. Clear resets state
+    const clearBtn = page.getByRole('button', { name: /^clear$/i }).first();
+    if ((await clearBtn.count()) > 0) {
+      await clearBtn.click();
+      if ((await moneyFlow.count()) > 0) {
+        await expect(moneyFlow).toBeHidden();
+      }
+    }
+
     expect(cspViolations, `CSP violations:\n${cspViolations.join('\n')}`).toEqual([]);
     expect(pageErrors, `Page errors:\n${pageErrors.join('\n')}`).toEqual([]);
   });
 
-  test('triage.html: loads under strict CSP with zero violations', async ({ page }) => {
+  test('triage.html: sample render, EN/ES toggle, zero CSP/page errors', async ({ page }) => {
     const cspViolations = [];
     const pageErrors = [];
 
@@ -199,6 +208,16 @@ test.describe('Hosted UI smoke & CSP checks', () => {
     });
     expect(response?.status()).toBe(200);
     await expect(page.locator('body')).not.toBeEmpty();
+
+    await page.getByRole('button', { name: /load sample/i }).first().click();
+    await page.getByRole('button', { name: /show top 3/i }).first().click();
+    await expect(page.locator('#blockers .card').first()).toBeVisible();
+    await expect(page.locator('#variances .card').first()).toBeVisible();
+
+    const titleBefore = await page.locator('#title').textContent();
+    await page.getByRole('button', { name: /toggle language/i }).first().click();
+    await expect(page.locator('#title')).not.toHaveText(titleBefore || '');
+    await expect(page.locator('html')).toHaveAttribute('lang', 'es');
 
     expect(cspViolations, `CSP violations:\n${cspViolations.join('\n')}`).toEqual([]);
     expect(pageErrors, `Page errors:\n${pageErrors.join('\n')}`).toEqual([]);
