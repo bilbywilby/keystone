@@ -7,8 +7,10 @@
   <meta name="color-scheme" content="light">
   <meta name="theme-color" content="#1f4b6e">
   <meta name="referrer" content="no-referrer">
+  <meta name="format-detection" content="telephone=no">
   <meta name="robots" content="noindex,nofollow">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'none'; font-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2032%2032%27%3E%3Crect%20rx%3D%276%27%20width%3D%2732%27%20height%3D%2732%27%20fill%3D%27%231f4b6e%27/%3E%3Cpath%20d%3D%27M16%207v18M7%2016h18%27%20stroke%3D%27%23fff%27%20stroke-width%3D%273%27%20stroke-linecap%3D%27round%27/%3E%3C/svg%3E" type="image/svg+xml">
   <title>Keystone Health - Easy Bill Checker</title>
   <style>
     :root {
@@ -134,9 +136,10 @@
       <div class="btn-row no-print">
         <button id="printBtn" type="button">Print this summary</button>
         <button id="downloadBtn" type="button" class="secondary">Download report (.md)</button>
+        <button id="copyBtn" type="button" class="secondary">Copy report</button>
       </div>
       <div id="summary" aria-live="polite"><p class="muted">No file loaded yet.</p></div>
-      <div id="moneyFlow" style="margin-top:12px;overflow:auto;" aria-label="Money flow diagram" role="img"></div>
+      <div id="moneyFlow" style="margin-top:12px;overflow:auto;" aria-label="Money flow diagram" hidden></div>
     </div>
 
     <div class="card">
@@ -271,10 +274,11 @@ function renderMoneyFlow(data) {
   if (!el) return;
   const rec = Array.isArray(data) ? data[0] : data;
   const s = rec && rec.claim_summary;
-  if (!s || !window.__mountMoneyFlowSankey) { el.innerHTML = ''; return; }
+  if (!s || !window.__mountMoneyFlowSankey) { el.innerHTML = ''; el.hidden = true; return; }
   const vals = ['billed_cents','allowed_cents','paid_cents','patient_resp_cents'];
-  if (!vals.every(k => Number.isInteger(s[k]))) { el.innerHTML = ''; return; }
+  if (!vals.every(k => Number.isInteger(s[k]))) { el.innerHTML = ''; el.hidden = true; return; }
   try {
+    el.hidden = false;
     window.__mountMoneyFlowSankey(el, {
       billed: s.billed_cents,
       allowed: s.allowed_cents,
@@ -282,7 +286,7 @@ function renderMoneyFlow(data) {
       patientResp: s.patient_resp_cents,
       disputedCents: Number.isInteger(s.disputed_delta_cents) ? s.disputed_delta_cents : 0
     }, {width: 760, height: 280});
-  } catch (e) { el.innerHTML = '<p class="muted">Money flow unavailable for this file.</p>'; }
+  } catch (e) { el.innerHTML = '<p class="muted">Money flow unavailable for this file.</p>'; el.hidden = false; }
 }
 
 function renderPayload(data, name) {
@@ -380,6 +384,22 @@ document.getElementById('downloadBtn').addEventListener('click', () => {
   a.download = (window.__lastReportName || 'claim-report') + '.md';
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+});
+document.getElementById('copyBtn').addEventListener('click', async () => {
+  const text = window.__lastReportMd || '# Plain-English Claim Report\n\nNo file loaded yet.\n';
+  const status = document.getElementById('status');
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(text);
+    } else {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.setAttribute('readonly',''); ta.style.position='absolute'; ta.style.left='-9999px';
+      document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
+    }
+    status.innerHTML = '<span class="ok">Report copied.</span> You can paste it into a message or note.';
+  } catch (err) {
+    status.innerHTML = '<span class="bad">Could not copy.</span> Try Download report instead.';
+  }
 });
 document.getElementById('loadPaste').addEventListener('click', () => {
   const status = document.getElementById('status');

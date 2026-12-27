@@ -27,6 +27,8 @@ This maps the Keystone Health frontend to relevant rules from [frontendchecklist
 - **Semantic elements** (`html/html5-semantic-elements`): `header`, `main`, `section`, `footer`, `label`, `button`.
 - **Unique IDs** (`html/unique-id`): verified.
 - **No broken links** (`seo/broken-links`): local links only (`index.html` <-> `triage.html`).
+- **Favicon** (`html/favicons`): inline SVG data-URI favicon (works file:// and offline).
+- **Telephone format detection**: disabled auto-detection to avoid accidental phone-linking of IDs/numbers on mobile.
 
 ### Accessibility
 - **Skip navigation link** (`accessibility/skip-navigation`, `accessibility/skip-link`): added on both pages.
@@ -35,6 +37,7 @@ This maps the Keystone Health frontend to relevant rules from [frontendchecklist
 - **Keyboard navigation / focus order** (`accessibility/keyboard-navigation`, `accessibility/focus-order`): native controls, no positive tabindex (only `tabindex="-1"` on main target).
 - **Visible focus styles** (`css/focus-styles`): `:focus-visible` outline on links/buttons/inputs/textarea/summary.
 - **ARIA live regions / notifications** (`accessibility/aria-live-regions`, `accessibility/accessible-notifications`): `role="status" aria-live="polite"` for status messages.
+- **Copy/print/download actions** (`javascript/error-handling`): report export uses print, Markdown download, and copy-to-clipboard with fallback and status feedback.
 - **Language of page** (`html/lang-attribute`): triage updates `document.documentElement.lang` when toggling EN/ES.
 - **Color contrast** (`accessibility/color-contrast`): adjusted status colors (`--ok`, `--warn`) for stronger contrast on light background; dark triage palette uses high-contrast text.
 - **Reduced motion** (`accessibility/reduced-motion`): `@media (prefers-reduced-motion: reduce)` disables animation/transition/scroll behavior.
@@ -81,7 +84,7 @@ This maps the Keystone Health frontend to relevant rules from [frontendchecklist
 
 ## Next frontend improvements (safe, high value)
 1. Add a tiny automated a11y smoke test (axe/pa11y) in CI for hosted builds.
-2. Add favicon + manifest only if the app is packaged for installable use.
-3. Externalize inline JS/CSS into files to allow a stricter CSP without `unsafe-inline` when hosted.
-4. Add a "Copy report" button with clear clipboard permission/fallback messaging.
-5. Add sample fixture picker (local file list) for common cases to reduce user errors.
+2. Add a web manifest + icons only if the app is packaged for installable/offline-PWA use.
+3. Externalize inline JS/CSS into files to allow a stricter CSP without `unsafe-inline` when hosted (keep a file://-compatible single-file build if needed).
+4. Add a sample fixture picker (local file list) for common cases to reduce user errors.
+5. Add automated Lighthouse/Playwright smoke checks for the static app (load example, paste JSON, print/download/copy flows).
