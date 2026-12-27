@@ -1,0 +1,38 @@
+#!/usr/bin/env python3
+"""Deterministic adversarial claim/EOB fuzz harness (stdlib-only)."""
+from __future__ import annotations
+import argparse, json, random
+from pathlib import Path
+
+def mutations(seed=42):
+    rnd = random.Random(seed)
+    base = {"record_id":"R1","policy_id":"P1","service_date":"2025-01-15","billed_amount":100.0,"allowed_amount":80.0,"paid_amount":60.0,"carc_code":"CO-45","rating_area":"RA1","payer_bucket":"commercial","code":"99213"}
+    cases = []
+    cases.append(("negative_amount", {**base, "billed_amount": -1}))
+    cases.append(("huge_amount", {**base, "billed_amount": 10**12}))
+    cases.append(("float_edge", {**base, "billed_amount": 0.1+0.2}))
+    cases.append(("homoglyph_name", {**base, "patient_name": "J\u0430ne Dоe"})) # Cyrillic a/o
+    cases.append(("zwsp_id", {**base, "member_id": "MEM\u200b123"}))
+    cases.append(("duplicate_line", {**base, "duplicate_line": True}))
+    cases.append(("out_of_order_dates", {**base, "service_date": "2099-01-01"}))
+    cases.append(("nested_pii", {**base, "meta": {"contact": {"email": "x@example.test"}}}))
+    # random field noise
+    for i in range(5):
+        m = dict(base)
+        m["billed_amount"] = rnd.choice([0, -0.01, 1e9, "100"])
+        m["carc_code"] = rnd.choice(["CO-45", "CO\u200b-45", "co-45"])
+        cases.append((f"random_{i}", m))
+    return cases
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--out", required=True)
+    args = ap.parse_args(argv)
+    cases = [{"name": n, "payload": p} for n,p in mutations()]
+    Path(args.out).write_text(json.dumps({"ok": True, "cases": cases, "count": len(cases)}, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    print(json.dumps({"ok":True,"count":len(cases)}, ensure_ascii=False))
+    return 0
+
+if __name__=='__main__':
+    raise SystemExit(main())
