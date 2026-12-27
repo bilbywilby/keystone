@@ -75,7 +75,7 @@ class DocumentInspector(HTMLParser):
             self._in_noscript = False
 
 
-def audit_target(html_path: Path, config: dict[str, Any], asset_root: Path) -> list[str]:
+def audit_target(html_path: Path, config: dict[str, Any], asset_root: Path, csp_header: str = "") -> list[str]:
     failures: list[str] = []
     if html_path.is_symlink() or not html_path.is_file():
         return [f"IO-001: Invalid or symlink HTML target: {html_path}"]
@@ -96,7 +96,8 @@ def audit_target(html_path: Path, config: dict[str, Any], asset_root: Path) -> l
         failures.append(f"{name}: A11Y-003 [Critical] skip-to-content anchor missing")
     if inspector.missing_alt_imgs:
         failures.append(f"{name}: A11Y-004 [High] <img> missing alt attribute: {inspector.missing_alt_imgs}")
-    if config.get("require_csp_meta_or_header", True) and not inspector.has_csp:
+    csp_ok = inspector.has_csp or bool(csp_header.strip())
+    if config.get("require_csp_meta_or_header", True) and not csp_ok:
         failures.append(f"{name}: SEC-001 [Critical] Content-Security-Policy meta/header missing")
     if inspector.unpinned_external_scripts:
         failures.append(f"{name}: SEC-002 [Critical] external <script> without SRI integrity: {inspector.unpinned_external_scripts}")
@@ -124,13 +125,14 @@ def main(argv: list[str]) -> int:
     ap.add_argument("--html", action="append", required=True, help="HTML file to audit (repeatable)")
     ap.add_argument("--config", required=True)
     ap.add_argument("--asset-root", required=True)
+    ap.add_argument("--csp-header", default="", help="Treat CSP as present when delivered via HTTP header (hosted builds)")
     args = ap.parse_args(argv[1:])
 
     config = json.loads(Path(args.config).read_text(encoding="utf-8"))
     asset_root = Path(args.asset_root)
     failures: list[str] = []
     for html in args.html:
-        failures.extend(audit_target(Path(html), config, asset_root))
+        failures.extend(audit_target(Path(html), config, asset_root, csp_header=args.csp_header))
 
     if failures:
         for item in failures:
