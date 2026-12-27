@@ -1,0 +1,106 @@
+{
+  "schema_version": "1.0.0",
+  "kind": "evidence_gap_requirements",
+  "resource": "evidence_gap_requirements",
+  "version": "1.0.0",
+  "disclaimer": "Operational evidence-mapping reference only; not legal or medical advice. Verify required evidence against the payer denial notice and current plan terms.",
+  "note": "Maps each denial/audit rule code to the evidence items a complete appeal should include. 'kh_form' names the Keystone Health form/template that helps collect that item. Attached evidence is supplied by the caller; anything required but not attached is a gap.",
+  "denial_code_requirements": {
+    "CO-16": {
+      "classification": "MISSING_INFORMATION",
+      "scenario": "Claim/service lacks information needed for adjudication.",
+      "requirements": [
+        {"evidence_id": "EV-EOB", "label": "EOB / 835 remittance", "description": "Shows which field the payer says is missing and the allowed/paid amounts.", "kh_form": "KH Case Intake Template (evidence.eob_or_835)"},
+        {"evidence_id": "EV-BILL", "label": "Itemized bill", "description": "Line-level charges/codes/dates to correct and resubmit.", "kh_form": "KH Case Intake Template (evidence.itemized_bill)"},
+        {"evidence_id": "EV-DENIAL", "label": "Denial notice / payer letter", "description": "Cites the exact missing information so it can be supplied precisely.", "kh_form": "KH Dispute / Appeal Letter"}
+      ]
+    },
+    "CO-18": {
+      "classification": "DUPLICATE_DENIAL",
+      "scenario": "Resubmission matches a prior paid/processed line without a correction code.",
+      "requirements": [
+        {"evidence_id": "EV-CLAIM-NO", "label": "Original claim number", "description": "Identifies the prior claim this is being compared against.", "kh_form": "KH Case Intake Template (claim.claim_number)"},
+        {"evidence_id": "EV-REMIT", "label": "Remittance showing prior adjudication", "description": "Proves the prior claim was already paid or processed.", "kh_form": "KH Case Intake Template (evidence.eob_or_835)"},
+        {"evidence_id": "EV-CORRECTED", "label": "Corrected claim indicator (if resubmitting)", "description": "Marks the resubmission as a correction, not a duplicate.", "kh_form": "KH Dispute / Appeal Letter"}
+      ]
+    },
+    "CO-29": {
+      "classification": "TIMELY_FILING",
+      "scenario": "Claim submitted after the payer contract filing limit.",
+      "requirements": [
+        {"evidence_id": "EV-SUBMISSION", "label": "Proof of original submission", "description": "Clearinghouse acceptance report, portal receipt, fax confirmation, or mail proof.", "kh_form": "KH Insurance Call Log (proof of submission)"},
+        {"evidence_id": "EV-FILING-POLICY", "label": "Payer filing-limit policy", "description": "Contract/plan timely-filing limit and any exceptions (corrected claim, COB, retro eligibility).", "kh_form": "KH Dispute / Appeal Letter"},
+        {"evidence_id": "EV-DOS", "label": "Date-of-service evidence", "description": "Confirms DOS vs. submission date to compute timeliness.", "kh_form": "KH Case Intake Template (claim.dos_start/dos_end)"}
+      ]
+    },
+    "CO-197": {
+      "classification": "AUTH_MISSING",
+      "scenario": "Prior authorization required but none on file.",
+      "requirements": [
+        {"evidence_id": "EV-AUTH", "label": "Authorization number / approval", "description": "Prior-auth approval or retro-auth request documentation.", "kh_form": "KH Case Intake Template (evidence.prior_auth)"},
+        {"evidence_id": "EV-CLINICAL", "label": "Clinical urgency documentation", "description": "Supports retro-authorization or expedited review.", "kh_form": "KH 501(r) Financial Assistance Checklist (documents to gather)"},
+        {"evidence_id": "EV-AUTH-REQUEST", "label": "Retro-authorization request", "description": "Formal request submitted to the payer per plan rules.", "kh_form": "KH Dispute / Appeal Letter"}
+      ]
+    },
+    "CO-97": {
+      "classification": "BUNDLED_EDIT",
+      "scenario": "Component code billed with a comprehensive code on the same DOS (NCCI PTP bundling).",
+      "requirements": [
+        {"evidence_id": "EV-OP-NOTE", "label": "Operative / clinical note", "description": "Documents that the component service was distinct and separately performed.", "kh_form": "KH Case Intake Template (evidence.medical_record)"},
+        {"evidence_id": "EV-MODIFIER", "label": "Distinct modifier support (-59/-XU)", "description": "Modifier documentation justifying separate billing of the bundled pair.", "kh_form": "KH Case Intake Template (evidence.itemized_bill)"},
+        {"evidence_id": "EV-NCCI", "label": "NCCI PTP edit reference", "description": "Cites the column-1/column-2 pair and whether a modifier bypass is allowed.", "kh_form": "KH Dispute / Appeal Letter"}
+      ]
+    },
+    "CO-96": {
+      "classification": "NONCOVERED",
+      "scenario": "Service excluded/not covered under the plan.",
+      "requirements": [
+        {"evidence_id": "EV-BENEFIT", "label": "Written benefit denial / plan exclusion", "description": "Exact plan language excluding the service.", "kh_form": "KH Dispute / Appeal Letter"},
+        {"evidence_id": "EV-CODING", "label": "Coding/modifier review", "description": "Distinguishes a true exclusion from a correctable coding issue.", "kh_form": "KH Dispute / Appeal Letter"}
+      ]
+    },
+    "NSA_45CFR149_BALANCE_BILL": {
+      "classification": "NSA_PROTECTED_EMERGENCY",
+      "scenario": "No Surprises Act out-of-network emergency balance-billing risk.",
+      "requirements": [
+        {"evidence_id": "EV-QPA", "label": "QPA / cost-sharing calculation", "description": "Payer's qualifying payment amount and in-network cost-sharing basis.", "kh_form": "KH Appeal & IDR Evidence Packet (NSA_FEDERAL_IDR track)"},
+        {"evidence_id": "EV-IDR", "label": "IDR dispute packet", "description": "Independent Dispute Resolution filing with QPA comparison.", "kh_form": "KH Appeal & IDR Evidence Packet"},
+        {"evidence_id": "EV-EOB", "label": "EOB / 835 remittance", "description": "Shows billed vs. allowed vs. paid and OON status.", "kh_form": "KH Case Intake Template (evidence.eob_or_835)"}
+      ]
+    },
+    "IRS_501R_ECA_BREACH": {
+      "classification": "501R_ECA_RISK",
+      "scenario": "501(r) financial-assistance / extraordinary collection action timing concern.",
+      "requirements": [
+        {"evidence_id": "EV-FAP", "label": "Financial Assistance Policy (FAP) application", "description": "Completed FAP application and plain-language summary.", "kh_form": "KH 501(r) Financial Assistance Checklist (documents to gather)"},
+        {"evidence_id": "EV-INCOME", "label": "Proof of income / household size", "description": "Supports financial-assistance eligibility screening.", "kh_form": "KH 501(r) Financial Assistance Checklist (documents to gather)"},
+        {"evidence_id": "EV-ECA", "label": "ECA timing documentation", "description": "Shows whether collections began before reasonable screening.", "kh_form": "KH Appeal & IDR Evidence Packet (501R_FAP_DISPUTE track)"},
+        {"evidence_id": "EV-BILL", "label": "Itemized bill", "description": "All charges/codes/dates for AGB/FAP calculation.", "kh_form": "KH Case Intake Template (evidence.itemized_bill)"}
+      ]
+    },
+    "PA_ACT252_IDR": {
+      "classification": "PA_ACT252_IDR",
+      "scenario": "Pennsylvania Act 252 Independent Dispute Resolution escalation.",
+      "requirements": [
+        {"evidence_id": "EV-IDR-PACKET", "label": "IDR packet with required documents", "description": "Timeline evidence, QPA comparison, and filing within the Act 252 window.", "kh_form": "KH Appeal & IDR Evidence Packet (PA_ACT_252_IDR track)"},
+        {"evidence_id": "EV-EOB", "label": "EOB / 835 remittance", "description": "Supports the disputed amount and network status.", "kh_form": "KH Case Intake Template (evidence.eob_or_835)"}
+      ]
+    },
+    "DENIAL_RATIONALE_INTEGRITY": {
+      "classification": "RATIONALE_INTEGRITY",
+      "scenario": "Denial lacks a formal rationale (vague placeholder or zero payment without code).",
+      "requirements": [
+        {"evidence_id": "EV-DENIAL", "label": "Denial notice with formal code", "description": "Payer must state an explicit CARC/RARC denial reason, not 'OTHER'/'N/A'.", "kh_form": "KH Dispute / Appeal Letter"},
+        {"evidence_id": "EV-EOB", "label": "EOB / 835 remittance", "description": "Documents allowed/paid and adjustment codes (CAS).", "kh_form": "KH Case Intake Template (evidence.eob_or_835)"}
+      ]
+    },
+    "PA_ZERO_PAYMENT": {
+      "classification": "ZERO_PAYMENT",
+      "scenario": "Allowed amount > 0 but paid = 0 without a formal denial code.",
+      "requirements": [
+        {"evidence_id": "EV-DENIAL", "label": "Formal denial/adjustment code", "description": "Zero payment must carry an explicit CARC code and rationale.", "kh_form": "KH Dispute / Appeal Letter"},
+        {"evidence_id": "EV-EOB", "label": "EOB / 835 remittance", "description": "Shows the zero-payment line and any CAS adjustment codes.", "kh_form": "KH Case Intake Template (evidence.eob_or_835)"}
+      ]
+    }
+  }
+}
