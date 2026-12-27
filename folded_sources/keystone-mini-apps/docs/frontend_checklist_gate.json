@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.0.0",
+  "project": "keystone-mini-apps",
+  "source": "https://frontendchecklist.io/rules",
+  "updated": "2026-12-27",
+  "policy": {
+    "release_blockers": ["critical", "high"],
+    "notes": "Pinned subset for Keystone mini apps (5 static HTML/CSS/JS mini apps). Critical/high block release. N/A requires justification."
+  },
+  "rules": [
+    {"id":"html.doctype","priority":"critical","status":"pass","evidence":["all 5 keystone-*/index.html files"]},
+    {"id":"html.charset","priority":"critical","status":"pass","evidence":["all 5 keystone-*/index.html files"]},
+    {"id":"html.viewport","priority":"critical","status":"pass","evidence":["all 5 keystone-*/index.html files"]},
+    {"id":"html.lang-attribute","priority":"high","status":"pass","evidence":["all 5 keystone-*/index.html files (lang=en)"]},
+    {"id":"html.title","priority":"high","status":"pass","evidence":["all 5 keystone-*/index.html files"]},
+    {"id":"accessibility.skip-navigation","priority":"high","status":"pass","evidence":["skip-link + #main-content target in all 5 apps"]},
+    {"id":"accessibility.keyboard-navigation","priority":"critical","status":"pass","evidence":["native controls/buttons/inputs used"]},
+    {"id":"accessibility.zoom-reflow","priority":"critical","status":"pass","evidence":["responsive viewport, no user-scalable=no"]},
+    {"id":"security.content-security-policy","priority":"high","status":"pass","evidence":["CSP meta in all 5 index.html files (self-only scripts/styles, no connect)"]},
+    {"id":"security.no-secrets","priority":"critical","status":"pass","evidence":["static mini apps; no embedded secrets"]},
+    {"id":"privacy.no-third-party-tracking","priority":"high","status":"pass","evidence":["no analytics/tracker scripts in app source; CSP connect-src none"]},
+    {"id":"security.sri","priority":"high","status":"n_a","justification":"No third-party external scripts/styles; local /_antigem/ui.css is same-origin platform asset."},
+    {"id":"testing.release-smoke","priority":"high","status":"pass","evidence":["scripts/audit_frontend_gates.py","scripts/check_frontend_checklist_gate.py","tests/test_frontend_checklist_gate.py"]}
+  ]
+}

@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Packet Inspector</title>
+  <link rel="stylesheet" href="/_antigem/ui.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <div class="ag-page">
+    <header class="ag-appbar">
+      <h1 class="ag-appbar-title">Packet Inspector</h1>
+      <div class="ag-appbar-actions">
+        <button class="ag-btn ag-btn-icon" id="clearBtn" aria-label="Clear imported files">✕</button>
+      </div>
+    </header>
+
+    <main id="main-content" tabindex="-1" class="ag-content">
+      <section class="ag-card ag-card-filled">
+        <div class="ag-card-title">Packet files</div>
+        <div class="ag-card-sub" id="filesSub">No files imported.</div>
+        <div class="ag-card-actions">
+          <button class="ag-btn ag-btn-tonal" id="importBtn">Import files</button>
+        </div>
+      </section>
+
+      <label class="ag-field">
+        <input class="ag-input" id="search" placeholder=" ">
+        <span class="ag-label">Filter records or tables</span>
+      </label>
+
+      <div id="fileList"></div>
+      <section class="ag-card ag-card-outlined hidden" id="detailCard">
+        <div class="ag-card-title" id="detailTitle"></div>
+        <div class="ag-card-sub" id="detailMeta"></div>
+        <div id="detailBody" class="detail-body"></div>
+        <div class="ag-card-actions">
+          <button class="ag-btn ag-btn-text" id="detailClose">Close</button>
+        </div>
+      </section>
+    </main>
+  </div>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

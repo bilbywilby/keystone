@@ -1,0 +1,191 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-12-18T14:00:00+00:00",
+  "pickup_for": "Keystone Health continued work",
+  "device": {
+    "model": "Pixel 10a",
+    "android": "17 (SDK 37)",
+    "adb": "loopback wireless debugging: adb connect 127.0.0.1:$(getprop service.adb.tcp.port); port is dynamic",
+    "android_sdk": "Resolved: sdk.dir=/data/user/0/ai.antigem/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/android-sdk (proot-distro Ubuntu 24.04 container); debug APK built successfully (11.7 MB, 36 actionable tasks)",
+    "container_sdk_from_termux": "/data/user/0/ai.antigem/files/usr/var/lib/proot-distro/containers/ubuntu/rootfs/root/android-sdk"
+  },
+  "repositories": [
+    {
+      "name": "keystone-health-ui",
+      "path": "/data/user/0/ai.antigem/files/home/keystone_health",
+      "remote": "https://github.com/bilbywilby/keystone-health-ui.git",
+      "branch": "main",
+      "head": "081b6b445f97ab70be2324c70deff72b3bf8d477",
+      "dirty": false
+    },
+    {
+      "name": "Keystone_Health",
+      "path": "/data/user/0/ai.antigem/files/home/Keystone_Health",
+      "remote": "https://github.com/bilbywilby/Keystone_Health.git",
+      "branch": "main",
+      "head": "e8d007fa71e261a2ad48cdfaf95663f22429b3b5",
+      "dirty": false
+    },
+    {
+      "name": "keystone-audit",
+      "path": "/data/user/0/ai.antigem/files/home/projects/keystone-audit",
+      "remote": "https://github.com/bilbywilby/keystone-audit.git",
+      "branch": "main",
+      "head": "302ef20f5f048adc2cdac9bf026c1dbd27c59be7",
+      "dirty": false
+    },
+    {
+      "name": "keystone-mini-apps",
+      "path": "/data/user/0/ai.antigem/files/home/projects/keystone-mini-apps",
+      "remote": "https://github.com/bilbywilby/keystone-mini-apps.git",
+      "branch": "main",
+      "head": "5cb146ea63ebe1f55d548f8ace165725722f03ce",
+      "dirty": false
+    },
+    {
+      "name": "fdroid-golden-repo",
+      "path": "/data/user/0/ai.antigem/files/home/projects/fdroid-golden-repo",
+      "remote": "https://github.com/bilbywilby/fdroid-golden-repo.git",
+      "branch": "main",
+      "head": "3088ff4308be64559ef9420bb7c1daaa6a7855ca",
+      "dirty": false
+    }
+  ],
+  "releases": [
+    {
+      "tag": "v1.0.0",
+      "prerelease": false,
+      "url": "https://github.com/bilbywilby/keystone-health-ui/releases/tag/v1.0.0",
+      "assets": [
+        {
+          "name": "keystone-health-v1.0.0-signed.apk",
+          "size": 50899715,
+          "digest": "sha256:f12ec12eddbe58a0b02a02c2c697d241e0345bda71d806b159101bd3ba4fe00b"
+        },
+        {
+          "name": "SHA256SUMS.txt",
+          "size": 100,
+          "digest": "sha256:8f6eaa9056bb375c3853b73b291195d4e01e656d4a5523c938cc1ed481cdbf01"
+        }
+      ]
+    },
+    {
+      "tag": "v1.0.1",
+      "prerelease": false,
+      "url": "https://github.com/bilbywilby/keystone-health-ui/releases/tag/v1.0.1",
+      "assets": [
+        {
+          "name": "keystone-health-v1.0.1-signed.apk",
+          "size": 50899715,
+          "digest": "sha256:77e90e49fdc2859368fdcebf66036c746f07ccca80af341df948f8c24e644efc"
+        },
+        {
+          "name": "SHA256SUMS.txt",
+          "size": 100,
+          "digest": "sha256:2e129428581c72265a0b9b3d3ba11beb40e0c4f0a07b343787c5bba5e50e9ca8"
+        }
+      ]
+    }
+  ],
+  "signing": {
+    "keystore": "/data/user/0/ai.antigem/files/home/keys/keystone-release.p12",
+    "alias": "keystone-release",
+    "certificate_sha256": "d00d5069aebac468d4cd54261ccbd7eec32bdb7e1992fb5d9f62eb324e387952",
+    "password_locations": [
+      "/data/user/0/ai.antigem/files/home/keystone_health/keystore.properties",
+      "/data/user/0/ai.antigem/files/home/.keys/keystore.properties"
+    ],
+    "warning": "BACK UP the keystore and password offline; without them the app can never be updated under the same identity.",
+    "gradle_env_vars": [
+      "KH_KS_STORE_FILE",
+      "KH_KS_STORE_PASS",
+      "KH_KS_KEY_ALIAS",
+      "KH_KS_KEY_PASS"
+    ]
+  },
+  "verification_gates": {
+    "python": "cd ~/keystone_health && bash mini_app/run_repro.sh  -> REPRO_OK",
+    "kotlin_standalone": "cd ~/keystone_health && bash run_kotlin_tests.sh -> All Kotlin suites passed",
+    "gradle_jvm": "cd ~/keystone_health && ./gradlew :app:testDebugUnitTest -> 15 tests (Ed25519 both provider paths, theme store)",
+    "gradle_build": "cd ~/keystone_health && ./gradlew :app:assembleDebug :app:assembleRelease",
+    "manifest": "cd ~/keystone_health && LC_ALL=C sha256sum -c MANIFEST.sha256 --quiet",
+    "instrumentation": "cd ~/keystone_health && ./gradlew :app:connectedDebugAndroidTest -> 25/28 passing",
+    "audit_engine": "cd ~/projects/keystone-audit && PYTHONPATH=src python3 -m unittest discover -s tests -> 105 tests OK; R012 GFE variance rule newly included"
+  },
+  "material3_addons": {
+    "entry_point": "AuditDestination.M3_ADDONS ('Add-ons' tab) -> KeystoneM3AddOnCatalog; AuditDestination.M3_RESEARCH_ADDONS ('Research' tab) -> KeystoneM3AddOnCatalogExtra",
+    "verified": "2026-12-18: ./gradlew :app:compileDebugKotlin --offline -> BUILD SUCCESSFUL; ./gradlew :app:assembleDebug --offline -> BUILD SUCCESSFUL (44 tasks, debug APK 57,366,504 bytes, sha256 80516cd0f241d8acec5d7c6dc401ae1ba3e90f66933fcaf230446fe3ab1ce664)",
+    "models": "ui/m3/KeystoneM3AddOnModels.kt (shared, UI-only models; no raw PII)",
+    "catalog": "ui/m3/KeystoneM3AddOnCatalog.kt (add-ons 1-20); ui/m3/KeystoneM3AddOnCatalogExtra.kt (add-ons 21-35)",
+    "items": [
+      {"id": 1, "name": "Comparative Analysis Split-Pane", "file": "KeystoneM3AddOns1.kt", "component": "BoxWithConstraints + OutlinedCard (adaptive Row/Column)"},
+      {"id": 2, "name": "Claim Dispute Wizard", "file": "KeystoneM3AddOns2.kt", "component": "LinearProgressIndicator + OutlinedCard + Button"},
+      {"id": 3, "name": "Evidence Vault", "file": "KeystoneM3AddOns3.kt", "component": "FilterChip + clickable OutlinedCard + IconButton"},
+      {"id": 4, "name": "PA Law Quick-Reference Search", "file": "KeystoneM3AddOns4.kt", "component": "OutlinedTextField + DropdownMenu + IconButton"},
+      {"id": 5, "name": "Accessibility-First Senior Mode", "file": "KeystoneM3AddOns5.kt", "component": "Switch + labelled Surface"},
+      {"id": 6, "name": "Appeal Letter Generator", "file": "KeystoneM3AddOns6.kt", "component": "OutlinedTextField + ExtendedFloatingActionButton"},
+      {"id": 7, "name": "Audit Lifecycle Timeline", "file": "KeystoneM3AddOns7.kt", "component": "Icon + Text + HorizontalDivider"},
+      {"id": 8, "name": "Insurance Hacks Feed", "file": "KeystoneM3AddOns8.kt", "component": "FilterChip + ElevatedCard + IconButton"},
+      {"id": 9, "name": "Privacy & Encryption Dashboard", "file": "KeystoneM3AddOns9.kt", "component": "OutlinedCard + ListItem + Switch"},
+      {"id": 10, "name": "Offline-First Sync Banner", "file": "KeystoneM3AddOns10.kt", "component": "Surface + Icon + Text + TextButton"},
+      {"id": 11, "name": "Dynamic Audit-State Theming", "file": "KeystoneM3AddOns11.kt", "component": "MaterialTheme colorScheme + AssistChip (text and icon status)"},
+      {"id": 12, "name": "Segmented Command Bar", "file": "KeystoneM3AddOns12.kt", "component": "SingleChoiceSegmentedButtonRow + SegmentedButton"},
+      {"id": 13, "name": "Bottom-Sheet Policy Explorer", "file": "KeystoneM3AddOns13.kt", "component": "ModalBottomSheet + OutlinedTextField"},
+      {"id": 14, "name": "Card-Embedded Linear Progress", "file": "KeystoneM3AddOns14.kt", "component": "Card + LinearProgressIndicator"},
+      {"id": 15, "name": "Navigation Rail for Foldables", "file": "KeystoneM3AddOns15.kt", "component": "NavigationRail + NavigationRailItem"},
+      {"id": 16, "name": "Context-Aware Extended FAB", "file": "KeystoneM3AddOns16.kt", "component": "ExtendedFloatingActionButton (label and icon both change)"},
+      {"id": 17, "name": "Research Library Drawer", "file": "KeystoneM3AddOns17.kt", "component": "ModalNavigationDrawer + ModalDrawerSheet + NavigationDrawerItem"},
+      {"id": 18, "name": "Research Filter Chips", "file": "KeystoneM3AddOns18.kt", "component": "FilterChip + AssistChip reset (check icon on active)"},
+      {"id": 19, "name": "Search Bar with Inline Suggestions", "file": "KeystoneM3AddOns19.kt", "component": "SearchBar + SearchBarDefaults.InputField + Card/ListItem"},
+      {"id": 20, "name": "Vertical Stepper Cards", "file": "KeystoneM3AddOns20.kt", "component": "OutlinedCard + Icon + Button (Done label, check icon)"},
+      {"id": 21, "name": "Source and Citation Drawer", "file": "KeystoneM3AddOns21.kt", "component": "ModalBottomSheet (source, published date, excerpt, full-document route)"},
+      {"id": 22, "name": "Policy Change Comparison", "file": "KeystoneM3AddOns22.kt", "component": "DatePickerDialog + adaptive Card columns (added/removed/changed labels)"},
+      {"id": 23, "name": "Plain-Language Policy Reader", "file": "KeystoneM3AddOns23.kt", "component": "Card + IconButton + TextButton (expandable supporting passage)"},
+      {"id": 24, "name": "What's Changed Alerts", "file": "KeystoneM3AddOns24.kt", "component": "BadgedBox + Badge + Snackbar (date and source of each update)"},
+      {"id": 25, "name": "Guided Coverage Research", "file": "KeystoneM3AddOns25.kt", "component": "SingleChoiceSegmentedButtonRow + RadioButton + LinearProgressIndicator"},
+      {"id": 26, "name": "Appeal and Review Checklist", "file": "KeystoneM3AddOns26.kt", "component": "Checkbox with written status and source-verified/user-entered labels"},
+      {"id": 27, "name": "Plan Comparison Workspace", "file": "KeystoneM3AddOns27.kt", "component": "BoxWithConstraints + FilterChip + Cards (not found vs not covered)"},
+      {"id": 28, "name": "Insurer and Plan-Year Filters", "file": "KeystoneM3AddOns28.kt", "component": "ExposedDropdownMenuBox + read-only OutlinedTextField"},
+      {"id": 29, "name": "Plain-Language Glossary", "file": "KeystoneM3AddOns29.kt", "component": "TooltipBox + RichTooltip (plain definition and full glossary route)"},
+      {"id": 30, "name": "Appeal Deadline Tracker", "file": "KeystoneM3AddOns30.kt", "component": "BadgedBox + DatePickerDialog (user-entered date only)"},
+      {"id": 31, "name": "Document Comparison Viewer", "file": "KeystoneM3AddOns31.kt", "component": "PrimaryTabRow + Tab"},
+      {"id": 32, "name": "Appeal Confirmation Dialog", "file": "KeystoneM3AddOns32.kt", "component": "BasicAlertDialog + Surface (irreversible-action summary)"},
+      {"id": 33, "name": "Accessibility Settings", "file": "KeystoneM3AddOns33.kt", "component": "Slider + Switch with written values"},
+      {"id": 34, "name": "Undo Delete Snackbar", "file": "KeystoneM3AddOns34.kt", "component": "Snackbar with Undo action"},
+      {"id": 35, "name": "Adaptive Home Dashboard", "file": "KeystoneM3AddOns35.kt", "component": "BoxWithConstraints + clickable Cards (phone column / tablet row)"},
+      {"id": 36, "name": "Research Results with Source Metadata", "file": "KeystoneM3AddOns36.kt", "component": "ListItem + AssistChip (source type and last-updated date; not found != not covered)"},
+      {"id": 37, "name": "Unverified Citation Dialog", "file": "KeystoneM3AddOns37.kt", "component": "BasicAlertDialog (states when source data is missing; no invented legal wording)"}
+    ],
+    "guardrails": "Status colors are always paired with written labels and icons; demo data is sample text only; no PII or legal conclusions are stored in UI models. Deadlines are user-entered or source-verified, never invented; 'not found' is distinct from 'not covered'. Carousel and PullToRefresh are not present in the cached Material 3 1.5.0 API and were intentionally skipped."
+  },
+  "claim_workflow": {
+    "sample_data": "Claim ledger starts empty. The empty state offers an explicit 'Load sample claims' button; ui/audit/SampleClaims.kt contains two clearly labelled SAMPLE- records with no real member data.",
+    "statute_action": "Tapping a statute chip opens UnverifiedCitationDialog, which states that no source date or full text is loaded locally and offers a route to the research library. No source, date, or legal wording is invented.",
+    "appeal_action": "Prep Appeal changes the scaffold destination to the Research tab (appeal checklist, deadline tracker, confirmation dialog). MainActivity now controls destination via destination/onDestinationChange parameters; existing default-parameter callers are unchanged.",
+    "limitation": "There is no verified claim import source yet, so real claims cannot enter the ledger. Do not present sample records as patient data."
+  },
+  "open_items": [
+    {
+      "id": "flaky-ui-tests",
+      "detail": "3 of 28 Compose instrumentation tests still fail intermittently with 'No compose hierarchies found' (KeystoneClearFiltersRestoresClaimsUiTest, KeystoneEmptyClaimFilterUiTest, MainActivityThemePersistenceTest). The host activity is confirmed launched; the device screen/keyguard state is the leading suspect. Keep the phone unlocked and awake during runs."
+    },
+    {
+      "id": "cross-repo-reconciliation",
+      "detail": "Blocked: ~/projects/keystone_health and ~/pa_health_repos/PA_Health_Folded_2026 are not on this device. Import with scripts/import_baseline_bundle.sh (bundle + sha256) and diff with scripts/reconcile_inventory.py against ~/projects/keystone-audit."
+    },
+    {
+      "id": "release-signing",
+      "detail": "Signed v1.0.0 and v1.0.1 with the local key; the APK is page-aligned via scripts/zipalign_arm64.py (no arm64 native zipalign exists)."
+    }
+  ],
+  "next_steps": [
+    "Keep the phone unlocked, then re-run ./gradlew :app:connectedDebugAndroidTest until 28/28.",
+    "Import the two baseline bundles and run scripts/reconcile_inventory.py.",
+    "Back up ~/keys/keystone-release.p12 and its password offline if not already done.",
+    "Validate the new R012 GFE variance rule: python3 -c 'from schema import ClaimRecord; from audit_engine import evaluate_claim; r = ClaimRecord.from_raw(..., gfe_variance=550.0); a = evaluate_claim(r); assert any(x.rule_id==\"R012\" for x in a.results)'",
+    "Debug APK rebuilt with all 37 M3 add-ons: ./gradlew :app:assembleDebug --offline -> 57,366,504 bytes (sha256 80516cd0…fe3ab1ce664)",
+    "Open the 'Add-ons' and 'Research' tabs to exercise both catalog screens; verify on a device with the phone unlocked before release.",
+    "In the Claims tab, tap 'Load sample claims', then a statute chip and 'Prep Appeal' to exercise the wired claim workflow.",
+    "Fix the invalid GitHub token in the 'origin' remote URL before pushing (currently ghp_ghp_TOKEN@github.com)."
+  ]
+}

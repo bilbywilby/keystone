@@ -1,0 +1,17 @@
+{
+  "schema_version": "1.0.0",
+  "source": "https://frontendchecklist.io/rules",
+  "max_js_bundle_bytes": 256000,
+  "max_css_bundle_bytes": 131072,
+  "require_csp_meta_or_header": true,
+  "forbidden_external_hosts": [
+    "google-analytics.com",
+    "googletagmanager.com",
+    "doubleclick.net",
+    "fonts.googleapis.com",
+    "fonts.gstatic.com",
+    "cdn.jsdelivr.net",
+    "unpkg.com",
+    "cdnjs.cloudflare.com"
+  ]
+}

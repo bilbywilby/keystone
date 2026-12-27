@@ -1,0 +1,38 @@
+name: frontend-checklist-gate
+
+on:
+  pull_request:
+  push:
+    branches: [main, master]
+
+permissions:
+  contents: read
+
+jobs:
+  gate:
+    name: Frontend checklist gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+
+      - name: Setup Python
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: "3.11"
+
+      - name: Check pinned frontend checklist gate
+        run: python3 scripts/check_frontend_checklist_gate.py --gate docs/frontend_checklist_gate.json --waivers config/waivers.json
+
+      - name: Audit mini app HTML gates
+        run: |
+          python3 scripts/audit_frontend_gates.py --config config/checklist_gates.json --asset-root . \
+            --html keystone-claim-check/index.html \
+            --html keystone-appeal-ready/index.html \
+            --html keystone-export-viewer/index.html \
+            --html keystone-packet-inspector/index.html \
+            --html keystone-rights-guide/index.html
+
+      - name: Run gate tests
+        run: python3 -m unittest tests.test_frontend_checklist_gate -v
