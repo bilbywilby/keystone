@@ -123,8 +123,23 @@ def check_json_payload(src: Path, redact_fn, write_redacted_json: bool) -> tuple
     return out.encode("utf-8"), sorted(map(str, blocked))
 
 
+def generate_deadline_ics_bytes(deadline_json: Path, repo_root: Path) -> bytes:
+    assert_safe_regular_file(deadline_json, "deadline_json")
+    radar = repo_root / "scripts" / "deadline_radar_ics.py"
+    assert_safe_regular_file(radar, "deadline_radar_ics")
+    with tempfile.TemporaryDirectory() as td:
+        out = Path(td) / "deadlines.ics"
+        cmd = [sys.executable, str(radar), "--input", str(deadline_json), "--out", str(out)]
+        proc = subprocess.run(cmd, capture_output=True, text=True, check=False, env={**os.environ, "PYTHONDONTWRITEBYTECODE": "1"})
+        if proc.returncode != 0:
+            detail = (proc.stderr or proc.stdout).strip().replace("\n", " | ")
+            raise PacketGateError(f"DEADLINE_ICS_FAILED:rc={proc.returncode}:{detail}")
+        return out.read_bytes()
+
+
 def bundle_packet(files: list[Path], out_dir: Path, references: Path | None, *, repo_root: Path | None = None,
-                  write_redacted_json: bool = False, labels: list[str] | None = None) -> dict[str, Any]:
+                  write_redacted_json: bool = False, labels: list[str] | None = None,
+                  deadline_json: Path | None = None) -> dict[str, Any]:
     if not files:
         raise PacketGateError("NO_INPUT_FILES")
     root = (repo_root or Path(__file__).resolve().parent.parent).resolve()
@@ -173,6 +188,9 @@ def bundle_packet(files: list[Path], out_dir: Path, references: Path | None, *, 
     if redaction_audit:
         staged["REDACTION_AUDIT.json"] = (json.dumps(redaction_audit, indent=2, sort_keys=True, ensure_ascii=False) + "\n").encode("utf-8")
 
+    if deadline_json is not None:
+        staged["deadlines.ics"] = generate_deadline_ics_bytes(deadline_json, root)
+
     os.makedirs(out_dir, mode=0o700, exist_ok=False)
     for name in sorted(staged.keys()):
         atomic_write_bytes(out_dir / name, staged[name], mode=0o600)
@@ -191,6 +209,7 @@ def main(argv=None) -> int:
     ap.add_argument("--references", default=None, help="REFERENCES.csv (required if any .md/.txt included)")
     ap.add_argument("--write-redacted-json", action="store_true", help="Write redacted JSON + REDACTION_AUDIT.json instead of failing on PII")
     ap.add_argument("--repo-root", default=None)
+    ap.add_argument("--deadline-json", default=None, help="Optional deadline JSON (pa_appeal_deadlines.py output) to export as deadlines.ics")
     args = ap.parse_args(argv)
 
     files = [Path(p) for p in (args.file or [])] + [Path(p) for p in (args.files or [])]
@@ -203,6 +222,7 @@ def main(argv=None) -> int:
             repo_root=Path(args.repo_root) if args.repo_root else None,
             write_redacted_json=args.write_redacted_json,
             labels=labels,
+            deadline_json=Path(args.deadline_json) if args.deadline_json else None,
         )
     except PacketGateError as e:
         print(f"GATE_FAILED: {e}", file=sys.stderr)
