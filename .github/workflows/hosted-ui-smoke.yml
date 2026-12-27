@@ -8,8 +8,11 @@ on:
       - "scripts/smoke_hosted_ui.py"
       - "tests/test_hosted_ui_build.py"
       - "tests/test_frontend_checklist_gate.py"
+      - "tests/test_audit_frontend_gates.py"
       - "docs/frontend_checklist_gate.json"
+      - "config/checklist_gates.json"
       - "scripts/check_frontend_checklist_gate.py"
+      - "scripts/audit_frontend_gates.py"
       - "tests/e2e/hosted_ui.spec.mjs"
       - "playwright.config.mjs"
       - ".github/workflows/hosted-ui-smoke.yml"
@@ -23,8 +26,11 @@ on:
       - "scripts/smoke_hosted_ui.py"
       - "tests/test_hosted_ui_build.py"
       - "tests/test_frontend_checklist_gate.py"
+      - "tests/test_audit_frontend_gates.py"
       - "docs/frontend_checklist_gate.json"
+      - "config/checklist_gates.json"
       - "scripts/check_frontend_checklist_gate.py"
+      - "scripts/audit_frontend_gates.py"
       - "tests/e2e/hosted_ui.spec.mjs"
       - "playwright.config.mjs"
       - ".github/workflows/hosted-ui-smoke.yml"
@@ -71,6 +77,12 @@ jobs:
           set -euo pipefail
           python3 scripts/check_frontend_checklist_gate.py --gate docs/frontend_checklist_gate.json
           python3 -m unittest tests.test_frontend_checklist_gate -v
+
+      - name: Audit frontend HTML gates
+        run: |
+          set -euo pipefail
+          python3 scripts/audit_frontend_gates.py --config config/checklist_gates.json --asset-root app --html app/index.html --html app/triage.html --html app/404.html
+          python3 -m unittest tests.test_audit_frontend_gates -v
 
       - name: Build hosted UI bundle without unsafe-inline
         run: |

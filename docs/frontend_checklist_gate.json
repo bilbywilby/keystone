@@ -4,43 +4,305 @@
   "source": "https://frontendchecklist.io/rules",
   "updated": "2026-12-27",
   "policy": {
-    "release_blockers": ["critical", "high"],
+    "release_blockers": [
+      "critical",
+      "high"
+    ],
     "notes": "Subset pinned for this repo's local/static health app (app/index.html, app/triage.html, app/sankey_delta.js, hosted dist build). Rules marked n_a require justification. No external assets/CDN/cookies by design."
   },
   "rules": [
-    {"id":"html.doctype","priority":"critical","status":"pass","evidence":["app/index.html","app/triage.html","app/404.html"]},
-    {"id":"html.charset","priority":"critical","status":"pass","evidence":["app/index.html","app/triage.html","app/404.html"]},
-    {"id":"html.viewport","priority":"critical","status":"pass","evidence":["app/index.html","app/triage.html","app/404.html"]},
-    {"id":"html.lang-attribute","priority":"high","status":"pass","evidence":["app/index.html","app/triage.html (dynamic EN/ES lang update)"]},
-    {"id":"html.title","priority":"high","status":"pass","evidence":["app/index.html","app/triage.html","app/404.html"]},
-    {"id":"html.meta-description","priority":"high","status":"pass","evidence":["app/index.html","app/triage.html","app/404.html"]},
-    {"id":"html.noscript","priority":"medium","status":"pass","evidence":["app/index.html","app/triage.html"]},
-    {"id":"html.semantic-elements","priority":"high","status":"pass","evidence":["app/index.html","app/triage.html"]},
-    {"id":"accessibility.skip-navigation","priority":"high","status":"pass","evidence":["app/index.html","app/triage.html"]},
-    {"id":"accessibility.form-labels","priority":"critical","status":"pass","evidence":["app/index.html file/paste labels","app/triage.html textarea label"]},
-    {"id":"accessibility.button-name","priority":"critical","status":"pass","evidence":["app/index.html","app/triage.html"]},
-    {"id":"accessibility.keyboard-navigation","priority":"critical","status":"pass","evidence":["native controls only; no positive tabindex"]},
-    {"id":"accessibility.focus-styles","priority":"high","status":"pass","evidence":["app/index.html :focus-visible","app/triage.html :focus-visible"]},
-    {"id":"accessibility.aria-live-regions","priority":"high","status":"pass","evidence":["status role=status aria-live=polite on both pages"]},
-    {"id":"accessibility.color-contrast","priority":"high","status":"pass","evidence":["high-contrast palettes; adjusted ok/warn colors"]},
-    {"id":"accessibility.reduced-motion","priority":"high","status":"pass","evidence":["prefers-reduced-motion media query on both pages"]},
-    {"id":"accessibility.text-resizing","priority":"high","status":"pass","evidence":["responsive layout, rem/px readable sizes, no disabled zoom"]},
-    {"id":"accessibility.zoom-reflow","priority":"critical","status":"pass","evidence":["responsive grid/cards; no fixed-width blocking layout; viewport allows zoom"]},
-    {"id":"accessibility.touch-targets","priority":"medium","status":"pass","evidence":["buttons/controls min 44-48px"]},
-    {"id":"security.content-security-policy","priority":"high","status":"pass","evidence":["file:// meta CSP in source; hosted build emits strict header CSP without unsafe-inline"]},
-    {"id":"security.mixed-content","priority":"high","status":"n_a","justification":"No external resources; local/offline static app. Hosted build also serves self-only assets."},
-    {"id":"security.https","priority":"critical","status":"n_a","justification":"Primary delivery is local file://; hosted mode must be served over HTTPS by deployer (documented)."},
-    {"id":"security.sri","priority":"high","status":"n_a","justification":"No third-party/external scripts or styles; all assets are same-origin/local."},
-    {"id":"security.no-secrets","priority":"critical","status":"pass","evidence":["static audit; no secrets/tokens in app source"]},
-    {"id":"privacy.no-third-party-tracking","priority":"high","status":"pass","evidence":["no analytics/cookies/external requests; CSP connect-src 'none'"]},
-    {"id":"privacy.data-minimisation","priority":"medium","status":"pass","evidence":["local-only processing; UI warns against SSN/full DOB/MRN in shared files"]},
-    {"id":"performance.no-render-blocking-external","priority":"high","status":"pass","evidence":["no external CSS/fonts/JS; local scripts only"]},
-    {"id":"performance.lazy-loading","priority":"high","status":"n_a","justification":"No images/iframes; money-flow SVG rendered on demand."},
-    {"id":"javascript.no-eval","priority":"critical","status":"pass","evidence":["static grep: no eval/Function constructor"]},
-    {"id":"javascript.error-handling","priority":"high","status":"pass","evidence":["JSON/file parse errors caught and surfaced in status UI"]},
-    {"id":"javascript.console-cleanup","priority":"medium","status":"pass","evidence":["no console statements in app source"]},
-    {"id":"images.alt-text","priority":"critical","status":"n_a","justification":"No raster images; SVG chart has role=img + aria-label/title/desc."},
-    {"id":"seo.indexing-policy","priority":"medium","status":"pass","evidence":["noindex,nofollow meta; robots.txt disallow for hosted build"]},
-    {"id":"testing.release-smoke","priority":"high","status":"pass","evidence":["tests/test_hosted_ui_build.py","tests/e2e/hosted_ui.spec.mjs","scripts/smoke_hosted_ui.py",".github/workflows/hosted-ui-smoke.yml"]}
+    {
+      "id": "html.doctype",
+      "priority": "critical",
+      "status": "pass",
+      "evidence": [
+        "app/index.html",
+        "app/triage.html",
+        "app/404.html"
+      ]
+    },
+    {
+      "id": "html.charset",
+      "priority": "critical",
+      "status": "pass",
+      "evidence": [
+        "app/index.html",
+        "app/triage.html",
+        "app/404.html"
+      ]
+    },
+    {
+      "id": "html.viewport",
+      "priority": "critical",
+      "status": "pass",
+      "evidence": [
+        "app/index.html",
+        "app/triage.html",
+        "app/404.html"
+      ]
+    },
+    {
+      "id": "html.lang-attribute",
+      "priority": "high",
+      "status": "pass",
+      "evidence": [
+        "app/index.html",
+        "app/triage.html (dynamic EN/ES lang update)"
+      ]
+    },
+    {
+      "id": "html.title",
+      "priority": "high",
+      "status": "pass",
+      "evidence": [
+        "app/index.html",
+        "app/triage.html",
+        "app/404.html"
+      ]
+    },
+    {
+      "id": "html.meta-description",
+      "priority": "high",
+      "status": "pass",
+      "evidence": [
+        "app/index.html",
+        "app/triage.html",
+        "app/404.html"
+      ]
+    },
+    {
+      "id": "html.noscript",
+      "priority": "medium",
+      "status": "pass",
+      "evidence": [
+        "app/index.html",
+        "app/triage.html"
+      ]
+    },
+    {
+      "id": "html.semantic-elements",
+      "priority": "high",
+      "status": "pass",
+      "evidence": [
+        "app/index.html",
+        "app/triage.html"
+      ]
+    },
+    {
+      "id": "accessibility.skip-navigation",
+      "priority": "high",
+      "status": "pass",
+      "evidence": [
+        "app/index.html",
+        "app/triage.html"
+      ]
+    },
+    {
+      "id": "accessibility.form-labels",
+      "priority": "critical",
+      "status": "pass",
+      "evidence": [
+        "app/index.html file/paste labels",
+        "app/triage.html textarea label"
+      ]
+    },
+    {
+      "id": "accessibility.button-name",
+      "priority": "critical",
+      "status": "pass",
+      "evidence": [
+        "app/index.html",
+        "app/triage.html"
+      ]
+    },
+    {
+      "id": "accessibility.keyboard-navigation",
+      "priority": "critical",
+      "status": "pass",
+      "evidence": [
+        "native controls only; no positive tabindex"
+      ]
+    },
+    {
+      "id": "accessibility.focus-styles",
+      "priority": "high",
+      "status": "pass",
+      "evidence": [
+        "app/index.html :focus-visible",
+        "app/triage.html :focus-visible"
+      ]
+    },
+    {
+      "id": "accessibility.aria-live-regions",
+      "priority": "high",
+      "status": "pass",
+      "evidence": [
+        "status role=status aria-live=polite on both pages"
+      ]
+    },
+    {
+      "id": "accessibility.color-contrast",
+      "priority": "high",
+      "status": "pass",
+      "evidence": [
+        "high-contrast palettes; adjusted ok/warn colors"
+      ]
+    },
+    {
+      "id": "accessibility.reduced-motion",
+      "priority": "high",
+      "status": "pass",
+      "evidence": [
+        "prefers-reduced-motion media query on both pages"
+      ]
+    },
+    {
+      "id": "accessibility.text-resizing",
+      "priority": "high",
+      "status": "pass",
+      "evidence": [
+        "responsive layout, rem/px readable sizes, no disabled zoom"
+      ]
+    },
+    {
+      "id": "accessibility.zoom-reflow",
+      "priority": "critical",
+      "status": "pass",
+      "evidence": [
+        "responsive grid/cards; no fixed-width blocking layout; viewport allows zoom"
+      ]
+    },
+    {
+      "id": "accessibility.touch-targets",
+      "priority": "medium",
+      "status": "pass",
+      "evidence": [
+        "buttons/controls min 44-48px"
+      ]
+    },
+    {
+      "id": "security.content-security-policy",
+      "priority": "high",
+      "status": "pass",
+      "evidence": [
+        "file:// meta CSP in source; hosted build emits strict header CSP without unsafe-inline"
+      ]
+    },
+    {
+      "id": "security.mixed-content",
+      "priority": "high",
+      "status": "n_a",
+      "justification": "No external resources; local/offline static app. Hosted build also serves self-only assets."
+    },
+    {
+      "id": "security.https",
+      "priority": "critical",
+      "status": "n_a",
+      "justification": "Primary delivery is local file://; hosted mode must be served over HTTPS by deployer (documented)."
+    },
+    {
+      "id": "security.sri",
+      "priority": "high",
+      "status": "n_a",
+      "justification": "No third-party/external scripts or styles; all assets are same-origin/local."
+    },
+    {
+      "id": "security.no-secrets",
+      "priority": "critical",
+      "status": "pass",
+      "evidence": [
+        "static audit; no secrets/tokens in app source"
+      ]
+    },
+    {
+      "id": "privacy.no-third-party-tracking",
+      "priority": "high",
+      "status": "pass",
+      "evidence": [
+        "no analytics/cookies/external requests; CSP connect-src 'none'"
+      ]
+    },
+    {
+      "id": "privacy.data-minimisation",
+      "priority": "medium",
+      "status": "pass",
+      "evidence": [
+        "local-only processing; UI warns against SSN/full DOB/MRN in shared files"
+      ]
+    },
+    {
+      "id": "performance.no-render-blocking-external",
+      "priority": "high",
+      "status": "pass",
+      "evidence": [
+        "no external CSS/fonts/JS; local scripts only"
+      ]
+    },
+    {
+      "id": "performance.lazy-loading",
+      "priority": "high",
+      "status": "n_a",
+      "justification": "No images/iframes; money-flow SVG rendered on demand."
+    },
+    {
+      "id": "javascript.no-eval",
+      "priority": "critical",
+      "status": "pass",
+      "evidence": [
+        "static grep: no eval/Function constructor"
+      ]
+    },
+    {
+      "id": "javascript.error-handling",
+      "priority": "high",
+      "status": "pass",
+      "evidence": [
+        "JSON/file parse errors caught and surfaced in status UI"
+      ]
+    },
+    {
+      "id": "javascript.console-cleanup",
+      "priority": "medium",
+      "status": "pass",
+      "evidence": [
+        "no console statements in app source"
+      ]
+    },
+    {
+      "id": "images.alt-text",
+      "priority": "critical",
+      "status": "n_a",
+      "justification": "No raster images; SVG chart has role=img + aria-label/title/desc."
+    },
+    {
+      "id": "seo.indexing-policy",
+      "priority": "medium",
+      "status": "pass",
+      "evidence": [
+        "noindex,nofollow meta; robots.txt disallow for hosted build"
+      ]
+    },
+    {
+      "id": "testing.release-smoke",
+      "priority": "high",
+      "status": "pass",
+      "evidence": [
+        "tests/test_hosted_ui_build.py",
+        "tests/test_audit_frontend_gates.py",
+        "tests/e2e/hosted_ui.spec.mjs",
+        "scripts/smoke_hosted_ui.py",
+        "scripts/audit_frontend_gates.py",
+        ".github/workflows/hosted-ui-smoke.yml"
+      ]
+    },
+    {
+      "id": "security.no-forbidden-trackers",
+      "priority": "critical",
+      "status": "pass",
+      "evidence": [
+        "scripts/audit_frontend_gates.py config/checklist_gates.json (forbidden host scan)",
+        "app source has no external URLs"
+      ]
+    }
   ]
 }

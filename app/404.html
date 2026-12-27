@@ -8,9 +8,12 @@
   <meta name="theme-color" content="#1f4b6e">
   <meta name="robots" content="noindex,nofollow">
   <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
   <title>Page not found — Keystone Health</title>
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
   <style>
+    .skip-link{position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden}
+    .skip-link:focus{position:static;width:auto;height:auto;display:inline-block;margin:8px 16px;padding:10px 14px;background:#fff;color:#1f4b6e;border:2px solid #0b6bcb;border-radius:6px;font-weight:700}
     :root { --bg:#f6f8fa; --ink:#222; --muted:#555; --brand:#1f4b6e; --brand-hover:#163a56; }
     *,*::before,*::after{box-sizing:border-box}
     body{margin:0;font-family:Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
@@ -25,7 +28,8 @@
   </style>
 </head>
 <body>
-  <main id="main-content">
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <main id="main-content" tabindex="-1">
     <div class="card">
       <h1>Page not found</h1>
       <p class="muted">This page doesn’t exist here. Keystone Health tools work locally and offline.</p>
