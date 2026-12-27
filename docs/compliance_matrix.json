@@ -8,8 +8,12 @@
       "authority": "42 Pa.C.S. § 5525(a)",
       "severity": "high",
       "status": "pass",
-      "evidence_paths": ["docs/FRONTEND_CHECKLIST_AUDIT.md"],
-      "test_ids": ["tests.test_deadline_ics_pipeline"],
+      "evidence_paths": [
+        "docs/FRONTEND_CHECKLIST_AUDIT.md"
+      ],
+      "test_ids": [
+        "tests.test_deadline_ics_pipeline"
+      ],
       "review_by": "2027-06-30"
     },
     {
@@ -17,8 +21,12 @@
       "authority": "45 C.F.R. Part 149",
       "severity": "critical",
       "status": "pass",
-      "evidence_paths": ["scripts/bundle_reviewer_packet.py"],
-      "test_ids": ["tests.test_bundle_reviewer_packet_gates"],
+      "evidence_paths": [
+        "scripts/bundle_reviewer_packet.py"
+      ],
+      "test_ids": [
+        "tests.test_bundle_reviewer_packet_gates"
+      ],
       "review_by": "2027-06-30"
     },
     {
@@ -26,8 +34,58 @@
       "authority": "frontendchecklist.io pinned subset (critical/high release blockers)",
       "severity": "high",
       "status": "pass",
-      "evidence_paths": ["docs/frontend_checklist_gate.json", "scripts/check_frontend_checklist_gate.py"],
-      "test_ids": ["tests.test_frontend_checklist_gate", "tests.test_audit_frontend_gates"],
+      "evidence_paths": [
+        "docs/frontend_checklist_gate.json",
+        "scripts/check_frontend_checklist_gate.py"
+      ],
+      "test_ids": [
+        "tests.test_frontend_checklist_gate",
+        "tests.test_audit_frontend_gates"
+      ],
+      "review_by": "2027-06-30"
+    },
+    {
+      "id": "REFERENCES-DRIFT-GATE",
+      "authority": "Internal: cited REF IDs must resolve to REFERENCES.csv",
+      "severity": "high",
+      "status": "pass",
+      "evidence_paths": [
+        "scripts/check_references_drift.py",
+        "Health/resources/REFERENCES.csv"
+      ],
+      "test_ids": [
+        "tests.test_references_drift"
+      ],
+      "review_by": "2027-06-30"
+    },
+    {
+      "id": "PII-REDACTION-GATE",
+      "authority": "Internal privacy: no raw PII in exports/packets",
+      "severity": "critical",
+      "status": "pass",
+      "evidence_paths": [
+        "Health/src/intake_redact.py",
+        "scripts/bundle_reviewer_packet.py"
+      ],
+      "test_ids": [
+        "tests.test_privacy_redteam_harness",
+        "tests.test_bundle_reviewer_packet_gates"
+      ],
+      "review_by": "2027-06-30"
+    },
+    {
+      "id": "EVIDENCE-CITATION-GATE",
+      "authority": "Internal: dispute letters require evidence citations",
+      "severity": "high",
+      "status": "pass",
+      "evidence_paths": [
+        "scripts/letter_linter.py",
+        "Health/resources/dispute_letter_template.md"
+      ],
+      "test_ids": [
+        "tests.test_letter_evidence_hardening",
+        "tests.test_letter_evidence_citations"
+      ],
       "review_by": "2027-06-30"
     }
   ]

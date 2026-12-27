@@ -3,7 +3,7 @@
 from __future__ import annotations
 import argparse, json, hashlib
 from pathlib import Path
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
 
 def esc(s):
     return str(s).replace('\\','\\\\').replace(';','\\;').replace(',','\\,').replace('\n','\\n')
@@ -21,7 +21,22 @@ def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument('--input', required=True, help='JSON file: {"events":[{"summary","date","description"?}]} or pa_appeal_deadlines output with deadlines')
     ap.add_argument('--out', required=True)
+    ap.add_argument('--reminder-days', default='7,3,1', help='Comma-separated days before due date for VALARM reminders (practical reminders, not legal advice). Use empty to disable.')
+    ap.add_argument('--mail-days', type=int, default=0, help='Optional practical mail-by reminder N days before due date (0 disables).')
     args = ap.parse_args(argv)
+
+    reminder_days = []
+    for part in str(args.reminder_days).split(','):
+        part = part.strip()
+        if not part:
+            continue
+        d = int(part)
+        if d < 0:
+            raise SystemExit('reminder-days must be >= 0')
+        reminder_days.append(d)
+    reminder_days = sorted(set(reminder_days), reverse=True)
+    if args.mail_days < 0:
+        raise SystemExit('mail-days must be >= 0')
     obj = json.loads(Path(args.input).read_text(encoding='utf-8'))
     events = []
     if isinstance(obj, dict) and isinstance(obj.get('events'), list):
@@ -42,9 +57,22 @@ def main(argv=None):
         summary = esc(e.get('summary','Deadline'))
         desc = esc(e.get('description',''))
         uid = hashlib.sha256((summary+date+desc).encode()).hexdigest()[:16] + '@keystone'
+        desc_full = desc
+        if args.mail_days:
+            try:
+                due_dt = datetime.strptime(date, '%Y%m%d').date()
+                mail_by = (due_dt - timedelta(days=args.mail_days)).isoformat()
+                mail_note = f'Practical mail-by reminder: {mail_by} ({args.mail_days} day(s) before due date; verify carrier rules).'
+                desc_full = (desc_full + '\n' + mail_note).strip() if desc_full else mail_note
+            except Exception:
+                pass
         lines += ['BEGIN:VEVENT', f'UID:{uid}', f'DTSTAMP:{datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")}', f'DTSTART;VALUE=DATE:{date}', f'SUMMARY:{summary}']
-        if desc:
-            lines.append(f'DESCRIPTION:{desc}')
+        if desc_full:
+            lines.append(f'DESCRIPTION:{esc(desc_full)}')
+        for d in reminder_days:
+            lines += ['BEGIN:VALARM', f'TRIGGER:-P{d}D', 'ACTION:DISPLAY', f'DESCRIPTION:Reminder: {summary}', 'END:VALARM']
+        if args.mail_days and args.mail_days not in reminder_days:
+            lines += ['BEGIN:VALARM', f'TRIGGER:-P{args.mail_days}D', 'ACTION:DISPLAY', f'DESCRIPTION:Mail-by reminder: {summary}', 'END:VALARM']
         lines.append('END:VEVENT')
     lines.append('END:VCALENDAR')
     Path(args.out).write_text('\r\n'.join(lines) + '\r\n', encoding='utf-8')
