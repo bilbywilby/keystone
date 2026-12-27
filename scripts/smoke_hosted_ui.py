@@ -41,7 +41,15 @@ def main() -> int:
     dist = args.dist
     errors: list[str] = []
 
-    required = [dist / "index.html", dist / "triage.html", dist / "csp-manifest.json", dist / "headers.caddy"]
+    required = [
+        dist / "index.html",
+        dist / "triage.html",
+        dist / "404.html",
+        dist / "favicon.svg",
+        dist / "robots.txt",
+        dist / "csp-manifest.json",
+        dist / "headers.caddy",
+    ]
     for p in required:
         if not p.is_file():
             errors.append(f"missing required file: {p}")
@@ -59,7 +67,7 @@ def main() -> int:
     if "'unsafe-inline'" in csp:
         errors.append("CSP must not contain 'unsafe-inline'")
 
-    for page in ["index.html", "triage.html"]:
+    for page in ["index.html", "triage.html", "404.html"]:
         html = (dist / page).read_text(encoding="utf-8")
         if STYLE_BLOCK_RE.search(html):
             errors.append(f"{page}: contains <style> block")

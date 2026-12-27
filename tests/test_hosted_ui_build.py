@@ -25,7 +25,10 @@ class HostedUiBuildTests(unittest.TestCase):
             self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
             self.assertTrue((out / "index.html").is_file())
             self.assertTrue((out / "triage.html").is_file())
+            self.assertTrue((out / "404.html").is_file())
             self.assertTrue((out / "sankey_delta.js").is_file())
+            self.assertTrue((out / "favicon.svg").is_file())
+            self.assertTrue((out / "robots.txt").is_file())
             self.assertTrue((out / "csp-manifest.json").is_file())
 
             manifest = json.loads((out / "csp-manifest.json").read_text(encoding="utf-8"))

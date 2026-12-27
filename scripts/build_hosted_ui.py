@@ -145,7 +145,7 @@ def main() -> int:
     parser.add_argument(
         "--pages",
         nargs="+",
-        default=["index.html", "triage.html"],
+        default=["index.html", "triage.html", "404.html"],
         help="HTML entrypoints inside --app-dir",
     )
     args = parser.parse_args()
@@ -201,6 +201,13 @@ def main() -> int:
         out_dir / "headers.caddy",
         f'header Content-Security-Policy "{csp_header}"\n'.encode("utf-8"),
     )
+
+    # Copy static assets that are safe to serve as-is.
+    for name in ["favicon.svg", "robots.txt"]:
+        src = app_dir / name
+        if src.is_file():
+            _assert_no_symlinks(src)
+            _atomic_write_bytes(out_dir / name, src.read_bytes())
     return 0
 
 

@@ -23,6 +23,13 @@ A simple local browser app for Peepaw & Meemaw. No internet needed. Your file st
 - Do not load files containing real SSN/full DOB/medical record numbers into shared environments.
 - This is not legal or medical advice.
 
+## Files
+- `index.html` — Easy Bill Checker (load/paste JSON, summary, money-flow chart, print/download/copy).
+- `triage.html` — Top 3 Blockers/Variances (JSON/JSONL, EN/ES toggle).
+- `sankey_delta.js` — local integer-cent money-flow SVG renderer (no dependencies).
+- `404.html` — simple not-found page for hosted deployments.
+- `favicon.svg` / `robots.txt` — static assets.
+
 ## Frontend quality notes
 - Semantic HTML with labels, skip link, visible focus, and live status updates.
 - `noscript` fallback, print styles, reduced-motion support, and strong color contrast.

@@ -223,6 +223,18 @@ test.describe('Hosted UI smoke & CSP checks', () => {
     expect(pageErrors, `Page errors:\n${pageErrors.join('\n')}`).toEqual([]);
   });
 
+  test('404.html: loads under strict CSP with navigation links', async ({ page }) => {
+    const pageErrors = [];
+    page.on('pageerror', (err) => pageErrors.push(err.message));
+
+    const response = await page.goto(`${BASE_URL}/404.html`, { waitUntil: 'domcontentloaded' });
+    expect(response?.status()).toBe(200);
+    await expect(page.getByRole('heading', { name: /page not found/i })).toBeVisible();
+    await expect(page.getByRole('link', { name: /open bill checker/i })).toBeVisible();
+    await expect(page.getByRole('link', { name: /open top 3 triage/i })).toBeVisible();
+    expect(pageErrors, `Page errors:\n${pageErrors.join('\n')}`).toEqual([]);
+  });
+
   test('file:// parity: index.html loads and example works with no page errors', async ({ page }) => {
     const pageErrors = [];
     page.on('pageerror', (err) => pageErrors.push(err.message));
