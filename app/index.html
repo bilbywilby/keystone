@@ -74,6 +74,7 @@
     .stat .k { font-size: 13px; color: var(--muted); }
     .stat .v { font-size: 20px; font-weight: bold; margin-top: 4px; word-break: break-word; }
     footer { font-size: 13px; color: var(--muted); padding: 8px 0; }
+    .money-flow { margin-top: 12px; overflow: auto; }
     a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible, summary:focus-visible {
       outline: 3px solid var(--focus); outline-offset: 2px;
     }
@@ -140,7 +141,7 @@
         <button id="copyBtn" type="button" class="secondary">Copy report</button>
       </div>
       <div id="summary" aria-live="polite"><p class="muted">No file loaded yet.</p></div>
-      <div id="moneyFlow" style="margin-top:12px;overflow:auto;" aria-label="Money flow diagram" hidden></div>
+      <div id="moneyFlow" class="money-flow" aria-label="Money flow diagram" hidden></div>
     </div>
 
     <div class="card">
@@ -395,20 +396,38 @@ document.getElementById('downloadBtn').addEventListener('click', () => {
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 });
+function setStatus(html, kind) {
+  const status = document.getElementById('status');
+  if (!status) return;
+  status.innerHTML = html;
+}
+async function copyTextToClipboard(text) {
+  if (window.isSecureContext && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+    await navigator.clipboard.writeText(text);
+    return;
+  }
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.setAttribute('readonly', '');
+  ta.style.position = 'absolute';
+  ta.style.left = '-9999px';
+  document.body.appendChild(ta);
+  try {
+    ta.select();
+    ta.setSelectionRange(0, text.length);
+    const ok = document.execCommand('copy');
+    if (!ok) throw new Error('copy command was not successful');
+  } finally {
+    ta.remove();
+  }
+}
 document.getElementById('copyBtn').addEventListener('click', async () => {
   const text = window.__lastReportMd || '# Plain-English Claim Report\n\nNo file loaded yet.\n';
-  const status = document.getElementById('status');
   try {
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      await navigator.clipboard.writeText(text);
-    } else {
-      const ta = document.createElement('textarea');
-      ta.value = text; ta.setAttribute('readonly',''); ta.style.position='absolute'; ta.style.left='-9999px';
-      document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
-    }
-    status.innerHTML = '<span class="ok">Report copied.</span> You can paste it into a message or note.';
+    await copyTextToClipboard(text);
+    setStatus('<span class="ok">Report copied.</span> You can paste it into a message or note.');
   } catch (err) {
-    status.innerHTML = '<span class="bad">Could not copy.</span> Try Download report instead.';
+    setStatus('<span class="bad">Could not copy.</span> Try Download report instead.');
   }
 });
 document.getElementById('loadPaste').addEventListener('click', () => {

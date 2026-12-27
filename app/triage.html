@@ -38,6 +38,8 @@
     .small { font-size:0.9rem; color:var(--muted); }
     .lang { margin-left:auto; }
     a { color: var(--accent); }
+    .back-link { text-decoration: none; display: inline-flex; align-items: center; }
+    .footer-note { margin-top: 16px; }
     a:focus-visible, button:focus-visible, textarea:focus-visible, .btn:focus-visible {
       outline: 3px solid var(--focus); outline-offset: 2px;
     }
@@ -68,7 +70,7 @@
   <div class="row">
     <button id="langBtn" type="button" class="secondary" aria-label="Toggle language between English and Spanish">EN / ES</button>
     <button id="loadSample" type="button" class="secondary">Load sample / Cargar ejemplo</button>
-    <a class="btn secondary" href="index.html" style="text-decoration:none;display:inline-flex;align-items:center;">Back / Volver</a>
+    <a class="btn secondary back-link" href="index.html">Back / Volver</a>
   </div>
   <label id="inputLabel" for="input">Paste JSON or JSONL</label>
   <textarea id="input" spellcheck="false" autocomplete="off" placeholder='{"unresolved_count":1,...} or JSONL lines'></textarea>
@@ -79,7 +81,7 @@
   <div id="status" class="small" role="status" aria-live="polite" aria-atomic="true"></div>
   <section aria-labelledby="blockersHdr"><h2 id="blockersHdr">Top 3 Blockers</h2><div id="blockers" class="cards"></div></section>
   <section aria-labelledby="variancesHdr"><h2 id="variancesHdr">Top 3 Variances</h2><div id="variances" class="cards"></div></section>
-  <p class="small" style="margin-top:16px;">Private and local: this page works offline and does not send your data anywhere. Not legal or medical advice.</p>
+  <p class="small footer-note">Private and local: this page works offline and does not send your data anywhere. Not legal or medical advice.</p>
 </main>
 <script>
 const I18N = {

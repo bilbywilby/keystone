@@ -82,9 +82,14 @@ This maps the Keystone Health frontend to relevant rules from [frontendchecklist
 | SRI for scripts | No external scripts; SRI N/A. |
 | Service worker/offline fallback page | Files already work offline locally; service worker would add complexity and origin constraints. |
 
+## Hosted strict-CSP build
+- `scripts/build_hosted_ui.py` externalizes inline CSS/JS from the file:// single-file sources into `dist/hosted/` (content-addressed assets), copies local script deps (e.g. `sankey_delta.js`), removes the CSP meta (HTTP header governs), and emits `csp-manifest.json` + `headers.caddy`.
+- `scripts/smoke_hosted_ui.py` performs static smoke checks: no inline scripts/styles/style attributes/event handlers, no CSP meta in hosted HTML, all referenced assets present, and CSP contains no `'unsafe-inline'`.
+- Hosted CSP (header): `default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`.
+
 ## Next frontend improvements (safe, high value)
 1. Add a tiny automated a11y smoke test (axe/pa11y) in CI for hosted builds.
 2. Add a web manifest + icons only if the app is packaged for installable/offline-PWA use.
-3. Externalize inline JS/CSS into files to allow a stricter CSP without `unsafe-inline` when hosted (keep a file://-compatible single-file build if needed).
+3. Add a browser-level Playwright smoke test (file:// + hosted static server) for “load example → paste JSON → copy/download/print” and assert no console/CSP violations.
 4. Add a sample fixture picker (local file list) for common cases to reduce user errors.
-5. Add automated Lighthouse/Playwright smoke checks for the static app (load example, paste JSON, print/download/copy flows).
+5. Add Subresource Integrity (SRI) hashes when hosted assets are versioned/published (build already emits SHA-256 hashes in `csp-manifest.json`).

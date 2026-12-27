@@ -27,4 +27,15 @@ A simple local browser app for Peepaw & Meemaw. No internet needed. Your file st
 - Semantic HTML with labels, skip link, visible focus, and live status updates.
 - `noscript` fallback, print styles, reduced-motion support, and strong color contrast.
 - Restrictive CSP meta (`default-src 'none'`) appropriate for a local file-based tool.
+- Clipboard copy uses secure-context `navigator.clipboard` when available and a safe fallback with status feedback.
 - See `docs/FRONTEND_CHECKLIST_AUDIT.md` for the rule-by-rule mapping.
+
+## Hosted build (strict CSP, no `unsafe-inline`)
+The single-file `app/index.html` / `app/triage.html` remain the file:// source of truth. For hosted deployments, generate an externalized bundle:
+
+```sh
+python3 scripts/build_hosted_ui.py --app-dir app --out-dir dist/hosted
+python3 scripts/smoke_hosted_ui.py --dist dist/hosted
+```
+
+Serve `dist/hosted/` with the CSP header from `dist/hosted/headers.caddy` (or equivalent). The hosted build removes inline scripts/styles and the CSP meta so HTTP headers govern.
