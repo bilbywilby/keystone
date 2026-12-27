@@ -168,12 +168,17 @@ def validate_matrix(
     return len(errors) == 0, errors, digest
 
 
+def _sha256_file(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Validate compliance matrix and check CI drift.")
     parser.add_argument("--repo-root", default=".")
     parser.add_argument("--matrix", default="docs/compliance_matrix.json")
     parser.add_argument("--schema", default="docs/compliance_matrix.schema.json")
     parser.add_argument("--baseline", default="config/compliance_matrix.baseline.json")
+    parser.add_argument("--references", default="Health/resources/REFERENCES.csv")
     parser.add_argument("--write-baseline", action="store_true")
     args = parser.parse_args()
 
@@ -188,14 +193,34 @@ def main() -> int:
         schema_path=schema_path,
         baseline_path=None if args.write_baseline else baseline_path,
     )
+    refs_path = repo_root / args.references
+    refs_sha = ""
+    if refs_path.exists() and refs_path.is_file() and not refs_path.is_symlink():
+        refs_sha = _sha256_file(refs_path)
+    elif args.references:
+        errors.append(f"missing or symlinked references: {refs_path}")
+        ok = False
+
     if args.write_baseline and baseline_path is not None:
         baseline_path.parent.mkdir(parents=True, exist_ok=True)
-        payload = {"matrix": args.matrix, "controls_sha256": digest}
+        payload = {"matrix": args.matrix, "controls_sha256": digest, "references_sha256": refs_sha}
         baseline_path.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-        print(json.dumps({"ok": ok, "baseline": args.baseline, "controls_sha256": digest, "errors": errors}, ensure_ascii=False))
+        print(json.dumps({"ok": ok, "baseline": args.baseline, "controls_sha256": digest, "references_sha256": refs_sha, "errors": errors}, ensure_ascii=False))
         return 0 if ok else 1
 
-    print(json.dumps({"ok": ok, "controls_sha256": digest, "errors": errors}, ensure_ascii=False))
+    # verify references hash against baseline when present
+    if baseline_path is not None and baseline_path.is_file():
+        try:
+            baseline = json.loads(baseline_path.read_text(encoding="utf-8"))
+            expected_refs = str(baseline.get("references_sha256", "")).strip()
+            if expected_refs and refs_sha and expected_refs != refs_sha:
+                errors.append(f"references drift detected: expected={expected_refs} actual={refs_sha}")
+                ok = False
+        except Exception as exc:
+            errors.append(f"invalid baseline JSON while checking references: {exc}")
+            ok = False
+
+    print(json.dumps({"ok": ok, "controls_sha256": digest, "references_sha256": refs_sha, "errors": errors}, ensure_ascii=False))
     return 0 if ok else 1
 
 

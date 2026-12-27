@@ -1,0 +1,82 @@
+#!/usr/bin/env python3
+"""One-command deterministic audit report (stdlib-only)."""
+from __future__ import annotations
+
+import argparse
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+
+def run(cmd: list[str]) -> dict:
+    p = subprocess.run(cmd, capture_output=True, text=True)
+    if p.returncode != 0:
+        raise SystemExit((p.stderr or p.stdout).strip())
+    # last json line/object
+    txt = (p.stdout or "").strip()
+    for line in reversed(txt.splitlines()):
+        line = line.strip()
+        if line.startswith("{") and line.endswith("}"):
+            return json.loads(line)
+    return json.loads(txt)
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--input", required=True, help="Sanitized claims JSON")
+    ap.add_argument("--out-json", required=True)
+    ap.add_argument("--out-md", required=True)
+    ap.add_argument("--benchmarks", help="Optional benchmark CSV for rate overlay")
+    ap.add_argument("--k", type=int, default=11)
+    args = ap.parse_args(argv)
+
+    root = Path(__file__).resolve().parents[1]
+    tmp = Path(args.out_json).resolve().parent
+    tmp.mkdir(parents=True, exist_ok=True)
+    denial_out = tmp / ".denial_radar.tmp.json"
+    var_out = tmp / ".variance.tmp.json"
+    kanon_out = tmp / ".kanon.tmp.json"
+    overlay_out = tmp / ".overlay.tmp.json"
+
+    denial = run([sys.executable, str(root/"scripts/denial_pattern_radar.py"), "--input", args.input, "--out", str(denial_out)])
+    variance = run([sys.executable, str(root/"scripts/variance_heatmap.py"), "--input", args.input, "--out", str(var_out)])
+    kanon = run([sys.executable, str(root/"scripts/k_anonymity_aggregate.py"), "--input", args.input, "--out", str(kanon_out), "--k", str(args.k)])
+    overlay = None
+    if args.benchmarks:
+        overlay = run([sys.executable, str(root/"scripts/rate_benchmark_overlay.py"), "--input", args.input, "--benchmarks", args.benchmarks, "--out", str(overlay_out)])
+
+    report = {
+        "ok": True,
+        "input": args.input,
+        "denial_radar": json.loads(denial_out.read_text()),
+        "variance_heatmap": json.loads(var_out.read_text()),
+        "k_anonymity": json.loads(kanon_out.read_text()),
+        "rate_benchmark_overlay": json.loads(overlay_out.read_text()) if args.benchmarks and overlay_out.exists() else None,
+    }
+    Path(args.out_json).write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+    md = []
+    md.append("# Keystone Audit Report\n")
+    md.append(f"- Input: `{args.input}`")
+    md.append(f"- Rows: {report['denial_radar'].get('input_rows')}")
+    md.append(f"- Denied rows: {report['denial_radar'].get('denied_rows')}")
+    md.append(f"- Denial rate: {report['denial_radar'].get('denial_rate')}")
+    md.append(f"- Variance groups: {report['variance_heatmap'].get('groups')}")
+    md.append(f"- k-anonymity groups: {report['k_anonymity'].get('groups')} (suppressed={report['k_anonymity'].get('suppressed_groups')}, k={report['k_anonymity'].get('k')})")
+    if report["rate_benchmark_overlay"]:
+        md.append(f"- Benchmark matched rows: {report['rate_benchmark_overlay'].get('matched_rows')}/{report['rate_benchmark_overlay'].get('input_rows')}")
+    md.append("\n## Top CARC codes\n")
+    for row in report["denial_radar"].get("top_carc", [])[:10]:
+        md.append(f"- `{row['code']}` count={row['count']} denied={row['denied_count']} amount_sum={row['amount_sum']}")
+    Path(args.out_md).write_text("\n".join(md) + "\n", encoding="utf-8")
+
+    for p in [denial_out, var_out, kanon_out, overlay_out]:
+        if p.exists():
+            p.unlink()
+    print(json.dumps({"ok": True, "out_json": args.out_json, "out_md": args.out_md}, ensure_ascii=False))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
