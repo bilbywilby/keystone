@@ -60,3 +60,28 @@ python3 -m unittest tests.test_bundle_reviewer_packet tests.test_bundle_reviewer
 - Pre-existing unrelated dirty/untracked files left untouched: `.gitignore`, `Health/tests/test_synthetic_lab.py`, `docs/QUICK_REFERENCE.md`, `Health/src/benchmark_guard.py`, `repro_audit_summary.json`, `scripts/repro_audit.sh`, `scripts/sanitize_eob.py.bak`, `synthetic_*.json`, `synthetic_lab_hash.txt`.
 - Pre-existing unrelated test issue: `tests/test_check_mirror_preflight.py` has `SyntaxError: unterminated f-string literal`.
 - Environment: local Termux-like Linux; prefer `$TMPDIR` / `/data/user/0/ai.antigem/files/usr/tmp/opencode` for temp files.
+
+## Continuation (same session)
+- `ff8abab` #6 rate-benchmark overlay script + test.
+- `561a2f2` Folded 19 bilbywilby health-insurance repo snapshots into `folded_sources/` (no .git dirs).
+- `2acf196` Added `folded_sources/README.md`.
+- `68d5a23` Cleaned dirty files; fixed .gitignore; restored bad doc/test edits; added `Health/src/benchmark_guard.py` + `tests/test_benchmark_guard.py` + `scripts/repro_audit.sh`.
+- `a5309d7` REFERENCES drift gate + compliance CI wiring; deadline ICS VALARM/mail-by reminders; `scripts/reviewer_packet_onecmd.sh`; `scripts/benchmark_guard_check.py`.
+- `637622e` Deterministic ICS `--dtstamp`; `scripts/make_reviewer_packet.py`.
+- `5c3896b` #1 rule compiler (`Health/src/rule_compiler.py`, `scripts/statute_rule_eval.py`); #4 `scripts/audit_report.py`; REFERENCES.csv SHA-256 pinned in compliance baseline.
+- `169c01c` Wildcard scaffolds: audit diff, gate telemetry aggregator, claim fuzz harness, outlier detector (MAD/IQR), 501(r)/ECA timeline sentinel, dispute packet compiler, policy snapshot bisect, CARC/statute graph, counterfactual repricer, benefit-bunching optimizer (+ tests for diff/fuzz).
+- `ea64b1b` Added `tests/test_new_scaffolds.py` (5 tests).
+- `c02a9b6` Wired outlier detection into `scripts/audit_report.py`.
+
+## Other repos pushed
+- `bilbywilby/keystone-mini-apps` `2bbeb7b` (frontend gate + 5 mini app hardening).
+- `bilbywilby/keystone-audit` `48f417e` (ported aggregation scripts/tests).
+- `bilbywilby/Keystone_Health_downloadable_files` `00c3d6e` (gate + portal hardening + CDN/SRI waivers).
+- `bilbywilby/Pennsylvania_Health_Insurance_2026` `4072b54` (lightweight gate).
+- `bilbywilby/keystone_health_beta` `1b0bd64` (lightweight gate).
+- `bilbywilby/keystone-health-advocate-pa-medical-rights-wiki-forensic-tool` `e9a510b` (lightweight gate).
+- `bilbywilby/keystone-health-ui` `d046487` (SAF export scaffold + tests).
+
+## Verification (latest pass)
+- `python3 -m unittest tests.test_new_scaffolds tests.test_audit_report_diff tests.test_claim_fuzz_harness tests.test_audit_report tests.test_rule_compiler tests.test_compliance_matrix_gate tests.test_references_drift -v` (pass)
+- Working tree clean after commits.

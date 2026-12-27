@@ -40,6 +40,10 @@ class ComplianceMatrixGateTests(unittest.TestCase):
     def test_valid_and_drift_detection(self) -> None:
         repo = self._make_repo()
         # write baseline first (fail-closed requires baseline)
+        # create minimal REFERENCES.csv for drift pin
+        refs = repo / 'Health' / 'resources'
+        refs.mkdir(parents=True)
+        (refs / 'REFERENCES.csv').write_text('ref_id,title,canonical_url_or_doc,version_date_or_access_date,owner,notes\nREF-1,T,,,o,n\n', encoding='utf-8')
         r0 = subprocess.run([sys.executable, str(SCRIPT), "--repo-root", str(repo), "--write-baseline"], capture_output=True, text=True)
         self.assertEqual(r0.returncode, 0, r0.stdout + r0.stderr)
         obj0 = json.loads(r0.stdout)
