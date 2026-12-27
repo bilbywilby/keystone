@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0.0",
+  "kind": "mutation_gauntlet_mutations",
+  "resource": "mutation_gauntlet_mutations",
+  "version": "1.0.0",
+  "disclaimer": "Deterministic test mutations for the mutation gauntlet; not real claim data.",
+  "mutations": [
+    {
+      "mutation_id": "EXP-2023-001-ML:date_shift:+30",
+      "mutation_type": "date_shift",
+      "target": "service_date",
+      "value": 30,
+      "applies_to": "EXP-2023-001-ML"
+    },
+    {
+      "mutation_id": "EXP-2023-001-ML:modifier_change:line1->25",
+      "mutation_type": "modifier_change",
+      "target": "line:1",
+      "value": "25",
+      "applies_to": "EXP-2023-001-ML"
+    },
+    {
+      "mutation_id": "NSA-2023-017-ML:unit_change:line1->3",
+      "mutation_type": "unit_change",
+      "target": "line:1",
+      "value": 3,
+      "applies_to": "NSA-2023-017-ML"
+    },
+    {
+      "mutation_id": "501R-2023-042-ML:cob_reorder",
+      "mutation_type": "cob_reorder",
+      "target": "cob_loop_2430",
+      "value": null,
+      "applies_to": "501R-2023-042-ML"
+    },
+    {
+      "mutation_id": "501R-2023-042-ML:amount_scale:1.0",
+      "mutation_type": "amount_scale",
+      "target": "all_amounts",
+      "value": 1.0,
+      "applies_to": "501R-2023-042-ML"
+    },
+    {
+      "mutation_id": "NSA-2023-017-ML:amount_scale:2.0",
+      "mutation_type": "amount_scale",
+      "target": "all_amounts",
+      "value": 2.0,
+      "applies_to": "NSA-2023-017-ML"
+    }
+  ]
+}

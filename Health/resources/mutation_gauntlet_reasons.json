@@ -1,0 +1,14 @@
+{
+  "schema_version": "1.0.0",
+  "kind": "mutation_gauntlet_reasons",
+  "resource": "mutation_gauntlet_reasons",
+  "version": "1.0.0",
+  "disclaimer": "Human reasons for allowed mutation-gauntlet verdict changes; not real claim data.",
+  "reasons": {
+    "EXP-2023-001-ML:date_shift:+30": "Service date shifted forward 30 days; the PA 4-year SOL window months adjust accordingly. Expected, not a regression — the claim remains within the SOL window.",
+    "EXP-2023-001-ML:modifier_change:line1->25": "Modifier on line 1 changed from 26 to 25; the claim fingerprint changes but no new violation class appears. Expected — exercises the modifier-mutation path.",
+    "NSA-2023-017-ML:unit_change:line1->3": "Units on line 1 changed from 1 to 3; the claim fingerprint changes but no new violation class appears. Expected — exercises the unit-mutation path.",
+    "501R-2023-042-ML:cob_reorder": "COB loop primary/secondary paid values swapped to simulate a reversed crossover; fingerprint changes but no new violation class appears. Expected — exercises the COB-reorder path.",
+    "NSA-2023-017-ML:amount_scale:2.0": "Billed/allowed/paid amounts doubled; claim fingerprint changes but no new violation class appears. Expected — exercises the amount-scaling path."
+  }
+}
