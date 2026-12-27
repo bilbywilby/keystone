@@ -1,0 +1,43 @@
+name: compliance-matrix-gate
+
+on:
+  pull_request:
+    paths:
+      - "docs/compliance_matrix.json"
+      - "docs/compliance_matrix.schema.json"
+      - "config/compliance_matrix.baseline.json"
+      - "scripts/check_compliance_matrix.py"
+      - "tests/test_compliance_matrix_gate.py"
+      - ".github/workflows/compliance-matrix-gate.yml"
+  push:
+    branches: [main, master]
+    paths:
+      - "docs/compliance_matrix.json"
+      - "docs/compliance_matrix.schema.json"
+      - "config/compliance_matrix.baseline.json"
+      - "scripts/check_compliance_matrix.py"
+      - "tests/test_compliance_matrix_gate.py"
+      - ".github/workflows/compliance-matrix-gate.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  matrix-gate:
+    name: Compliance matrix drift gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+
+      - name: Setup Python
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: "3.11"
+
+      - name: Validate compliance matrix and drift baseline
+        run: python3 scripts/check_compliance_matrix.py --repo-root .
+
+      - name: Run compliance matrix unit tests
+        run: python3 -m unittest tests.test_compliance_matrix_gate -v
