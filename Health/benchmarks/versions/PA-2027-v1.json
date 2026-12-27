@@ -1,0 +1,14 @@
+{
+  "version_id": "PA-2027-v1",
+  "effective_start": "2024-01-01",
+  "effective_end": null,
+  "pa_sol_start_date": "2020-01-01",
+  "fdcpa_track_a_enabled": true,
+  "fceua_track_b_enabled": true,
+  "nsa_max_cost_share_pct": 20.0,
+  "nsa_max_cost_share_out_pct": 40.0,
+  "fifty_one_r_eca_start": "2010-03-23",
+  "fifty_one_r_eca_end": null,
+  "mpfs_allowed_factor_in_network": 0.85,
+  "mpfs_allowed_factor_out_network": 0.65
+}

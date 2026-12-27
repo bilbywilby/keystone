@@ -1,0 +1,14 @@
+{
+  "version_id": "PA-2022-v1",
+  "effective_start": "2022-01-01",
+  "effective_end": "2023-12-31",
+  "pa_sol_start_date": "2020-01-01",
+  "fdcpa_track_a_enabled": true,
+  "fceua_track_b_enabled": true,
+  "nsa_max_cost_share_pct": 15.0,
+  "nsa_max_cost_share_out_pct": 30.0,
+  "fifty_one_r_eca_start": "2010-03-23",
+  "fifty_one_r_eca_end": null,
+  "mpfs_allowed_factor_in_network": 0.80,
+  "mpfs_allowed_factor_out_network": 0.60
+}

@@ -39,7 +39,7 @@ import subprocess
 from dataclasses import dataclass, field
 from datetime import date, datetime
 from pathlib import Path
-from typing import Any, Dict, List, NamedTuple, Optional
+from typing import Any, Dict, List, NamedTuple, Optional, Tuple
 
 from src.schema import ClaimRecord, sanitize_claims_json, VAGUE_DENIAL_REASONS
 
@@ -49,7 +49,17 @@ from src.schema import ClaimRecord, sanitize_claims_json, VAGUE_DENIAL_REASONS
 
 
 class RuleBenchmark(NamedTuple):
-    """Static rule parameters loaded from a JSON benchmark file."""
+    """Static rule parameters loaded from a JSON benchmark file.
+
+    Versioning fields (added for the time-machine feature, Item 2):
+      - version_id: stable label for this rule/rate revision
+      - effective_start: first date this benchmark is in force (None = from the beginning)
+      - effective_end: last date this benchmark is in force (None = permanent/no sunset)
+
+    A claim is audited under the benchmark whose [effective_start, effective_end]
+    window contains the claim's service_date.  This prevents evaluating historical
+    claims against current-quarter rates (temporal/versioning blindness).
+    """
 
     pa_sol_start_date: date          # DATE from which the 4-year SOL clock starts
     fdcpa_track_a_enabled: bool
@@ -60,6 +70,9 @@ class RuleBenchmark(NamedTuple):
     fifty_one_r_eca_end: Optional[date] # End date or None = permanent
     mpfs_allowed_factor_in_network: float   # Multiplying factor for in-network allowed
     mpfs_allowed_factor_out_network: float  # Multiplying factor for out-of-network allowed
+    version_id: str = "1.0"                  # rule/rate revision label
+    effective_start: Optional[date] = None   # None = applicable from the beginning
+    effective_end: Optional[date] = None     # None = permanent/no sunset
 
 
 # ---------------------------------------------------------------------------
@@ -509,6 +522,9 @@ class AuditEngine:
 DEFAULT_BENCHMARK_PATH = Path(__file__).parent.parent / "benchmarks" / "default.json"
 
 INITIAL_RULE_BENCHMARK: RuleBenchmark = RuleBenchmark(
+    version_id="PA-2027-v1",
+    effective_start=None,
+    effective_end=None,
     pa_sol_start_date=date(2020, 1, 1),          # SOL starts at DOS for claims post-2020
     fdcpa_track_a_enabled=True,
     fceua_track_b_enabled=True,
@@ -525,6 +541,9 @@ def load_benchmark(path: Path | str | None = None) -> RuleBenchmark:
     """Load a RuleBenchmark from a JSON file, falling back to defaults.
 
     Expected JSON keys (all optional, defaults applied for missing):
+      version_id (str)
+      effective_start (str, YYYY-MM-DD or null)
+      effective_end (str, YYYY-MM-DD or null)
       pa_sol_start_date (str, YYYY-MM-DD)
       fdcpa_track_a_enabled (bool)
       fceua_track_b_enabled (bool)
@@ -540,31 +559,153 @@ def load_benchmark(path: Path | str | None = None) -> RuleBenchmark:
         return INITIAL_RULE_BENCHMARK
     data = json.loads(target.read_text(encoding="utf-8"))
     # Parse dates
-    def _parse_date_key(d: Any) -> date:
+    def _parse_date_key(d: Any) -> Optional[date]:
+        if d is None:
+            return None
         if isinstance(d, date):
             return d
         if isinstance(d, str):
             try:
                 return datetime.strptime(d, "%Y-%m-%d").date()
             except ValueError:
-                return INITIAL_RULE_BENCHMARK.pa_sol_start_date
-        return INITIAL_RULE_BENCHMARK.pa_sol_start_date
+                return None
+        return None
+
+    def _parse_required_date_key(d: Any) -> date:
+        parsed = _parse_date_key(d)
+        if parsed is None:
+            return INITIAL_RULE_BENCHMARK.pa_sol_start_date
+        return parsed
 
     return RuleBenchmark(
-        pa_sol_start_date=_parse_date_key(data.get("pa_sol_start_date")),
+        version_id=str(data.get("version_id", INITIAL_RULE_BENCHMARK.version_id)),
+        effective_start=_parse_date_key(data.get("effective_start")),
+        effective_end=_parse_date_key(data.get("effective_end")),
+        pa_sol_start_date=_parse_required_date_key(data.get("pa_sol_start_date")),
         fdcpa_track_a_enabled=data.get("fdcpa_track_a_enabled", True),
         fceua_track_b_enabled=data.get("fceua_track_b_enabled", True),
         nsa_max_cost_share_pct=float(data.get("nsa_max_cost_share_pct", 20.0)),
         nsa_max_cost_share_out_pct=float(data.get("nsa_max_cost_share_out_pct", 40.0)),
-        fifty_one_r_eca_start=_parse_date_key(data.get("fifty_one_r_eca_start")),
-        fifty_one_r_eca_end=None
-        if data.get("fifty_one_r_eca_end") is None
-        else _parse_date_key(data.get("fifty_one_r_eca_end")),
+        fifty_one_r_eca_start=_parse_required_date_key(data.get("fifty_one_r_eca_start")),
+        fifty_one_r_eca_end=_parse_date_key(data.get("fifty_one_r_eca_end")),
         mpfs_allowed_factor_in_network=float(data.get("mpfs_allowed_factor_in_network", 0.85)),
         mpfs_allowed_factor_out_network=float(
             data.get("mpfs_allowed_factor_out_network", 0.65)
         ),
     )
+
+
+# ---------------------------------------------------------------------------
+# Versioned benchmark loading & selection (time-machine support, Item 2)
+# ---------------------------------------------------------------------------
+
+
+def load_benchmark_versions(dir_path: Path | str) -> List[RuleBenchmark]:
+    """Load every *.json benchmark in a directory as a versioned RuleBenchmark.
+
+    Each file is expected to carry a ``version_id`` plus optional
+    ``effective_start``/``effective_end`` windows (see ``load_benchmark``).
+    Returns benchmarks sorted by effective_start (None-first), so the caller
+    can pick the revision in force on a given service_date.
+    """
+    directory = Path(dir_path)
+    versions: List[RuleBenchmark] = []
+    if not directory.is_dir():
+        return versions
+    for path in sorted(directory.glob("*.json")):
+        try:
+            versions.append(load_benchmark(path))
+        except (json.JSONDecodeError, OSError, ValueError):
+            # Skip malformed version files rather than failing the whole directory.
+            continue
+    # Stable sort: benchmarks with no effective_start first, then by date.
+    versions.sort(key=lambda b: (b.effective_start is None, b.effective_start or date.min))
+    return versions
+
+
+def select_benchmark(
+    versions: List[RuleBenchmark], service_date: date
+) -> RuleBenchmark:
+    """Pick the benchmark revision in force on ``service_date``.
+
+    Selection rules:
+      - A benchmark matches if effective_start <= service_date and
+        (effective_end is None or service_date <= effective_end).
+      - Among matches, the one with the latest effective_start wins (most
+        specific revision).
+      - If nothing matches, fall back to the benchmark with no effective
+        window (effective_start is None and effective_end is None), then to
+        the last-listed version.
+    """
+    if not versions:
+        return INITIAL_RULE_BENCHMARK
+
+    matches = [
+        b
+        for b in versions
+        if (b.effective_start is None or b.effective_start <= service_date)
+        and (b.effective_end is None or service_date <= b.effective_end)
+    ]
+    if matches:
+        # Most specific = latest effective_start; None-treated-as-earliest.
+        return max(matches, key=lambda b: b.effective_start or date.min)
+
+    # No dated window covers the service date: prefer an evergreen benchmark.
+    evergreen = [b for b in versions if b.effective_start is None and b.effective_end is None]
+    if evergreen:
+        return evergreen[0]
+    return versions[-1]
+
+
+def benchmark_in_force(
+    versions_dir: Path | str, service_date: date
+) -> RuleBenchmark:
+    """Convenience: load all versions in a dir and select the one in force."""
+    return select_benchmark(load_benchmark_versions(versions_dir), service_date)
+
+
+def _violations_key(v: AuditViolation) -> Tuple[str, str]:
+    return (v.rule_name, v.message)
+
+
+def diff_reports(
+    historical: AuditReport, current: AuditReport
+) -> Dict[str, List[Dict[str, Any]]]:
+    """Diff two AuditReports (historical vs current) into added/removed/changed.
+
+    Returns:
+      added: violations present in current but not historical
+      removed: violations present in historical but not current
+      severity_changed: same rule_name+message, different severity
+    """
+    hist = {_violations_key(v): v for v in historical.violations}
+    curr = {_violations_key(v): v for v in current.violations}
+
+    hist_keys = set(hist)
+    curr_keys = set(curr)
+
+    added = [curr[k] for k in sorted(curr_keys - hist_keys)]
+    removed = [hist[k] for k in sorted(hist_keys - curr_keys)]
+    common = hist_keys & curr_keys
+    severity_changed = [
+        {"rule_name": k[0], "message": k[1],
+         "historical_severity": hist[k].severity,
+         "current_severity": curr[k].severity}
+        for k in sorted(common)
+        if hist[k].severity != curr[k].severity
+    ]
+
+    return {
+        "added": [
+            {"rule_name": v.rule_name, "severity": v.severity, "message": v.message,
+             "claim_field": v.claim_field} for v in added
+        ],
+        "removed": [
+            {"rule_name": v.rule_name, "severity": v.severity, "message": v.message,
+             "claim_field": v.claim_field} for v in removed
+        ],
+        "severity_changed": severity_changed,
+    }
 
 
 # ---------------------------------------------------------------------------
