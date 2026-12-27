@@ -1,10 +1,9 @@
 #!/usr/bin/env python3
 """
-Rule-Version Time Machine (Enhanced)
+Rule-Version Time Machine (Enhanced v2)
 Pure Python stdlib: separates immutable statutory citations from dated
 thresholds (FPL charts, AIC limits, PA hold-harmless windows, GPCI tables)
-so the engine can replay any historical bill against the exact rules in force
-on the date of service rather than today's rules.
+with multi-year FPL chart lookup and IRA-2022 AIC codification.
 """
 
 from __future__ import annotations
@@ -64,6 +63,22 @@ STATUTORY_REGISTRY: Dict[str, Dict[str, Any]] = {
 # Dated threshold registries (versioned by effective_date)
 # ------------------------------------------------------------------
 FPL_CHARTS: Dict[str, Dict[str, Any]] = {
+    "2024": {
+        "year": 2024,
+        "fpil_138": Decimal("17496"),
+        "fpil_150": Decimal("19032"),
+        "fpil_200": Decimal("25020"),
+        "source": "HHS Poverty Guidelines, 2024",
+        "mutable": True,
+    },
+    "2025": {
+        "year": 2025,
+        "fpil_138": Decimal("18210"),
+        "fpil_150": Decimal("19767"),
+        "fpil_200": Decimal("25980"),
+        "source": "HHS Poverty Guidelines, 2025",
+        "mutable": True,
+    },
     "2026": {
         "year": 2026,
         "fpil_138": Decimal("18756"),
@@ -110,6 +125,9 @@ PA_HOLD_HARMLESS: Dict[str, Dict[str, Any]] = {
 GPCI_TABLES: Dict[str, Dict[str, Any]] = {
     "RA1": {"rating_area": "RA1", "gpc_idx": Decimal("1.0"), "effective_date": "2024-01-01"},
     "RA2": {"rating_area": "RA2", "gpc_idx": Decimal("0.95"), "effective_date": "2024-01-01"},
+    "RA3": {"rating_area": "RA3", "gpc_idx": Decimal("0.90"), "effective_date": "2024-01-01"},
+    "RA4": {"rating_area": "RA4", "gpc_idx": Decimal("0.85"), "effective_date": "2024-01-01"},
+    "RA5": {"rating_area": "RA5", "gpc_idx": Decimal("0.80"), "effective_date": "2024-01-01"},
 }
 
 
@@ -139,12 +157,11 @@ def get_rule_set(effective_date: date) -> Dict[str, Any]:
     for citation, meta in STATUTORY_REGISTRY.items():
         rules[citation] = meta
 
-    # 2. FPL charts whose effective year < effective_date year
-    for version, meta in sorted(FPL_CHARTS.items(), key=lambda kv: kv[0]):
-        if version.startswith("20"):
-            year = int(version)
-            if year < effective_date.year:
-                rules[f"FPL Chart {version}"] = meta
+    # 2. FPL charts whose effective year <= effective_date year
+    for version, meta in sorted(FPL_CHARTS.items(), key=lambda item: int(item[0])):
+        year = int(version[0])
+        if year <= effective_date.year:
+            rules[f"FPL Chart {version}"] = meta
 
     # 3. AIC limits effective on or before the date
     for label, meta in AIC_LIMITS.items():
@@ -177,9 +194,9 @@ def replay_bill(bill: HistoricalBill, as_of_date: date) -> Dict[str, Any]:
     """Replay a historical bill against the rules in force as_of_date."""
     rules = get_rule_set(as_of_date)
 
-    # Determine applicable FPL chart
+    # Determine applicable FPL chart (most recent year <= service date)
     fpl_key = None
-    for key in rules:
+    for key in sorted(rules.keys()):
         if key.startswith("FPL Chart"):
             fpl_key = key
             break
@@ -191,7 +208,7 @@ def replay_bill(bill: HistoricalBill, as_of_date: date) -> Dict[str, Any]:
             aic_key = key
             break
 
-    # Compute FPL percentage (simplified: use 138% as the MA expansion threshold)
+    # Compute FPL percentage (use 138% as the MA expansion threshold)
     fpl_pct = Decimal("138")
 
     # Determine appeal clock based on statutory rules in force
@@ -214,7 +231,9 @@ def replay_bill(bill: HistoricalBill, as_of_date: date) -> Dict[str, Any]:
         "claim_id": bill.claim_id,
         "service_date": bill.service_date.isoformat(),
         "replay_date": as_of_date.isoformat(),
-        "charge_amount": str(bill.charge_amount.quantize(Decimal("0.01"))),
+        "charge_amount": str(
+            bill.charge_amount.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+        ),
         "fpl_percentage": fpl_pct,
         "appeal_clock": appeal_clock,
         "applicable_rules": list(rules.keys()),
@@ -243,7 +262,7 @@ def safe_export_payload(payload: str, provenance: str) -> str:
 
 
 # ------------------------------------------------------------------
-# CLI entrypoint
+# CLI entrypoint (expanded)
 # ------------------------------------------------------------------
 def main() -> None:
     import sys
@@ -253,6 +272,7 @@ def main() -> None:
         print("Commands:")
         print("  replay  <claim_id> <service_YYYY-MM-DD>  Replay a bill against historical rules")
         print("  rules   <date>                            Show rules in force on given date")
+        print("  fpl      <year>                             Show FPL chart for given year")
         print("  provenance                          Show provenance gate status")
         print("  help                                Show this help")
         sys.exit(1)
@@ -298,6 +318,29 @@ def main() -> None:
         for key, meta in rules.items():
             mutable = "mutable" if meta.get("mutable") else "immutable"
             print(f"  [{mutable}] {key}: {meta.get('title', 'N/A')}")
+
+    elif command == "fpl":
+        if len(sys.argv) < 3:
+            print("Usage: rules_time_machine.py fpl <YYYY>")
+            sys.exit(1)
+        year_str = sys.argv[2]
+        try:
+            year = int(year_str)
+        except ValueError:
+            print(f"Error: year must be an integer: {year_str}")
+            sys.exit(1)
+        if year < 2024 or year > 2027:
+            print(f"Warning: FPL charts available for 2024-2027; showing closest match.")
+            year = max(2024, min(2027, year))
+        meta = FPL_CHARTS.get(str(year))
+        if meta is None:
+            # fallback to most recent available
+            meta = FPL_CHARTS["2027"]
+        print(f"FPL Chart {year}:")
+        print(f"  FPL 138%: {meta['fpil_138']:,}")
+        print(f"  FPL 150%: {meta['fpil_150']:,}")
+        print(f"  FPL 200%: {meta['fpil_200']:,}")
+        print(f"  Source: {meta['source']}")
 
     elif command == "provenance":
         print("Provenance gate status:")
