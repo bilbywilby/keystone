@@ -1,0 +1,9 @@
+ref_id,doc_type,description,where_to_get
+REF-EOB,Explanation of Benefits,Insurance EOB showing denial/paid/allowed amounts,Insurer portal or mailed EOB
+REF-BILL,Itemized Bill,Provider itemized bill with CPT/HCPCS codes and charges,Provider billing office
+REF-DENIAL,Denial Letter,Written denial/adverse determination notice,Insurer appeal/denial letter
+REF-AUTH,Prior Authorization,Authorization approval or reference number,Insurer portal or call log
+REF-PROOF,Proof of Submission,Claim submission proof (fax/email/portal confirmation),Submission receipt or portal screenshot
+REF-NOTES,Call Notes,Date/time/person/reference number for calls,Personal call log
+REF-CONTRACT,Plan Contract/SBC,Summary of Benefits and Coverage or plan contract,Insurer plan documents
+REF-LEDGER,Claim Ledger,Claim ledger/export row used for amounts and dates,Audit engine export

@@ -1,28 +1,108 @@
 #!/usr/bin/env python3
-"""Lint a generated letter for placeholders/promise language/basic citation issues (stdlib-only)."""
+"""Lint a generated letter for placeholders/promise language/citation issues (stdlib-only)."""
 from __future__ import annotations
-import argparse, json, re
+
+import argparse
+import csv
+import json
+import re
 from pathlib import Path
 
-PROMISES = [r'\bguarantee\b', r'\bwill (?:definitely|certainly) win\b', r'\bpromise\b', r'\b100% (?:success|guaranteed)\b']
+PROMISES = [
+    r'\bguarantee\b',
+    r'\bwill (?:definitely|certainly) win\b',
+    r'\bpromise\b',
+    r'\b100% (?:success|guaranteed)\b',
+]
 PLACEHOLDERS = [r'\[INSERT[^\]]*\]', r'\bTODO\b', r'<FILL', r'\{\{[^}]+\}\}']
+CITATION_RE = re.compile(r'\[(?:REF|EVID|DOC):[A-Z0-9._-]+\]|\(see:\s*[^\)]+\)', re.IGNORECASE)
+FACTUAL_RE = re.compile(
+    r'(\$[0-9][0-9,]*(?:\.[0-9]{2})?|\b\d{4}-\d{2}-\d{2}\b|\b\d{1,2}/\d{1,2}/\d{2,4}\b|\bCO-\d+\b|\bdenied\b|\bbilled\b|\bcharged\b|\bpaid\b|\bapproved\b|\boverpaid\b|\bunderpaid\b|\bclaim\b)',
+    re.IGNORECASE,
+)
+BOILERPLATE_PREFIXES = (
+    'dear ', 'hello', 'thank you', 'sincerely', 'regards', 're:', 'subject:', 'to:', 'from:',
+    'date:', 'phone:', 'email:', 'address:', 'city,', 'documents included', 'what i am asking for',
+    '#', '>', '---',
+)
+
+
+def load_reference_ids(path: Path | None) -> set[str]:
+    ids: set[str] = set()
+    if path is None or not path.exists():
+        return ids
+    with path.open('r', encoding='utf-8', newline='') as f:
+        for row in csv.DictReader(f):
+            ref_id = (row.get('ref_id') or '').strip()
+            if ref_id:
+                ids.add(ref_id.upper())
+    return ids
+
+
+def _is_boilerplate(line: str) -> bool:
+    low = line.strip().lower()
+    if not low:
+        return True
+    return low.startswith(BOILERPLATE_PREFIXES)
+
 
 def main(argv=None):
-    ap=argparse.ArgumentParser()
+    ap = argparse.ArgumentParser()
     ap.add_argument('--file', required=True)
-    args=ap.parse_args(argv)
-    text=Path(args.file).read_text(encoding='utf-8', errors='replace')
-    findings=[]
+    ap.add_argument('--references', help='Optional REFERENCES.csv to validate [REF:*] ids against')
+    ap.add_argument('--require-citations', action='store_true', help='Fail when factual assertion lines lack evidence citations')
+    args = ap.parse_args(argv)
+
+    text = Path(args.file).read_text(encoding='utf-8', errors='replace')
+    lines = text.splitlines()
+    ref_ids = load_reference_ids(Path(args.references)) if args.references else set()
+    findings = []
+
     for pat in PLACEHOLDERS:
         for m in re.finditer(pat, text, re.IGNORECASE):
-            findings.append({'code':'PLACEHOLDER_LEFT','match':m.group(0)[:80]})
+            findings.append({'code': 'PLACEHOLDER_LEFT', 'match': m.group(0)[:80]})
     for pat in PROMISES:
         for m in re.finditer(pat, text, re.IGNORECASE):
-            findings.append({'code':'PROMISE_LANGUAGE','match':m.group(0)[:80]})
-    # citation sanity: flag obviously expired year markers like 2020-01-01 in "effective" context? keep light
+            findings.append({'code': 'PROMISE_LANGUAGE', 'match': m.group(0)[:80]})
+
     for m in re.finditer(r'effective\s+(20\d{2}-\d{2}-\d{2})', text, re.IGNORECASE):
-        findings.append({'code':'EFFECTIVE_DATE_PRESENT_REVIEW','date':m.group(1)})
-    ok = not any(f['code'] in ('PLACEHOLDER_LEFT','PROMISE_LANGUAGE') for f in findings)
-    print(json.dumps({'ok':ok,'file':args.file,'findings':findings}, ensure_ascii=False, indent=2))
+        findings.append({'code': 'EFFECTIVE_DATE_PRESENT_REVIEW', 'date': m.group(1)})
+
+    # Evidence citation checks.
+    for i, line in enumerate(lines, start=1):
+        stripped = line.strip()
+        if _is_boilerplate(stripped):
+            continue
+        # strip markdown list markers
+        body = re.sub(r'^[\-\*\d\.\)\s]+', '', stripped).strip()
+        if not body or _is_boilerplate(body):
+            continue
+        if FACTUAL_RE.search(body) and not CITATION_RE.search(body):
+            findings.append({
+                'code': 'FACTUAL_LINE_MISSING_CITATION',
+                'line': i,
+                'text': body[:120],
+                'hint': 'Add [REF:...] / [EVID:...] / (see: ...) linking to evidence or REFERENCES.csv',
+            })
+        for cm in re.finditer(r'\[REF:([A-Z0-9._-]+)\]', stripped, re.IGNORECASE):
+            ref = cm.group(1).upper()
+            if ref_ids and f"REF-{ref}" not in ref_ids and ref not in ref_ids and f"REF:{ref}" not in ref_ids:
+                # accept either [REF:REF-EOB] or [REF:EOB] style against ref_ids
+                normalized = ref if ref.startswith('REF-') else f'REF-{ref}'
+                if normalized not in ref_ids and ref not in ref_ids:
+                    findings.append({'code': 'UNKNOWN_REFERENCE_ID', 'line': i, 'ref': cm.group(0)})
+
+    has_citation = bool(CITATION_RE.search(text))
+    if args.require_citations and not has_citation:
+        findings.append({'code': 'NO_EVIDENCE_CITATIONS', 'hint': 'Add at least one [REF:...] citation tied to REFERENCES.csv / evidence.'})
+
+    blocking_codes = {'PLACEHOLDER_LEFT', 'PROMISE_LANGUAGE'}
+    if args.require_citations:
+        blocking_codes |= {'FACTUAL_LINE_MISSING_CITATION', 'UNKNOWN_REFERENCE_ID', 'NO_EVIDENCE_CITATIONS'}
+    ok = not any(f['code'] in blocking_codes for f in findings)
+    print(json.dumps({'ok': ok, 'file': args.file, 'findings': findings, 'has_citation': has_citation}, ensure_ascii=False, indent=2))
     return 0 if ok else 1
-if __name__=='__main__': raise SystemExit(main())
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

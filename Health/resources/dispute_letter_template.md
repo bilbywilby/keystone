@@ -23,10 +23,10 @@ Hello,
 
 I am asking you to review the bill/claim listed above.
 
-Why I am asking for review:
-- [Example: "The claim was denied as late (CO-29) but I have proof it was sent on time."]
-- [Example: "I was billed out-of-network emergency charges that may be limited by the No Surprises Act."]
-- [Example: "The denial said prior authorization was missing, but authorization was approved."]
+Why I am asking for review (add an evidence citation to each fact, e.g. [REF:REF-EOB]):
+- [Example: "The claim was denied as CO-29 on [date]." [REF:REF-DENIAL] [REF:REF-EOB]]
+- [Example: "I was billed $[amount] for out-of-network emergency charges." [REF:REF-BILL]]
+- [Example: "Prior authorization [number] was approved on [date]." [REF:REF-AUTH]]
 
 What I am asking for:
 - Please review this claim again.
