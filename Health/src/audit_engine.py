@@ -38,10 +38,12 @@ import json
 import subprocess
 from dataclasses import dataclass, field
 from datetime import date, datetime
+from decimal import Decimal, InvalidOperation
 from pathlib import Path
 from typing import Any, Dict, List, NamedTuple, Optional, Tuple
 
 from src.schema import ClaimRecord, sanitize_claims_json, VAGUE_DENIAL_REASONS
+from src.gpci_coverage import CoverageMap, UnverifiedGpciError
 
 # ---------------------------------------------------------------------------
 # Rule-benchmark container
@@ -214,10 +216,12 @@ class AuditEngine:
         benchmark: RuleBenchmark,
         benchmark_path: Path | None = None,
         root: Path | None = None,
+        coverage_map: CoverageMap | None = None,
     ) -> None:
         self.benchmark = benchmark
         self.benchmark_path = benchmark_path or DEFAULT_BENCHMARK_PATH
         self.root = root or Path(__file__).resolve().parents[2]
+        self.coverage_map = coverage_map
 
     # ------------------------------------------------------------------
     # PA Statute of Limitations (4-year accrual)
@@ -388,30 +392,142 @@ class AuditEngine:
         return violations
 
     # ------------------------------------------------------------------
-    # MPFS pricing heuristics
+    # MPFS pricing heuristics (coverage-aware: refuses to guess)
     # ------------------------------------------------------------------
     def check_mpfs_heuristics(self, record: ClaimRecord) -> List[AuditViolation]:
         """MPFS (Medicare Physician Fee Schedule) pricing heuristics.
 
+        Coverage-aware (Item 3): when a :class:`CoverageMap` is attached to
+        the engine, the claim's (rating_area, hcpcs_code) must have verified
+        MPFS/GPCI data or the engine emits an ``MPFS_GPCI_UNVERIFIED``
+        refusal finding instead of fabricating an estimate from fixed factors.
+
         Heuristics:
-          - In-network: allowed ≈ billed * mpfs_allowed_factor_in_network
-          - Out-of-network: allowed ≈ billed * mpfs_allowed_factor_out_network
-        Flags significant deviations as potential pricing anomalies.
+          - Assessable pair: expected allowed ≈ verified conversion_factor *
+            total RVU * work GPCI; flag >5% deviation.
+          - Refused pair: emit MPFS_GPCI_UNVERIFIED (info) — no guess.
+          - No coverage map attached: fall back to the legacy fixed-factor
+            heuristic (backward compatible).
         """
         violations: List[AuditViolation] = []
 
         if record.allowed_amount == 0 or record.billed_amount == 0:
             return violations
 
-        # Expected allowed based on factor
+        # Legacy path: no coverage map attached → fixed-factor heuristic.
+        if self.coverage_map is None:
+            return self._mpfs_heuristics_legacy(record)
+
+        # Coverage-aware path.
+        ra = record.rating_area
+        code = record.hcpcs_code
+        if ra is None or code is None:
+            violations.append(
+                AuditViolation(
+                    rule_name="MPFS_GPCI_UNVERIFIED",
+                    severity="info",
+                    message=(
+                        "MPFS/GPCI assessment skipped: rating_area and "
+                        "hcpcs_code are required but were not provided"
+                    ),
+                    claim_field="rating_area",
+                )
+            )
+            return violations
+
+        try:
+            entry = self.coverage_map.require_code(ra, code)
+        except UnverifiedGpciError as exc:
+            violations.append(
+                AuditViolation(
+                    rule_name="MPFS_GPCI_UNVERIFIED",
+                    severity="info",
+                    message=(
+                        f"Refused to guess MPFS/GPCI for {ra}/{code}: "
+                        f"{exc.reason}. No verified pack data — not an "
+                        f"overcharge determination."
+                    ),
+                    claim_field="hcpcs_code",
+                )
+            )
+            return violations
+
+        # Assessable: compute expected allowed from verified MPFS/GPCI data.
+        mpfs = entry.mpfs
+        gpci = entry.gpci
+        if mpfs is None:
+            violations.append(
+                AuditViolation(
+                    rule_name="MPFS_GPCI_UNVERIFIED",
+                    severity="info",
+                    message=(
+                        f"Refused to guess MPFS/GPCI for {ra}/{code}: "
+                        "no verified MPFS row"
+                    ),
+                    claim_field="hcpcs_code",
+                )
+            )
+            return violations
+
+        try:
+            cf = Decimal(mpfs.get("conversion_factor", "0") or "0")
+            work_rvu = Decimal(mpfs.get("work_rvu", "0") or "0")
+            pe_rvu = Decimal(mpfs.get("pe_rvu_nonfac", "0") or "0")
+            mp_rvu = Decimal(mpfs.get("mp_rvu", "0") or "0")
+            work_gpci = Decimal(gpci.get("work_gpci", "0") or "0")
+        except (InvalidOperation, ValueError, TypeError):
+            violations.append(
+                AuditViolation(
+                    rule_name="MPFS_GPCI_UNVERIFIED",
+                    severity="info",
+                    message=(
+                        f"Refused to guess MPFS/GPCI for {ra}/{code}: "
+                        "unparseable verified data"
+                    ),
+                    claim_field="hcpcs_code",
+                )
+            )
+            return violations
+
+        total_rvu = work_rvu + pe_rvu + mp_rvu
+        if total_rvu <= 0 or cf <= 0:
+            return violations
+
+        expected_allowed = int(cf * total_rvu * work_gpci)
+        if record.billed_amount > 0:
+            delta = abs(record.allowed_amount - expected_allowed)
+            ratio = delta / record.billed_amount * 100
+            if ratio > 5:
+                violations.append(
+                    AuditViolation(
+                        rule_name="MPFS_GPCI_DEVIATION",
+                        severity="low",
+                        message=(
+                            f"Allowed amount deviates {ratio:.1f}% from verified "
+                            f"MPFS estimate for {ra}/{code} "
+                            f"(billed={record.billed_amount}, expected≈{expected_allowed}, "
+                            f"actual={record.allowed_amount})"
+                        ),
+                        claim_field="allowed_amount",
+                    )
+                )
+
+        return violations
+
+    def _mpfs_heuristics_legacy(self, record: ClaimRecord) -> List[AuditViolation]:
+        """Original fixed-factor MPFS heuristic (backward compatible)."""
+        violations: List[AuditViolation] = []
+
+        if record.allowed_amount == 0 or record.billed_amount == 0:
+            return violations
+
         expected_in = int(record.billed_amount * self.benchmark.mpfs_allowed_factor_in_network)
         expected_out = int(record.billed_amount * self.benchmark.mpfs_allowed_factor_out_network)
 
-        # In-network check
         if record.billed_amount > 0:
             delta_in = abs(record.allowed_amount - expected_in)
             ratio_in = delta_in / record.billed_amount * 100
-            if ratio_in > 5:  # >5% deviation from MPFS heuristic
+            if ratio_in > 5:
                 violations.append(
                     AuditViolation(
                         rule_name="MPFS_IN_NETWORK_DEVIATION",
@@ -421,7 +537,6 @@ class AuditEngine:
                     )
                 )
 
-            # Out-of-network check
             delta_out = abs(record.allowed_amount - expected_out)
             ratio_out = delta_out / record.billed_amount * 100
             if ratio_out > 5:

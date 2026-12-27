@@ -148,6 +148,9 @@ class ClaimRecord:
     denial_reason: Optional[str] = None
     rules_version: str = "1.0"
     audit_run_id: str = ""
+    # Billing metadata (not PII) — used for GPCI/MPFS coverage checks.
+    rating_area: Optional[str] = None      # e.g. "RA3"; must match ^RA[1-9]$
+    hcpcs_code: Optional[str] = None       # e.g. "99213"; must match ^[A-Z0-9]{5}$
 
     # PII tokens – populated by ClaimRecord.sanitize()
     _ssn_token: str = field(default="", repr=False)
@@ -210,6 +213,8 @@ class ClaimRecord:
             denial_reason=data.get("denial_reason"),
             rules_version=data.get("rules_version", "1.0"),
             audit_run_id=data.get("audit_run_id", ""),
+            rating_area=data.get("rating_area"),
+            hcpcs_code=data.get("hcpcs_code"),
             _raw_ssn=raw_ssn,
             _raw_dob=raw_dob,
             _raw_mrn=raw_mrn,
@@ -258,6 +263,8 @@ class ClaimRecord:
             denial_reason=self.denial_reason,
             rules_version=self.rules_version,
             audit_run_id=self.audit_run_id,
+            rating_area=self.rating_area,
+            hcpcs_code=self.hcpcs_code,
             # Sanitized tokens:
             _ssn_token=sanitize_pii(self._raw_ssn, "ssn", salt),
             _dob_token=sanitize_pii(self._raw_dob, "dob", salt),
@@ -304,6 +311,9 @@ class ClaimRecord:
             "denial_reason": self.denial_reason,
             "rules_version": self.rules_version,
             "audit_run_id": self.audit_run_id,
+            # Billing metadata (not PII):
+            "rating_area": self.rating_area,
+            "hcpcs_code": self.hcpcs_code,
             # Tokens (replace "raw" prefix with "token" for clarity):
             "ssn_token": self._ssn_token,
             "dob_token": self._dob_token,
