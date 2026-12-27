@@ -3,7 +3,7 @@
 from __future__ import annotations
 import argparse, json, hashlib
 from pathlib import Path
-from datetime import datetime
+from datetime import datetime, timezone
 
 def esc(s):
     return str(s).replace('\\','\\\\').replace(';','\\;').replace(',','\\,').replace('\n','\\n')
@@ -27,10 +27,13 @@ def main(argv=None):
     if isinstance(obj, dict) and isinstance(obj.get('events'), list):
         events = obj['events']
     elif isinstance(obj, dict) and isinstance(obj.get('deadlines'), list):
-        # adapt from pa_appeal_deadlines output
+        # adapt from a deadlines list
         for d in obj['deadlines']:
             if isinstance(d, dict):
                 events.append({'summary': d.get('label') or d.get('name') or 'Deadline', 'date': d.get('deadline') or d.get('date'), 'description': d.get('note') or ''})
+    elif isinstance(obj, dict) and ('due_date' in obj or 'date' in obj):
+        # adapt a single deadline object (e.g. pa_appeal_deadlines.py output)
+        events.append({'summary': obj.get('summary') or obj.get('label') or obj.get('name') or 'Deadline', 'date': obj.get('deadline') or obj.get('due_date') or obj.get('date'), 'description': obj.get('note') or obj.get('description') or ''})
     lines = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Keystone Health//Deadline Radar//EN']
     for e in events:
         if not isinstance(e, dict): continue
@@ -39,7 +42,7 @@ def main(argv=None):
         summary = esc(e.get('summary','Deadline'))
         desc = esc(e.get('description',''))
         uid = hashlib.sha256((summary+date+desc).encode()).hexdigest()[:16] + '@keystone'
-        lines += ['BEGIN:VEVENT', f'UID:{uid}', f'DTSTAMP:{datetime.utcnow().strftime("%Y%m%dT%H%M%SZ")}', f'DTSTART;VALUE=DATE:{date}', f'SUMMARY:{summary}']
+        lines += ['BEGIN:VEVENT', f'UID:{uid}', f'DTSTAMP:{datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")}', f'DTSTART;VALUE=DATE:{date}', f'SUMMARY:{summary}']
         if desc:
             lines.append(f'DESCRIPTION:{desc}')
         lines.append('END:VEVENT')
