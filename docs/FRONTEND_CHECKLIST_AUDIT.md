@@ -87,6 +87,12 @@ This maps the Keystone Health frontend to relevant rules from [frontendchecklist
 - `scripts/smoke_hosted_ui.py` performs static smoke checks: no inline scripts/styles/style attributes/event handlers, no CSP meta in hosted HTML, all referenced assets present, and CSP contains no `'unsafe-inline'`.
 - Hosted CSP (header): `default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`.
 
+## Pinned CI/PR gate (subset, not all 386 rules)
+- Machine-readable subset: `docs/frontend_checklist_gate.json` (priority/status/evidence/justification).
+- Validator: `scripts/check_frontend_checklist_gate.py` (fails on blocking critical/high open/fail, missing justification for N/A, missing evidence for pass).
+- Test: `tests/test_frontend_checklist_gate.py`.
+- CI: `.github/workflows/hosted-ui-smoke.yml` runs the gate on PR/push.
+
 ## Next frontend improvements (safe, high value)
 1. Add a tiny automated a11y smoke test (axe/pa11y) in CI for hosted builds.
 2. Add a web manifest + icons only if the app is packaged for installable/offline-PWA use.
