@@ -33,9 +33,22 @@ from src.cob_reconcile import (  # noqa: E402
 )
 
 
+def _read_salt(path_str: str) -> bytes | None:
+    if not path_str:
+        return None
+    p = Path(path_str)
+    if p.is_symlink():
+        raise ValueError("Refusing symlink salt file")
+    salt = p.read_bytes().strip()
+    if len(salt) < 16:
+        raise ValueError("Salt must be at least 16 bytes")
+    return salt
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--ledger-out", default="", help="Optional path to write mutated-violation JSONL")
+    ap.add_argument("--salt-file", default="", help="Optional salt file for pseudonymized claim IDs (min 16 bytes; not a symlink)")
     ap.add_argument("--tolerance-cents", type=int, default=0)
     args = ap.parse_args(argv)
 
@@ -55,11 +68,17 @@ def main(argv: list[str] | None = None) -> int:
     if ERR_LINE_BALANCE not in codes or ERR_CLAIM_BALANCE not in codes:
         failures.append(f"mutated: expected LINE+CLAIM mismatch, got {sorted(codes)}")
 
+    try:
+        salt = _read_salt(args.salt_file)
+    except ValueError as e:
+        print(json.dumps({"ok": False, "failures": [str(e)]}))
+        return 2
+
     ledger_path = args.ledger_out
     if not ledger_path:
         fd, ledger_path = tempfile.mkstemp(prefix="cob_violations.", suffix=".jsonl")
         os.close(fd)
-    final_hash = write_violations_jsonl(violations, ledger_path)
+    final_hash = write_violations_jsonl(violations, ledger_path, salt=salt)
     # keep temp file only when user asked for it; otherwise clean up
     if not args.ledger_out:
         try:
