@@ -34,5 +34,5 @@ intake-pipe:
 	python3 scripts/claim_intake_pipeline.py examples/eob_sample.txt --out $${TMPDIR:-/tmp}/keystone_claim_intake
 
 cob:
-	PYTHONDONTWRITEBYTECODE=1 python3 -m unittest Health.tests.test_cob_reconciliation Health.tests.test_cob_reconciliation_adversarial Health.tests.test_cob_ledger -v
+	PYTHONDONTWRITEBYTECODE=1 python3 -m unittest Health.tests.test_cob_reconciliation Health.tests.test_cob_reconciliation_adversarial Health.tests.test_cob_ledger Health.tests.test_cob_order_invariance -v
 	PYTHONDONTWRITEBYTECODE=1 python3 scripts/cob_reconcile_check.py
