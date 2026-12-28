@@ -37,6 +37,8 @@ def main(argv=None) -> int:
     ap.add_argument("--from-locality", help="Source locality code (requires --localities)")
     ap.add_argument("--to-locality", help="Target locality code (requires --localities)")
     ap.add_argument("--k", type=int, default=11)
+    ap.add_argument("--as-of", default="", help="Optional as-of date (YYYY-MM-DD) recorded in report metadata for reproducibility")
+    ap.add_argument("--no-clobber", action="store_true", help="Fail if output files already exist")
     ap.add_argument("--dry-run", action="store_true", help="Show planned steps and input hashes without writing outputs")
     args = ap.parse_args(argv)
 
@@ -52,8 +54,12 @@ def main(argv=None) -> int:
         planned.append("rate_benchmark_overlay")
     if args.localities:
         planned.append("counterfactual_reprice_csv")
+    if args.no_clobber:
+        for pth in (Path(args.out_json), Path(args.out_md)):
+            if pth.exists():
+                raise SystemExit(f"output exists (no-clobber): {pth}")
     if args.dry_run:
-        print(json.dumps({"ok": True, "dry_run": True, "planned_steps": planned, "input_hashes": input_hashes, "out_json": args.out_json, "out_md": args.out_md}, indent=2, ensure_ascii=False))
+        print(json.dumps({"ok": True, "dry_run": True, "planned_steps": planned, "input_hashes": input_hashes, "as_of": args.as_of or None, "out_json": args.out_json, "out_md": args.out_md}, indent=2, ensure_ascii=False))
         return 0
 
     tmp = Path(args.out_json).resolve().parent
@@ -82,6 +88,8 @@ def main(argv=None) -> int:
 
     report = {
         "ok": True,
+        "tool": "keystone-audit-report",
+        "as_of": args.as_of or None,
         "input": args.input,
         "input_hashes": input_hashes,
         "denial_radar": json.loads(denial_out.read_text()),
@@ -96,6 +104,8 @@ def main(argv=None) -> int:
 
     md = []
     md.append("# Keystone Audit Report\n")
+    if args.as_of:
+        md.append(f"- As of: `{args.as_of}`")
     md.append(f"- Input: `{args.input}`")
     md.append(f"- Input SHA-256: `{input_hashes['input_sha256']}`")
     md.append(f"- Rows: {report['denial_radar'].get('input_rows')}")
