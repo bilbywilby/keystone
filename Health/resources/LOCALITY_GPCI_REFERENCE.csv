@@ -1,0 +1,3 @@
+locality_code,locality_name,effective_year,gpci_work,gpci_pe,gpci_mp,conversion_factor_non_qpp,source,notes
+01,PA-Philadelphia,2026,1.000,1.053,0.911,32.3465,CMS PFS (reference snapshot),Verify against current CMS PFS files before production use
+99,PA-Rest of PA,2026,1.000,0.929,0.823,32.3465,CMS PFS (reference snapshot),Verify against current CMS PFS files before production use

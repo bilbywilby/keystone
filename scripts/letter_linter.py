@@ -16,6 +16,7 @@ PROMISES = [
 ]
 PLACEHOLDERS = [r'\[INSERT[^\]]*\]', r'\bTODO\b', r'<FILL', r'\{\{[^}]+\}\}']
 CITATION_RE = re.compile(r'\[(?:REF|EVID|DOC):[A-Z0-9._-]+\]|\(see:\s*[^\)]+\)', re.IGNORECASE)
+CARC_REF_HINTS = {"CO-45":["REF-EOB"], "CO-16":["REF-EOB"], "PR-1":["REF-EOB"]}
 FACTUAL_RE = re.compile(
     r'(\$[0-9][0-9,]*(?:\.[0-9]{2})?|\b\d{4}-\d{2}-\d{2}\b|\b\d{1,2}/\d{1,2}/\d{2,4}\b|\bCO-\d+\b|\bdenied\b|\bbilled\b|\bcharged\b|\bpaid\b|\bapproved\b|\boverpaid\b|\bunderpaid\b|\bclaim\b)',
     re.IGNORECASE,
@@ -100,6 +101,9 @@ def main(argv=None):
                 'text': body[:120],
                 'hint': 'Add [REF:...] / [EVID:...] / (see: ...) linking to evidence or REFERENCES.csv',
             })
+        for carc, refs in CARC_REF_HINTS.items():
+            if re.search(r'\b' + re.escape(carc) + r'\b', body, re.IGNORECASE) and not CITATION_RE.search(body):
+                findings.append({'code':'CARC_REFERENCE_SUGGESTION','line':i,'carc':carc,'suggested_refs':refs})
         for cm in re.finditer(r'\[REF:([A-Z0-9._-]+)\]', stripped, re.IGNORECASE):
             ref = cm.group(1).upper()
             if ref_ids and f"REF-{ref}" not in ref_ids and ref not in ref_ids and f"REF:{ref}" not in ref_ids:

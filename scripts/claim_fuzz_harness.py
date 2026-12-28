@@ -1,7 +1,11 @@
 #!/usr/bin/env python3
 """Deterministic adversarial claim/EOB fuzz harness (stdlib-only)."""
 from __future__ import annotations
-import argparse, json, random
+import argparse, json, random, sys
+from pathlib import Path
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 from pathlib import Path
 
 def mutations(seed=42):
@@ -28,10 +32,17 @@ def mutations(seed=42):
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", required=True)
+    ap.add_argument("--check-redaction", action="store_true", help="Also run intake_redact on each case and report blocked keys.")
     args = ap.parse_args(argv)
     cases = [{"name": n, "payload": p} for n,p in mutations()]
+    if args.check_redaction:
+        from Health.src.intake_redact import redact_payload
+        for c in cases:
+            clean, blocked = redact_payload(c["payload"])
+            c["redaction_blocked"] = blocked
+            c["redacted_json"] = json.dumps(clean, sort_keys=True)
     Path(args.out).write_text(json.dumps({"ok": True, "cases": cases, "count": len(cases)}, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    print(json.dumps({"ok":True,"count":len(cases)}, ensure_ascii=False))
+    print(json.dumps({"ok":True,"count":len(cases),"checked_redaction":bool(args.check_redaction)}, ensure_ascii=False))
     return 0
 
 if __name__=='__main__':
