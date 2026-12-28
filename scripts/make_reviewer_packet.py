@@ -22,6 +22,7 @@ def main(argv=None) -> int:
     ap.add_argument("--letter", required=True)
     ap.add_argument("--deadline-json")
     ap.add_argument("--claim-json")
+    ap.add_argument("--radar-json")
     ap.add_argument("--write-redacted-json", action="store_true")
     args = ap.parse_args(argv)
 
@@ -29,6 +30,8 @@ def main(argv=None) -> int:
     cmd = [sys.executable, str(root / "scripts/bundle_reviewer_packet.py"), "--out-dir", args.out_dir, "--references", args.references]
     if args.deadline_json:
         cmd += ["--deadline-json", args.deadline_json]
+    if args.radar_json:
+        cmd += ["--radar-json", args.radar_json]
     if args.write_redacted_json:
         cmd += ["--write-redacted-json"]
     cmd += [args.letter]

@@ -139,7 +139,7 @@ def generate_deadline_ics_bytes(deadline_json: Path, repo_root: Path) -> bytes:
 
 def bundle_packet(files: list[Path], out_dir: Path, references: Path | None, *, repo_root: Path | None = None,
                   write_redacted_json: bool = False, labels: list[str] | None = None,
-                  deadline_json: Path | None = None) -> dict[str, Any]:
+                  deadline_json: Path | None = None, radar_json: Path | None = None) -> dict[str, Any]:
     if not files:
         raise PacketGateError("NO_INPUT_FILES")
     root = (repo_root or Path(__file__).resolve().parent.parent).resolve()
@@ -190,6 +190,9 @@ def bundle_packet(files: list[Path], out_dir: Path, references: Path | None, *, 
 
     if deadline_json is not None:
         staged["deadlines.ics"] = generate_deadline_ics_bytes(deadline_json, root)
+    if radar_json is not None:
+        assert_safe_regular_file(radar_json, "radar_json")
+        staged["statute_radar.json"] = radar_json.read_bytes()
 
     os.makedirs(out_dir, mode=0o700, exist_ok=False)
     for name in sorted(staged.keys()):
@@ -210,6 +213,7 @@ def main(argv=None) -> int:
     ap.add_argument("--write-redacted-json", action="store_true", help="Write redacted JSON + REDACTION_AUDIT.json instead of failing on PII")
     ap.add_argument("--repo-root", default=None)
     ap.add_argument("--deadline-json", default=None, help="Optional deadline JSON (pa_appeal_deadlines.py output) to export as deadlines.ics")
+    ap.add_argument("--radar-json", default=None, help="Optional statute radar snapshot JSON to include as statute_radar.json")
     args = ap.parse_args(argv)
 
     files = [Path(p) for p in (args.file or [])] + [Path(p) for p in (args.files or [])]
@@ -223,6 +227,7 @@ def main(argv=None) -> int:
             write_redacted_json=args.write_redacted_json,
             labels=labels,
             deadline_json=Path(args.deadline_json) if args.deadline_json else None,
+            radar_json=Path(args.radar_json) if args.radar_json else None,
         )
     except PacketGateError as e:
         print(f"GATE_FAILED: {e}", file=sys.stderr)
