@@ -31,6 +31,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "Health"))
 sys.path.insert(0, str(ROOT / "Health" / "src"))
 
 from src.schema import ClaimRecord  # noqa: E402

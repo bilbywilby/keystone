@@ -23,6 +23,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 SCRIPT = ROOT / "scripts" / "citation_kill_switch.py"
 
+sys.path.insert(0, str(ROOT / "Health"))
 sys.path.insert(0, str(ROOT / "Health" / "src"))
 from citation_registry import CitationRegistry, SourceStatus  # noqa: E402
 

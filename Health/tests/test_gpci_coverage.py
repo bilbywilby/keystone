@@ -28,6 +28,7 @@ ROOT = Path(__file__).resolve().parents[2]
 SCRIPT = ROOT / "scripts" / "gpci_coverage_map.py"
 PACK_DIR = ROOT / "Health" / "fixtures" / "packs_mpfs" / "current"
 
+sys.path.insert(0, str(ROOT / "Health"))
 sys.path.insert(0, str(ROOT / "Health" / "src"))
 from src.audit_engine import AuditEngine, INITIAL_RULE_BENCHMARK  # noqa: E402
 from src.gpci_coverage import (  # noqa: E402

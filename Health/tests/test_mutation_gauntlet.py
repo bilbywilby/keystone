@@ -25,6 +25,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 SCRIPT = ROOT / "scripts" / "mutation_gauntlet.py"
 
+sys.path.insert(0, str(ROOT / "Health"))
 sys.path.insert(0, str(ROOT / "Health" / "src"))
 from src.audit_engine import AuditEngine, INITIAL_RULE_BENCHMARK  # noqa: E402
 from src.mutation_gauntlet import (  # noqa: E402

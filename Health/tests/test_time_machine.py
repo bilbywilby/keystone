@@ -26,6 +26,7 @@ ROOT = Path(__file__).resolve().parents[2]
 SCRIPT = ROOT / "scripts" / "time_machine.py"
 VERSIONS_DIR = ROOT / "Health" / "benchmarks" / "versions"
 
+sys.path.insert(0, str(ROOT / "Health"))
 sys.path.insert(0, str(ROOT / "Health" / "src"))
 from src.audit_engine import (  # noqa: E402
     AuditEngine,

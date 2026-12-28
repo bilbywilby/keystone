@@ -31,6 +31,7 @@ ROOT = Path(__file__).resolve().parents[2]
 DONATE_SCRIPT = ROOT / "scripts" / "donate_outcome.py"
 OVERTURN_SCRIPT = ROOT / "scripts" / "overturn_schema.py"
 
+sys.path.insert(0, str(ROOT / "Health"))
 sys.path.insert(0, str(ROOT / "Health" / "src"))
 from src.overturn_schema import (  # noqa: E402
     DEFAULT_MIN_SAMPLE,
