@@ -15,22 +15,11 @@ class ClaimAuditViewModel(
         _uiState.update { it.copy(isLoading = true, errorMessage = null) }
         val bundle = bridge.evaluate(AuditRequestDto(claimId = claimId, serviceDate = serviceDateIso))
         _uiState.update {
-            if (bundle.status == "ok") {
-                it.copy(
-                    isLoading = false,
-                    sol = bundle.sol,
-                    findings = bundle.findings,
-                    activeEvidence = it.activeEvidence?.let { cur ->
-                        bundle.findings.firstOrNull { f -> f.id == cur.id }
-                    },
-                    errorMessage = null,
-                )
-            } else {
-                it.copy(
-                    isLoading = false,
-                    errorMessage = bundle.error?.message ?: "Audit failed",
-                )
-            }
+            auditBundleToUiState(
+                bundle = bundle,
+                previous = it,
+                activeEvidenceId = it.activeEvidence?.id,
+            )
         }
     }
 
