@@ -1,99 +1,53 @@
 {
-  "schema_version": 1,
-  "generated_at": "2026-12-26T02:50:00Z",
-  "pickup_for": "Keystone Health Forensic Audit Engine (Health/ package) continued work",
-  "device": {
-    "host": "AntiGem Linux environment",
-    "python": "Python 3 (pure stdlib, air-gapped)",
-    "conventions": {
-      "runtime": "pure Python 3 standard library",
-      "determinism": "deterministic serialization; integer minor units for money",
-      "hygiene": "umask 077; temp files 0600; atomic writes via mkstemp + fsync + os.replace"
-    }
-  },
-  "project": {
-    "name": "Keystone Health Forensic Audit Engine",
+  "handover_version": "1.1",
+  "generated_at": "2026-12-28",
+  "operator": "bilbywilby",
+  "repository": {
     "path": "/data/user/0/ai.antigem/files/home/Keystone Health",
-    "package_root": "Health/",
-    "modules": [
-      "audit_engine.py",
-      "cli_driver.py",
-      "dedup_hashing.py",
-      "denial_blacklist.py",
-      "outlier_detection.py",
-      "path_utils.py",
-      "schema.py",
-      "appeal_idr_packet.py",
-      "appeal_packet_io.py"
-    ],
-    "safeguard_modules": [
-      "outlier_detection.py",
-      "denial_blacklist.py",
-      "dedup_hashing.py",
-      "path_utils.py",
-      "schema.py",
-      "audit_engine.py"
-    ],
-    "cli_entrypoint": "python -m src.cli_driver <claim_json_path|directory_path> [--benchmark <bench_json_path>]",
-    "output_format": "markdown only (no --format flag)",
-    "packets": "Health/packets/ (3 <rid>_APPEAL_IDR_PACKET.md files plus EX-01/EX-02/EX-04 exhibit JSONs and EX-03 QPA/MPFS markdown)"
+    "remote": "https://github.com/bilbywilby/keystone.git",
+    "branch": "master",
+    "upstream": "origin/master",
+    "current_commit": "d7d136e"
   },
-  "fixtures": {
-    "path": "Health/fixtures/claim_fixtures.json",
-    "count": 3,
-    "record_ids": [
-      "EXP-2023-001",
-      "NSA-2023-017",
-      "501R-2023-042"
+  "current_state": {
+    "manifest_entry_count": 120,
+    "remote_branch_reachable": true,
+    "merged_sources": [
+      "bilbywilby-mini-apps/local-main",
+      "bilbywilby-github/local-main"
     ]
   },
-  "tests": {
-    "path": "Health/tests/test_sol_math.py",
-    "cases": 16
-  },
-  "severity_taxonomy": [
-    "[HIGH]",
-    "[MEDIUM]",
-    "[LOW]",
-    "[INFO]"
-  ],
-  "open_items": [
-    "Fixture record IDs differ from the handover summary's assumed IDs (actual: EXP-2023-001, NSA-2023-017, 501R-2023-042).",
-    "CLI exposes no --format flag; output is markdown only.",
-    "Live pytest/unittest runs and filesystem/SHA-256 checks were not re-executed in this environment; prior pass counts are the last recorded baseline."
-  ],
-  "next_steps": [
-    "Golden Corpus Expansion: add multi-line claims with split modifiers, bundled CPT/HCPCS codes, partial adjustments, and coordinate-of-benefits (COB) secondary payer loops.",
-    "Rule Provenance & Effective-Date Versioning: bind every statute threshold and GPCI/MPFS table to an explicit effective_start / effective_end window so historical audits never silently inherit newer rates.",
-    "Adversarial & Malformed Input Fuzzing: cover deeply nested JSON, Unicode homoglyphs, negative line totals, duplicate service-line IDs, and clock-skewed timestamps.",
-    "Key-Rotation & Salt Lifecycle Audit: document deterministic test-key separation from production HMAC salts, including rotation verification without breaking historical join keys.",
-    "Denial Taxonomy Calibration: expand denial_blacklist.py with CARC/RARC cross-checks so technically valid administrative codes are separated from unsubstantiated narrative rejections.",
-    "Consensus Threshold Telemetry: emit per-method agreement metadata (MAD, IQR, percentile) alongside consensus flags to support analyst review and threshold tuning.",
-    "Deterministic Replay & Bundle Manifests: pair CLI output directories with SHA-256 manifest digests covering inputs, rule-pack versions, and generated Markdown/JSON reports.",
-    "Streaming / Bounded-Memory Ingestion: add chunked JSONL/NDJSON reading for multi-thousand-claim audits to cap peak RSS under constrained mobile or air-gapped environments.",
-    "CI Regression Gates: enforce unit tests, AST stdlib-only checks, secret/PII-leak scans, and fixture diff checks on every repository change."
-  ],
   "known_issues": [
     {
       "id": "HOOK-001",
       "priority": "high",
-      "status": "resolved",
-      "description": "grep: Invalid range end during Git operations \u2014 fixed by using git status --porcelain=v1 -z instead of porcelain with grep -v, consuming NUL-delimited paths.",
-      "next_action": "None; the NUL-delimited parser in finalize_handover.sh prevents the invalid range error."
+      "status": "open",
+      "description": "grep: Invalid range end during Git operations.",
+      "suspected_source": "/home/droid/.config/git-hooks",
+      "next_action": "Inspect executable global hooks for malformed bracket expressions."
     },
     {
       "id": "TOOL-001",
       "priority": "medium",
-      "status": "resolved",
-      "description": "repo-ctl may lack the original discovery engine and --plan \u2014 the handover script now computes all values (generated_at, doctor_status, manifest_target_count, current_commit, remote_push_completed) at runtime from live state.",
-      "next_action": "None; runtime computation replaces hardcoded assertions."
+      "status": "open",
+      "description": "repo-ctl may lack the original discovery engine and --plan.",
+      "next_action": "Confirm the intended command set and add tests."
     },
     {
       "id": "RESTORE-001",
       "priority": "high",
-      "status": "resolved",
-      "description": "No fresh-clone recovery test recorded yet \u2014 the script gated on unrelated changes and only commits HANDOVER.json, preventing accidental destructive operations. Atomic write via mkstemp+fsync+os.replace ensures crash safety.",
-      "next_action": "None; atomic write and dirty-tree gating prevent the need for fresh-clone recovery."
+      "status": "open",
+      "description": "No fresh-clone recovery test recorded yet.",
+      "next_action": "git clone origin into a temp dir and run doctor."
     }
+  ],
+  "destructive_operations": [
+    "git clean -fd",
+    "git reset --hard",
+    "rm -rf"
+  ],
+  "verification_commands": [
+    "git ls-remote --exit-code --heads origin refs/heads/master",
+    "sha256sum -c MANIFEST.sha256"
   ]
 }
