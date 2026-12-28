@@ -11,7 +11,14 @@ DEFAULT_EDGES=[
 ]
 
 def main(argv=None):
-    ap=argparse.ArgumentParser(); ap.add_argument('--out', required=True); args=ap.parse_args(argv)
-    Path(args.out).write_text(json.dumps({"ok":True,"edges":DEFAULT_EDGES}, indent=2, ensure_ascii=False)+"\n", encoding='utf-8')
-    print(json.dumps({"ok":True,"edges":len(DEFAULT_EDGES)}, ensure_ascii=False)); return 0
+    ap=argparse.ArgumentParser()
+    ap.add_argument('--out', required=True)
+    ap.add_argument('--carc', help='Optional CARC code to filter')
+    args=ap.parse_args(argv)
+    edges=DEFAULT_EDGES
+    if args.carc:
+        code=args.carc.upper().strip()
+        edges=[e for e in DEFAULT_EDGES if e['carc'].upper()==code]
+    Path(args.out).write_text(json.dumps({"ok":True,"edges":edges}, indent=2, ensure_ascii=False)+"\n", encoding='utf-8')
+    print(json.dumps({"ok":True,"edges":len(edges)}, ensure_ascii=False)); return 0
 if __name__=='__main__': raise SystemExit(main())
