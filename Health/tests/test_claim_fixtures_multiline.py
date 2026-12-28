@@ -48,8 +48,12 @@ import unittest
 from pathlib import Path
 from typing import Any
 
-from tests.test_claim_fixtures_disk import load_fixture_bytes_guarded
-from tests.test_claim_fixtures_schema import validate_audit_payload
+try:
+    from tests.test_claim_fixtures_disk import load_fixture_bytes_guarded
+    from tests.test_claim_fixtures_schema import validate_audit_payload
+except ModuleNotFoundError:
+    from Health.tests.test_claim_fixtures_disk import load_fixture_bytes_guarded
+    from Health.tests.test_claim_fixtures_schema import validate_audit_payload
 
 MULTILINE_FIXTURES_REL_PATH = Path("Health/fixtures/claim_fixtures_multiline.json")
 

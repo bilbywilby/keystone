@@ -1,0 +1,27 @@
+# COB Loop 2430 Fixture & Reconciliation Schema
+
+## 1. Zero-Balance Invariant
+Every service line (`SVC`) must satisfy:
+
+```text
+charge_cents == sum(svd.paid_cents) + sum(svd.adjustments[*].amount_cents)
+```
+
+All amounts are exact integer cents (`int`). Binary floating-point types are disallowed.
+
+## 2. Failure Codes
+| Code | Scope | Trigger |
+|------|-------|---------|
+| `COB_MISSING_SVD` | Line | Service line has zero Loop 2430 `SVD` segments |
+| `COB_DUPLICATE_PAYER_SEQ` | Line | Duplicate `sequence` number on the same `SVC` line |
+| `COB_LINE_BALANCE_MISMATCH` | Line | Line variance exceeds `rounding_tolerance_cents` |
+| `COB_CLAIM_BALANCE_MISMATCH` | Claim | Claim header total != sum of lines or claim paid+adj variance exceeds tolerance |
+| `COB_ROUNDING_TOLERANCE_EXCEEDED` | Line | Non-zero line variance strictly outside strict tolerance |
+
+## 3. Mutation Convention
+`mutate_svd_paid(claim, seed, delta_cents)` selects a deterministic `(line_idx, svd_idx)` pair using `random.Random(seed)` and records `mutation_seed` on the returned `ClaimFixture` for reproducible failure triage.
+
+## 4. Integration
+- Engine: `Health/src/cob_reconcile.py`
+- Fixtures/factory: `Health/src/cob_fixtures.py`
+- Tests: `Health/tests/test_cob_reconciliation.py`
