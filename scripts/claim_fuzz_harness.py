@@ -33,6 +33,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", required=True)
     ap.add_argument("--check-redaction", action="store_true", help="Also run intake_redact on each case and report blocked keys.")
+    ap.add_argument("--check-packet-gate", action="store_true", help="Also attempt bundle_reviewer_packet JSON gate on each case (fail-closed/no-crash).")
     args = ap.parse_args(argv)
     cases = [{"name": n, "payload": p} for n,p in mutations()]
     if args.check_redaction:
@@ -41,8 +42,27 @@ def main(argv=None):
             clean, blocked = redact_payload(c["payload"])
             c["redaction_blocked"] = blocked
             c["redacted_json"] = json.dumps(clean, sort_keys=True)
+    if args.check_packet_gate:
+        import subprocess, tempfile, os
+        for c in cases:
+            td = tempfile.mkdtemp(prefix="fuzzpkt_")
+            try:
+                inp = Path(td) / "case.json"
+                inp.write_text(json.dumps(c["payload"]), encoding="utf-8")
+                out = Path(td) / "out"
+                refs = ROOT / "Health/resources/REFERENCES.csv"
+                # packet bundler expects letter/ref handling; test JSON gate via direct bundle call
+                cmd = [sys.executable, str(ROOT/"scripts/bundle_reviewer_packet.py"), "--out-dir", str(out), "--references", str(refs), "--write-redacted-json", str(inp)]
+                proc = subprocess.run(cmd, capture_output=True, text=True)
+                c["packet_gate_rc"] = proc.returncode
+                c["packet_gate_ok"] = proc.returncode == 0
+                # must not crash/traceback
+                c["packet_gate_crashed"] = "Traceback" in ((proc.stdout or "") + (proc.stderr or ""))
+            finally:
+                import shutil
+                shutil.rmtree(td, ignore_errors=True)
     Path(args.out).write_text(json.dumps({"ok": True, "cases": cases, "count": len(cases)}, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    print(json.dumps({"ok":True,"count":len(cases),"checked_redaction":bool(args.check_redaction)}, ensure_ascii=False))
+    print(json.dumps({"ok":True,"count":len(cases),"checked_redaction":bool(args.check_redaction),"checked_packet_gate":bool(args.check_packet_gate)}, ensure_ascii=False))
     return 0
 
 if __name__=='__main__':
