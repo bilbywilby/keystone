@@ -40,8 +40,8 @@
     },
     {
       "path": "briefings/pa-health-public/latest.md",
-      "sha256": "933cb55cefa5cf761ed226857441b165b9c6984877b5942c77a6a86dddfa2753",
-      "bytes": 19993
+      "sha256": "d92857e0a3d09ac6647947af6dabcb5bee486d75f948074f6f8a8893feebd793",
+      "bytes": 11621
     },
     {
       "path": "briefings/pa-health-public/latest.snapshot.json",

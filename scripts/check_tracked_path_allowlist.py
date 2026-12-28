@@ -26,11 +26,15 @@ ALLOWED_EXACT = {
     "HANDOVER.json",
     "LICENSE",
     "MANIFEST.sha256",
+    "Makefile",
     "PROJECT_GUIDE.md",
+    "PROJECT_INDEX.md",
     "README.md",
     "SECURITY.md",
     "START_HERE.md",
     "keystone_health_audit_engine_apa.md",
+    "playwright.config.mjs",
+    "scaffold_wildcards.sh",
     "test_manifest_and_leak_guard.py",
 }
 ALLOWED_PREFIXES = (
@@ -39,9 +43,19 @@ ALLOWED_PREFIXES = (
     "Health/",
     "app/",
     "briefings/",
+    "config/",
     "docs/",
+    "examples/",
+    "fixtures/",
+    "folded_sources/",
+    "keystone-health-ui/",
+    "profile/",
     "scripts/",
+    "src/",
+    "templates/",
     "tests/",
+    "ui/",
+    "wildcards/",
 )
 
 # Deny obvious junk even if somehow under an allowed prefix.
