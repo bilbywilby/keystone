@@ -1,6 +1,7 @@
 name: compliance-matrix-gate
 
 on:
+  workflow_dispatch:
   pull_request:
     paths:
       - "docs/compliance_matrix.json"
@@ -9,6 +10,20 @@ on:
       - "scripts/check_compliance_matrix.py"
       - "tests/test_compliance_matrix_gate.py"
       - ".github/workflows/compliance-matrix-gate.yml"
+      - "scripts/claim_fuzz_harness.py"
+      - "scripts/claim_fuzz_harness.py"
+      - "tests/fixtures/audit_report_golden.json"
+      - "tests/fixtures/audit_report_golden.json"
+      - "tests/fixtures/statute_radar_golden.json"
+      - "tests/fixtures/statute_radar_golden.json"
+      - "tests/test_golden_outputs.py"
+      - "tests/test_golden_outputs.py"
+      - "scripts/validate_rules.py"
+      - "scripts/validate_rules.py"
+      - "Health/resources/statute_rules.sample.json"
+      - "Health/resources/statute_rules.sample.json"
+      - "Health/resources/carc_reference_map.json"
+      - "Health/resources/carc_reference_map.json"
   push:
     branches: [main, master]
     paths:
@@ -47,3 +62,12 @@ jobs:
 
       - name: Run references drift tests
         run: python3 -m unittest tests.test_references_drift -v
+
+      - name: Validate sample rules
+        run: python3 scripts/validate_rules.py --rules Health/resources/statute_rules.sample.json
+
+      - name: Run golden output tests
+        run: python3 -m unittest tests.test_golden_outputs -v
+
+      - name: Run fuzz packet-gate harness (no crash)
+        run: python3 scripts/claim_fuzz_harness.py --out /tmp/fuzz.json --check-redaction --check-packet-gate

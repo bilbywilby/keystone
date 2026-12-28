@@ -179,6 +179,7 @@ def main() -> int:
     parser.add_argument("--schema", default="docs/compliance_matrix.schema.json")
     parser.add_argument("--baseline", default="config/compliance_matrix.baseline.json")
     parser.add_argument("--references", default="Health/resources/REFERENCES.csv")
+    parser.add_argument("--carc-map", default="Health/resources/carc_reference_map.json")
     parser.add_argument("--write-baseline", action="store_true")
     args = parser.parse_args()
 
@@ -201,11 +202,19 @@ def main() -> int:
         errors.append(f"missing or symlinked references: {refs_path}")
         ok = False
 
+    carc_path = repo_root / args.carc_map
+    carc_sha = ""
+    if carc_path.exists() and carc_path.is_file() and not carc_path.is_symlink():
+        carc_sha = _sha256_file(carc_path)
+    elif args.carc_map:
+        errors.append(f"missing or symlinked carc map: {carc_path}")
+        ok = False
+
     if args.write_baseline and baseline_path is not None:
         baseline_path.parent.mkdir(parents=True, exist_ok=True)
-        payload = {"matrix": args.matrix, "controls_sha256": digest, "references_sha256": refs_sha}
+        payload = {"matrix": args.matrix, "controls_sha256": digest, "references_sha256": refs_sha, "carc_map_sha256": carc_sha}
         baseline_path.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-        print(json.dumps({"ok": ok, "baseline": args.baseline, "controls_sha256": digest, "references_sha256": refs_sha, "errors": errors}, ensure_ascii=False))
+        print(json.dumps({"ok": ok, "baseline": args.baseline, "controls_sha256": digest, "references_sha256": refs_sha, "carc_map_sha256": carc_sha, "errors": errors}, ensure_ascii=False))
         return 0 if ok else 1
 
     # verify references hash against baseline when present
@@ -216,11 +225,15 @@ def main() -> int:
             if expected_refs and refs_sha and expected_refs != refs_sha:
                 errors.append(f"references drift detected: expected={expected_refs} actual={refs_sha}")
                 ok = False
+            expected_carc = str(baseline.get("carc_map_sha256", "")).strip()
+            if expected_carc and carc_sha and expected_carc != carc_sha:
+                errors.append(f"carc map drift detected: expected={expected_carc} actual={carc_sha}")
+                ok = False
         except Exception as exc:
             errors.append(f"invalid baseline JSON while checking references: {exc}")
             ok = False
 
-    print(json.dumps({"ok": ok, "controls_sha256": digest, "references_sha256": refs_sha, "errors": errors}, ensure_ascii=False))
+    print(json.dumps({"ok": ok, "controls_sha256": digest, "references_sha256": refs_sha, "carc_map_sha256": carc_sha, "errors": errors}, ensure_ascii=False))
     return 0 if ok else 1
 
 

@@ -1,5 +1,6 @@
 {
   "matrix": "docs/compliance_matrix.json",
   "controls_sha256": "a88a83e83495ab837384b2a71078aabcd102cfa851cf8e9a73f263b956d6cb2c",
-  "references_sha256": "3af8b5301f5c6bffa992bd3a986a5be1d38a880bced57cb8954302c9da41a544"
+  "references_sha256": "3af8b5301f5c6bffa992bd3a986a5be1d38a880bced57cb8954302c9da41a544",
+  "carc_map_sha256": "8b4ca8601ffc317d73536bb4a7ed62e631bd54a2cd5e3351826dd5d22a6f54d6"
 }

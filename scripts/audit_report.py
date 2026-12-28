@@ -36,6 +36,7 @@ def main(argv=None) -> int:
     ap.add_argument("--localities", help="Optional locality/GPCI reference CSV for counterfactual repricing")
     ap.add_argument("--from-locality", help="Source locality code (requires --localities)")
     ap.add_argument("--to-locality", help="Target locality code (requires --localities)")
+    ap.add_argument("--reprice-mode", choices=["pe","gpci-weighted"], default="pe", help="Counterfactual locality factor mode")
     ap.add_argument("--k", type=int, default=11)
     ap.add_argument("--as-of", default="", help="Optional as-of date (YYYY-MM-DD) recorded in report metadata for reproducibility")
     ap.add_argument("--no-clobber", action="store_true", help="Fail if output files already exist")
@@ -84,7 +85,7 @@ def main(argv=None) -> int:
     if args.localities:
         if not (args.from_locality and args.to_locality):
             raise SystemExit("--from-locality and --to-locality are required with --localities")
-        reprice = run([sys.executable, str(root/"scripts/counterfactual_reprice_csv.py"), "--input", args.input, "--localities", args.localities, "--from-locality", args.from_locality, "--to-locality", args.to_locality, "--out", str(reprice_out)])
+        reprice = run([sys.executable, str(root/"scripts/counterfactual_reprice_csv.py"), "--input", args.input, "--localities", args.localities, "--from-locality", args.from_locality, "--to-locality", args.to_locality, "--mode", args.reprice_mode, "--out", str(reprice_out)])
 
     report = {
         "ok": True,

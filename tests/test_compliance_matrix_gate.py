@@ -44,6 +44,7 @@ class ComplianceMatrixGateTests(unittest.TestCase):
         refs = repo / 'Health' / 'resources'
         refs.mkdir(parents=True)
         (refs / 'REFERENCES.csv').write_text('ref_id,title,canonical_url_or_doc,version_date_or_access_date,owner,notes\nREF-1,T,,,o,n\n', encoding='utf-8')
+        (refs / 'carc_reference_map.json').write_text('{"resource":"carc_reference_map","version":"1.0.0","mappings":[]}', encoding='utf-8')
         r0 = subprocess.run([sys.executable, str(SCRIPT), "--repo-root", str(repo), "--write-baseline"], capture_output=True, text=True)
         self.assertEqual(r0.returncode, 0, r0.stdout + r0.stderr)
         obj0 = json.loads(r0.stdout)
