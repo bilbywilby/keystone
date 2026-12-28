@@ -9,7 +9,7 @@
 #   - basic leak guard: no obvious private-key/token markers in fixture JSONs
 #
 # Run:
-#   python3 -m unittest test_manifest_and_leak_guard -v
+#   python3 -m unittest tests.test_manifest_and_leak_guard -v
 # ==============================================================================
 
 from __future__ import annotations
@@ -23,7 +23,7 @@ import unittest
 from pathlib import Path
 
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
 HEX64_RE = re.compile(r"^[0-9a-f]{64}$")
 REQUIRED_IN_MANIFEST = [
     "Health/fixtures/fixtures_manifest.json",
@@ -92,7 +92,7 @@ class TestManifestAndLeakGuard(unittest.TestCase):
             "xoxb-",
         ]
         scan_roots = [ROOT / "Health" / "fixtures", ROOT / "Health" / "src", ROOT / "Health" / "tests", ROOT / "scripts", ROOT / "docs"]
-        skip = { (ROOT / "test_manifest_and_leak_guard.py").resolve() }
+        skip = { Path(__file__).resolve() }
         for root in scan_roots:
             if not root.exists():
                 continue
