@@ -25,3 +25,8 @@ All amounts are exact integer cents (`int`). Binary floating-point types are dis
 - Engine: `Health/src/cob_reconcile.py`
 - Fixtures/factory: `Health/src/cob_fixtures.py`
 - Tests: `Health/tests/test_cob_reconciliation.py`
+
+## 5. Repro / Ledger
+- Single-command check: `PYTHONDONTWRITEBYTECODE=1 python3 scripts/cob_reconcile_check.py`
+- Gate target: `make cob` (also wired into `scripts/wildcard_gates.sh`)
+- Violation ledger: `Health/src/cob_ledger.py` writes deterministic JSONL records with SHA-256 hash chain (`prev_hash` + `record_hash`) for audit provenance.
