@@ -1,0 +1,27 @@
+{
+  "resource": "statute_rules_sample",
+  "version": "1.0.0",
+  "disclaimer": "Sample temporal rules for validator/testing only; verify authorities and effective dates before real-world use.",
+  "rules": [
+    {
+      "rule_id": "PA-SOL-CONTRACT-4Y",
+      "name": "PA written contract SOL",
+      "authority": "42 Pa.C.S. § 5525(a)(8)",
+      "severity": "high",
+      "effective_from": "2014-07-01",
+      "effective_to": null,
+      "conditions": {"state": "PA", "claim_kind": "written_contract"},
+      "outcome": {"sol_years": 4, "note": "Verify tolling/discovery rule facts."}
+    },
+    {
+      "rule_id": "NSA-IDR-OPEN-NEGOTIATION",
+      "name": "NSA open negotiation period",
+      "authority": "45 CFR Part 149 (No Surprises Act)",
+      "severity": "high",
+      "effective_from": "2022-01-01",
+      "effective_to": null,
+      "conditions": {"dispute_type": "nsa_idr"},
+      "outcome": {"open_negotiation_days": 30}
+    }
+  ]
+}

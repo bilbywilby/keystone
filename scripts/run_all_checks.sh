@@ -8,5 +8,5 @@ python3 scripts/check_frontend_checklist_gate.py --gate docs/frontend_checklist_
 python3 scripts/audit_frontend_gates.py --config config/checklist_gates.json --asset-root app --html app/index.html --html app/triage.html --html app/404.html
 python3 scripts/check_compliance_matrix.py --repo-root .
 python3 scripts/check_references_drift.py --references Health/resources/REFERENCES.csv --scan Health/resources --scan docs
-python3 -m unittest tests.test_frontend_checklist_gate tests.test_audit_frontend_gates tests.test_compliance_matrix_gate tests.test_references_drift tests.test_bundle_reviewer_packet_gates tests.test_deadline_ics_reminders tests.test_new_scaffolds -v
+python3 -m unittest tests.test_frontend_checklist_gate tests.test_audit_frontend_gates tests.test_compliance_matrix_gate tests.test_references_drift tests.test_bundle_reviewer_packet_gates tests.test_deadline_ics_reminders tests.test_new_scaffolds tests.test_rule_schema_and_boundaries tests.test_rule_compiler -v
 echo "ALL CHECKS OK"
