@@ -7,3 +7,4 @@ REF-PROOF,Proof of Submission,Claim submission proof (fax/email/portal confirmat
 REF-NOTES,Call Notes,Date/time/person/reference number for calls,Personal call log
 REF-CONTRACT,Plan Contract/SBC,Summary of Benefits and Coverage or plan contract,Insurer plan documents
 REF-LEDGER,Claim Ledger,Claim ledger/export row used for amounts and dates,Audit engine export
+REF-LOCALITY,Locality/GPCI Reference,Locality/GPCI reference snapshot used for counterfactual repricing (verify against current CMS PFS),Health/resources/LOCALITY_GPCI_REFERENCE.csv

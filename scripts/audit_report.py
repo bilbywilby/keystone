@@ -28,6 +28,9 @@ def main(argv=None) -> int:
     ap.add_argument("--out-json", required=True)
     ap.add_argument("--out-md", required=True)
     ap.add_argument("--benchmarks", help="Optional benchmark CSV for rate overlay")
+    ap.add_argument("--localities", help="Optional locality/GPCI reference CSV for counterfactual repricing")
+    ap.add_argument("--from-locality", help="Source locality code (requires --localities)")
+    ap.add_argument("--to-locality", help="Target locality code (requires --localities)")
     ap.add_argument("--k", type=int, default=11)
     args = ap.parse_args(argv)
 
@@ -47,6 +50,12 @@ def main(argv=None) -> int:
     overlay = None
     if args.benchmarks:
         overlay = run([sys.executable, str(root/"scripts/rate_benchmark_overlay.py"), "--input", args.input, "--benchmarks", args.benchmarks, "--out", str(overlay_out)])
+    reprice_out = tmp / ".reprice.tmp.json"
+    reprice = None
+    if args.localities:
+        if not (args.from_locality and args.to_locality):
+            raise SystemExit("--from-locality and --to-locality are required with --localities")
+        reprice = run([sys.executable, str(root/"scripts/counterfactual_reprice_csv.py"), "--input", args.input, "--localities", args.localities, "--from-locality", args.from_locality, "--to-locality", args.to_locality, "--out", str(reprice_out)])
 
     report = {
         "ok": True,
@@ -56,6 +65,7 @@ def main(argv=None) -> int:
         "k_anonymity": json.loads(kanon_out.read_text()),
         "outliers": json.loads(outlier_out.read_text()) if outlier_out.exists() else None,
         "rate_benchmark_overlay": json.loads(overlay_out.read_text()) if args.benchmarks and overlay_out.exists() else None,
+        "counterfactual_reprice": json.loads(reprice_out.read_text()) if args.localities and reprice_out.exists() else None,
     }
     Path(args.out_json).write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
@@ -71,12 +81,16 @@ def main(argv=None) -> int:
         md.append(f"- Outliers flagged: {len(report['outliers'].get('outliers',[]))}")
     if report["rate_benchmark_overlay"]:
         md.append(f"- Benchmark matched rows: {report['rate_benchmark_overlay'].get('matched_rows')}/{report['rate_benchmark_overlay'].get('input_rows')}")
+    if report.get("counterfactual_reprice"):
+        rows = report["counterfactual_reprice"].get("rows", [])
+        total_delta = round(sum(float(r.get("delta", 0) or 0) for r in rows), 2)
+        md.append(f"- Counterfactual reprice rows: {len(rows)} (total delta={total_delta})")
     md.append("\n## Top CARC codes\n")
     for row in report["denial_radar"].get("top_carc", [])[:10]:
         md.append(f"- `{row['code']}` count={row['count']} denied={row['denied_count']} amount_sum={row['amount_sum']}")
     Path(args.out_md).write_text("\n".join(md) + "\n", encoding="utf-8")
 
-    for p in [denial_out, var_out, kanon_out, overlay_out, outlier_out]:
+    for p in [denial_out, var_out, kanon_out, overlay_out, outlier_out, reprice_out]:
         if p.exists():
             p.unlink()
     print(json.dumps({"ok": True, "out_json": args.out_json, "out_md": args.out_md}, ensure_ascii=False))
