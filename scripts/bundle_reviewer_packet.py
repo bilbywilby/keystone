@@ -214,6 +214,7 @@ def main(argv=None) -> int:
     ap.add_argument("--repo-root", default=None)
     ap.add_argument("--deadline-json", default=None, help="Optional deadline JSON (pa_appeal_deadlines.py output) to export as deadlines.ics")
     ap.add_argument("--radar-json", default=None, help="Optional statute radar snapshot JSON to include as statute_radar.json")
+    ap.add_argument("--attest", action="store_true", help="Write ATTESTATION.json with packet file hashes/root hash")
     args = ap.parse_args(argv)
 
     files = [Path(p) for p in (args.file or [])] + [Path(p) for p in (args.files or [])]
@@ -232,6 +233,19 @@ def main(argv=None) -> int:
     except PacketGateError as e:
         print(f"GATE_FAILED: {e}", file=sys.stderr)
         return 2
+    if args.attest:
+        out_dir = Path(result['out_dir'])
+        files=[]
+        for fp in sorted(x for x in out_dir.rglob('*') if x.is_file() and x.name != 'ATTESTATION.json'):
+            h=hashlib.sha256()
+            with fp.open('rb') as f:
+                for c in iter(lambda:f.read(1024*1024), b''):
+                    h.update(c)
+            files.append({'path':str(fp.relative_to(out_dir)),'sha256':h.hexdigest(),'bytes':fp.stat().st_size})
+        root_hash = hashlib.sha256(json.dumps(files, sort_keys=True, separators=(',',':')).encode()).hexdigest()
+        att={'ok':True,'file_count':len(files),'root_sha256':root_hash,'files':files}
+        atomic_write_text(out_dir/'ATTESTATION.json', json.dumps(att, indent=2, ensure_ascii=False) + "\n", mode=0o600)
+        result['attestation_root_sha256']=root_hash
     # preserve old simple output too
     print(f"packet={result['out_dir']}")
     print(f"files={result['file_count']}")

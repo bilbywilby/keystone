@@ -24,6 +24,7 @@ def main(argv=None) -> int:
     ap.add_argument("--claim-json")
     ap.add_argument("--radar-json")
     ap.add_argument("--write-redacted-json", action="store_true")
+    ap.add_argument("--attest", action="store_true")
     args = ap.parse_args(argv)
 
     root = Path(__file__).resolve().parents[1]
@@ -34,6 +35,8 @@ def main(argv=None) -> int:
         cmd += ["--radar-json", args.radar_json]
     if args.write_redacted_json:
         cmd += ["--write-redacted-json"]
+    if args.attest:
+        cmd += ["--attest"]
     cmd += [args.letter]
     if args.claim_json:
         cmd += [args.claim_json]
