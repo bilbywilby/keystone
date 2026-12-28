@@ -30,3 +30,4 @@ All amounts are exact integer cents (`int`). Binary floating-point types are dis
 - Single-command check: `PYTHONDONTWRITEBYTECODE=1 python3 scripts/cob_reconcile_check.py`
 - Gate target: `make cob` (also wired into `scripts/wildcard_gates.sh`)
 - Violation ledger: `Health/src/cob_ledger.py` writes deterministic JSONL records with SHA-256 hash chain (`prev_hash` + `record_hash`) for audit provenance.
+- Ledger supports optional keyed HMAC-SHA256 identifier pseudonymization (`salt`) and `contract_status` (default `UNVERIFIED_CONTRACT_TERM`); `verify_chain()` detects tamper/missing links.
