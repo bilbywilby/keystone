@@ -587,6 +587,26 @@ class AuditEngine:
         return violations
 
     # ------------------------------------------------------------------
+    # AMOUNT FLAGGING (review signals, no legal conclusion)
+    # ------------------------------------------------------------------
+    def check_amount_flags(self, record: ClaimRecord) -> List[AuditViolation]:
+        if amount_flags_for_record is None:
+            return []
+        try:
+            flags = amount_flags_for_record(record)
+        except Exception:
+            return [AuditViolation(rule_name="AMOUNT_FLAG_ERROR", severity="low", message="Amount flag evaluation failed (input error)", claim_field="billing")]
+        out: List[AuditViolation] = []
+        for f in flags:
+            out.append(AuditViolation(
+                rule_name=f"AMOUNT_FLAG_{f.code}",
+                severity="medium",
+                message=f"{f.message} (value={f.value}, threshold={f.threshold})",
+                claim_field="billing",
+            ))
+        return out
+
+    # ------------------------------------------------------------------
     # Full evaluation pipeline
     # ------------------------------------------------------------------
     def audit(self, record: ClaimRecord) -> AuditReport:
@@ -599,6 +619,7 @@ class AuditEngine:
         all_violations.extend(self.check_fifty_one_r_eca(record))
         all_violations.extend(self.check_mpfs_heuristics(record))
         all_violations.extend(self._validate_id_format(record))
+        all_violations.extend(self.check_amount_flags(record))
 
         # De-duplicate by message text (simple approach)
         seen = set()
