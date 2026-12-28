@@ -1,0 +1,8 @@
+{
+  "fixture_version": "1.0",
+  "cases": [
+    {"id": "FIX-ROUND-01", "billed": "150.005", "allowed": "120.00", "paid": "0.00", "codes": ["CO-96"], "note": "ROUND_HALF_UP edge"},
+    {"id": "FIX-DUP-01", "billed": "250.00", "allowed": "180.00", "paid": "0.00", "codes": ["CO-50"], "note": "Replay duplicate"},
+    {"id": "FIX-DUP-01", "billed": "250.00", "allowed": "180.00", "paid": "0.00", "codes": ["CO-50"], "note": "Replay duplicate"}
+  ]
+}
