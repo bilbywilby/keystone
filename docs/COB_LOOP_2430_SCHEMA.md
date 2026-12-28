@@ -22,12 +22,12 @@ All amounts are exact integer cents (`int`). Binary floating-point types are dis
 `mutate_svd_paid(claim, seed, delta_cents)` selects a deterministic `(line_idx, svd_idx)` pair using `random.Random(seed)` and records `mutation_seed` on the returned `ClaimFixture` for reproducible failure triage.
 
 ## 4. Integration
-- Engine: `Health/src/cob_reconcile.py`
-- Fixtures/factory: `Health/src/cob_fixtures.py`
-- Tests: `Health/tests/test_cob_reconciliation.py`
+- Engine: `src/cob_reconcile.py (or Health/src/cob_reconcile.py)`
+- Fixtures/factory: `src/cob_fixtures.py (or Health/src/cob_fixtures.py)`
+- Tests: `tests/test_cob_reconciliation.py (or Health/tests/...)`
 
 ## 5. Repro / Ledger
 - Single-command check: `PYTHONDONTWRITEBYTECODE=1 python3 scripts/cob_reconcile_check.py`
 - Gate target: `make cob` (also wired into `scripts/wildcard_gates.sh`)
-- Violation ledger: `Health/src/cob_ledger.py` writes deterministic JSONL records with SHA-256 hash chain (`prev_hash` + `record_hash`) for audit provenance.
+- Violation ledger: `src/cob_ledger.py (or Health/src/cob_ledger.py)` writes deterministic JSONL records with SHA-256 hash chain (`prev_hash` + `record_hash`) for audit provenance.
 - Ledger supports optional keyed HMAC-SHA256 identifier pseudonymization (`salt`) and `contract_status` (default `UNVERIFIED_CONTRACT_TERM`); `verify_chain()` detects tamper/missing links.
