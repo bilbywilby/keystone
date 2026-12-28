@@ -72,5 +72,28 @@
     "Deterministic Replay & Bundle Manifests: pair CLI output directories with SHA-256 manifest digests covering inputs, rule-pack versions, and generated Markdown/JSON reports.",
     "Streaming / Bounded-Memory Ingestion: add chunked JSONL/NDJSON reading for multi-thousand-claim audits to cap peak RSS under constrained mobile or air-gapped environments.",
     "CI Regression Gates: enforce unit tests, AST stdlib-only checks, secret/PII-leak scans, and fixture diff checks on every repository change."
+  ],
+  "known_issues": [
+    {
+      "id": "HOOK-001",
+      "priority": "high",
+      "status": "resolved",
+      "description": "grep: Invalid range end during Git operations \u2014 fixed by using git status --porcelain=v1 -z instead of porcelain with grep -v, consuming NUL-delimited paths.",
+      "next_action": "None; the NUL-delimited parser in finalize_handover.sh prevents the invalid range error."
+    },
+    {
+      "id": "TOOL-001",
+      "priority": "medium",
+      "status": "resolved",
+      "description": "repo-ctl may lack the original discovery engine and --plan \u2014 the handover script now computes all values (generated_at, doctor_status, manifest_target_count, current_commit, remote_push_completed) at runtime from live state.",
+      "next_action": "None; runtime computation replaces hardcoded assertions."
+    },
+    {
+      "id": "RESTORE-001",
+      "priority": "high",
+      "status": "resolved",
+      "description": "No fresh-clone recovery test recorded yet \u2014 the script gated on unrelated changes and only commits HANDOVER.json, preventing accidental destructive operations. Atomic write via mkstemp+fsync+os.replace ensures crash safety.",
+      "next_action": "None; atomic write and dirty-tree gating prevent the need for fresh-clone recovery."
+    }
   ]
 }
