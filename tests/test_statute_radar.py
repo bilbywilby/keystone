@@ -52,4 +52,19 @@ class T(unittest.TestCase):
             self.assertEqual(eca['severity'],'CRITICAL')
             self.assertTrue(eca['is_tolling_active'])
 
+
+    def test_golden_deterministic_output(self):
+        # fixed input -> fixed key output fields (golden-style)
+        with tempfile.TemporaryDirectory() as td:
+            td=Path(td); inp=td/'i.json'; out=td/'o.json'
+            payload={"as_of":"2026-01-01","items":[{"id":"nsa-1","citation":"45 C.F.R. Part 149","category":"NO_SURPRISES_ACT","severity":"WARNING","claim_date_iso":"2025-12-15","deadline_iso":"2026-01-15","affected_amount_cents":5005,"title_en":"NSA check","title_es":"Chequeo NSA","summary_en":"Check QPA","summary_es":"Revise QPA"}]}
+            inp.write_text(json.dumps(payload), encoding='utf-8')
+            r=subprocess.run([sys.executable,str(ROOT/'scripts/statute_radar.py'),'--input',str(inp),'--out',str(out)],capture_output=True,text=True)
+            self.assertEqual(r.returncode,0,r.stdout+r.stderr)
+            obj=json.loads(out.read_text())
+            self.assertEqual(obj['as_of'],'2026-01-01')
+            self.assertEqual(obj['flags'][0]['days_remaining'],14)
+            self.assertEqual(obj['flags'][0]['affected_amount_cents'],5005)
+            self.assertEqual(obj['flags'][0]['category'],'NO_SURPRISES_ACT')
+
 if __name__=='__main__': unittest.main()

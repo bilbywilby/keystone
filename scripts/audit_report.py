@@ -47,7 +47,7 @@ def main(argv=None) -> int:
     if args.localities:
         input_hashes["localities_sha256"] = _sha256_file(Path(args.localities))
 
-    planned = ["denial_pattern_radar", "variance_heatmap", "k_anonymity_aggregate", "outlier_detector"]
+    planned = ["denial_pattern_radar", "variance_heatmap", "k_anonymity_aggregate", "outlier_detector", "claim_sanity_check"]
     if args.benchmarks:
         planned.append("rate_benchmark_overlay")
     if args.localities:
@@ -68,6 +68,8 @@ def main(argv=None) -> int:
     kanon = run([sys.executable, str(root/"scripts/k_anonymity_aggregate.py"), "--input", args.input, "--out", str(kanon_out), "--k", str(args.k)])
     outlier_out = tmp / ".outlier.tmp.json"
     outliers = run([sys.executable, str(root/"scripts/outlier_detector.py"), "--input", args.input, "--out", str(outlier_out)])
+    sanity_out = tmp / ".sanity.tmp.json"
+    sanity = run([sys.executable, str(root/"scripts/claim_sanity_check.py"), "--input", args.input, "--out", str(sanity_out)])
     overlay = None
     if args.benchmarks:
         overlay = run([sys.executable, str(root/"scripts/rate_benchmark_overlay.py"), "--input", args.input, "--benchmarks", args.benchmarks, "--out", str(overlay_out)])
@@ -86,6 +88,7 @@ def main(argv=None) -> int:
         "variance_heatmap": json.loads(var_out.read_text()),
         "k_anonymity": json.loads(kanon_out.read_text()),
         "outliers": json.loads(outlier_out.read_text()) if outlier_out.exists() else None,
+        "sanity": json.loads(sanity_out.read_text()) if sanity_out.exists() else None,
         "rate_benchmark_overlay": json.loads(overlay_out.read_text()) if args.benchmarks and overlay_out.exists() else None,
         "counterfactual_reprice": json.loads(reprice_out.read_text()) if args.localities and reprice_out.exists() else None,
     }
@@ -102,6 +105,8 @@ def main(argv=None) -> int:
     md.append(f"- k-anonymity groups: {report['k_anonymity'].get('groups')} (suppressed={report['k_anonymity'].get('suppressed_groups')}, k={report['k_anonymity'].get('k')})")
     if report.get('outliers'):
         md.append(f"- Outliers flagged: {len(report['outliers'].get('outliers',[]))}")
+    if report.get('sanity'):
+        md.append(f"- Sanity findings: {report['sanity'].get('finding_count')}")
     if report["rate_benchmark_overlay"]:
         md.append(f"- Benchmark matched rows: {report['rate_benchmark_overlay'].get('matched_rows')}/{report['rate_benchmark_overlay'].get('input_rows')}")
     if report.get("counterfactual_reprice"):
@@ -113,7 +118,7 @@ def main(argv=None) -> int:
         md.append(f"- `{row['code']}` count={row['count']} denied={row['denied_count']} amount_sum={row['amount_sum']}")
     Path(args.out_md).write_text("\n".join(md) + "\n", encoding="utf-8")
 
-    for p in [denial_out, var_out, kanon_out, overlay_out, outlier_out, reprice_out]:
+    for p in [denial_out, var_out, kanon_out, overlay_out, outlier_out, reprice_out, sanity_out]:
         if p.exists():
             p.unlink()
     print(json.dumps({"ok": True, "out_json": args.out_json, "out_md": args.out_md}, ensure_ascii=False))
