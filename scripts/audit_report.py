@@ -22,6 +22,11 @@ def run(cmd: list[str]) -> dict:
     return json.loads(txt)
 
 
+def _sha256_file(path: Path) -> str:
+    import hashlib
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--input", required=True, help="Sanitized claims JSON")
@@ -32,9 +37,25 @@ def main(argv=None) -> int:
     ap.add_argument("--from-locality", help="Source locality code (requires --localities)")
     ap.add_argument("--to-locality", help="Target locality code (requires --localities)")
     ap.add_argument("--k", type=int, default=11)
+    ap.add_argument("--dry-run", action="store_true", help="Show planned steps and input hashes without writing outputs")
     args = ap.parse_args(argv)
 
     root = Path(__file__).resolve().parents[1]
+    input_hashes = {"input_sha256": _sha256_file(Path(args.input))}
+    if args.benchmarks:
+        input_hashes["benchmarks_sha256"] = _sha256_file(Path(args.benchmarks))
+    if args.localities:
+        input_hashes["localities_sha256"] = _sha256_file(Path(args.localities))
+
+    planned = ["denial_pattern_radar", "variance_heatmap", "k_anonymity_aggregate", "outlier_detector"]
+    if args.benchmarks:
+        planned.append("rate_benchmark_overlay")
+    if args.localities:
+        planned.append("counterfactual_reprice_csv")
+    if args.dry_run:
+        print(json.dumps({"ok": True, "dry_run": True, "planned_steps": planned, "input_hashes": input_hashes, "out_json": args.out_json, "out_md": args.out_md}, indent=2, ensure_ascii=False))
+        return 0
+
     tmp = Path(args.out_json).resolve().parent
     tmp.mkdir(parents=True, exist_ok=True)
     denial_out = tmp / ".denial_radar.tmp.json"
@@ -60,6 +81,7 @@ def main(argv=None) -> int:
     report = {
         "ok": True,
         "input": args.input,
+        "input_hashes": input_hashes,
         "denial_radar": json.loads(denial_out.read_text()),
         "variance_heatmap": json.loads(var_out.read_text()),
         "k_anonymity": json.loads(kanon_out.read_text()),
@@ -72,6 +94,7 @@ def main(argv=None) -> int:
     md = []
     md.append("# Keystone Audit Report\n")
     md.append(f"- Input: `{args.input}`")
+    md.append(f"- Input SHA-256: `{input_hashes['input_sha256']}`")
     md.append(f"- Rows: {report['denial_radar'].get('input_rows')}")
     md.append(f"- Denied rows: {report['denial_radar'].get('denied_rows')}")
     md.append(f"- Denial rate: {report['denial_radar'].get('denial_rate')}")
