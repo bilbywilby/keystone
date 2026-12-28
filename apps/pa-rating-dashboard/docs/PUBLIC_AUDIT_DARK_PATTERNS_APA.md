@@ -1,7 +1,7 @@
 ---
 title: "Green Tests, Poisoned Baselines: A Public Audit of Dark Patterns in Billing Claim Data"
 author: "Independent research synthesis"
-date: "December 26, 2026"
+date: "December 28, 2026"
 ---
 
 <div align="center">
@@ -10,9 +10,9 @@ date: "December 26, 2026"
 
 *Independent Research Synthesis*
 
-Prepared December 26, 2026
+Prepared December 28, 2026
 
-*Author Note: This document was proofread and formatted in APA style from the dark-patterns draft supplied by the user. Primary sources are hyperlinked in-line at first citation and listed in References. All calculations are broken out with full derivations in Appendix A. Project test-fixture figures are labeled as such; documented claims are attributed to the code and fixtures that produced them.*
+*Author Note: This document was proofread and formatted in APA style from the dark-patterns draft supplied by the user. Primary sources are hyperlinked in-line at first citation and listed in References. All calculations are broken out with full derivations in Appendix A. Project test-fixture figures are labeled as such; documented claims are attributed to the code and fixtures that produced them. This revision (2026-12-28) corrected stale machine-state counts (13 tests, 731 manifest files) and added the missing SHA-2 reference.*
 
 </div>
 
@@ -46,7 +46,7 @@ Run the guard over a three-record adversarial batch — one masking claim submit
 
 *Table 1*
 
-Prevalence ledger for the three-record adversarial batch (rows abridged; full derivation in A8)
+Prevalence ledger for the three-record adversarial batch (full derivation in A8)
 
 | Insurer | Date | Code | CARC | Pattern / Signal | Hits | ReDoS | CARC Hits |
 |---|---|---|---|---|---|---|---|
@@ -70,7 +70,7 @@ Prevalence ledger for the three-record adversarial batch (rows abridged; full de
 
 **Step 4 — Make drift impossible to commit quietly.** run_termux_gate.sh (umask 077, 0700 dirs/scripts, 0600 files, symlink refusal, atomic mkstemp+fsync+replace writes) runs AST stdlib-purity checks, secret-pattern scans, the full Python suite, the DOM harness, and generates/verifies MANIFEST.sha256 (LC_ALL=C order). Installed as .git/hooks/pre-commit (gate + stage manifest) and .git/hooks/pre-push (clean-tree check, strict manifest verify, gate re-run, protected-branch guard). The gate dogfoods itself: the commits that added it passed through it.
 
-Result on this machine: an 11-test tool suite (ingest, guard, feed, DOM wrapper) green under both unittest and pytest, a 254-file manifest verified before and after execution, and a dashboard whose public counters move only when the ledger moves.
+Result on this machine: a 13-test tool suite (ingest, guard, feed, DOM wrapper) green under both unittest and pytest, a 731-file manifest verified before and after execution, and a dashboard whose public counters move only when the ledger moves.
 
 ## Why the Banner Comes First
 
@@ -114,7 +114,7 @@ First 12 hex characters (the short hash shown in the replay banner) = `5877a11ea
 
 ### A3. Linear-Time Narrative Scan and the ReDoS Guard
 
-*Formula.* `safe_linear_scan` rejects input longer than `max_input_chars` (16,384) immediately, and checks each needle token with a substring test bounded by a wall-clock budget of `max_scan_ms` (15 ms) per token; the scan is O(n × k) for n input characters and k tokens, so no backtracking regex engine is involved ([[Linear-time algorithm]](https://en.wikipedia.org/wiki/Linear-time_algorithm)).
+*Formula.* `safe_linear_scan` rejects input longer than `max_input_chars` (16,384) immediately, and checks each needle token with a substring test, with the whole scan bounded by a wall-clock budget of `max_scan_ms` (15 ms); the scan is O(n × k) for n input characters and k tokens, so no backtracking regex engine is involved ([[Linear-time algorithm]](https://en.wikipedia.org/wiki/Linear-time_algorithm)).
 
 *Substitution.* Record 3's narrative has length 20,000 > 16,384, so the scan returns (timed_or_oversized = True, matched = [], redos_triggered = True) without scanning; the guard therefore emits one REDOS / REDOS_BACKTRACK_GUARD hit with redos_flag = 1. Boundary behavior: a 16,384-character narrative passes the length check (no redos), a 16,385-character narrative is rejected.
 
@@ -126,7 +126,7 @@ The consensus rule requires at least 2 of 3 methods to flag an outlier: (1) MAD 
 
 #### A4.1 Baseline Statistics
 
-*Formula.* For the baseline [150.00, 160.00, 155.00, 158.00, 162.00]: median = middle value (n odd); MAD = median of absolute deviations from the median; q1 = sorted[n/4]; q3 = sorted[3n/4]; IQR = q3 - q1; upper fence = q3 + 1.5 × IQR; P95 index = min(n-1, ceil(0.95 n) - 1).
+*Formula.* For the baseline [150.00, 160.00, 155.00, 158.00, 162.00]: median = middle value (n odd); MAD = median of absolute deviations from the median; q1 = sorted[n // 4]; q3 = sorted[(3 * n) // 4]; IQR = q3 - q1; upper fence = q3 + 1.5 × IQR; P95 index = min(n-1, ceil(0.95 n) - 1).
 
 *Substitution.*
 
@@ -178,9 +178,9 @@ Target 150.00: |0.6745 × 50 / 12.533| = 2.6909 < 3.5; 150 > 100 -> IQR vote onl
 
 ### A6. Vague Rationale Blacklist and Zero-Payment Limbo
 
-*Formula.* A rationale is vague if it is in VAGUE_RATIONALE_TOKENS ({"", "OTHER", "OTHERS", "N/A", "NA", "NONE", "MISC", "MISCELLANEOUS", "UNKNOWN", "TBD", "SEE NOTES", "GENERAL"}) or its length is <= 5. The zero-payment rule fires when allowed > 0 and paid == 0 and (no CARC code or a vague/short rationale).
+*Formula.* A rationale is vague if it is in VAGUE_RATIONALE_TOKENS ({"", "OTHER", "OTHERS", "N/A", "NA", "NONE", "MISC", "MISCELLANEOUS", "UNKNOWN", "TBD", "SEE NOTES", "GENERAL"}) or its length is <= 5 (after strip and upper-case normalization). The zero-payment rule fires when allowed > 0 and paid == 0 and (no CARC code or a vague/short rationale).
 
-*Substitution.* Record 1: allowed 180.00 > 0, paid 0.00, CARC-50 present, reason "OTHER" is vague -> zero-payment fires (with the masking message) and CARC_MASKING / VAGUE_DENIAL_RATIONALE fires (CARC present and rationale vague). Record 3: allowed 900.00 > 0, paid 720.00 != 0 -> no zero-payment; reason "" is vague and CARC-96 is present -> CARC_MASKING fires. A reason of "T" (length 1) is also vague; a reason of "x" × 9000 is not.
+*Substitution.* Record 1: allowed 180.00 > 0, paid 0.00, CARC-50 present, reason "OTHER" is vague -> zero-payment fires (with the masking message) and CARC_MASKING / VAGUE_DENIAL_RATIONALE fires (CARC present and rationale vague). Record 3: allowed 900.00 > 0, paid 720.00 != 0 -> no zero-payment; reason "" is vague and CARC-96 is present -> CARC_MASKING fires. A rationale of length 1 (for example "T") is also vague; a rationale of "x" repeated 9000 times is not.
 
 ### A7. Temporal Rule-Window Checks
 
@@ -206,33 +206,35 @@ Target 150.00: |0.6745 × 50 / 12.533| = 2.6909 < 3.5; 150 > 100 -> IQR vote onl
 
 ## References
 
-American Psychological Association. (n.d.). *APA style*. https://apastyle.apa.org/
+American Psychological Association. (n.d.). *APA style*. https://apastyle.apa.org.
 
-Backtracking. (n.d.). Wikipedia. https://en.wikipedia.org/wiki/Backtracking
+Backtracking. (n.d.). Wikipedia. https://en.wikipedia.org/wiki/Backtracking.
 
-Linear-time algorithm. (n.d.). Wikipedia. https://en.wikipedia.org/wiki/Linear-time_algorithm
+Linear-time algorithm. (n.d.). Wikipedia. https://en.wikipedia.org/wiki/Linear-time_algorithm.
 
-Regular expression denial of service. (n.d.). Wikipedia. https://en.wikipedia.org/wiki/Regular_expression_denial_of_service
+Regular expression denial of service. (n.d.). Wikipedia. https://en.wikipedia.org/wiki/Regular_expression_denial_of_service.
 
-Interquartile range. (n.d.). Wikipedia. https://en.wikipedia.org/wiki/Interquartile_range
+SHA-2. (n.d.). Wikipedia. https://en.wikipedia.org/wiki/SHA-2.
 
-John Tukey. (n.d.). Wikipedia. https://en.wikipedia.org/wiki/John_Tukey
+Interquartile range. (n.d.). Wikipedia. https://en.wikipedia.org/wiki/Interquartile_range.
 
-Median. (n.d.). Wikipedia. https://en.wikipedia.org/wiki/Median
+John Tukey. (n.d.). Wikipedia. https://en.wikipedia.org/wiki/John_Tukey.
 
-NIST. (2019). *FIPS 180-4: Secure Hash Standard* [Special publication]. https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.180-4.pdf
+Median. (n.d.). Wikipedia. https://en.wikipedia.org/wiki/Median.
 
-Percentile. (n.d.). Wikipedia. https://en.wikipedia.org/wiki/Percentile
+NIST. (2019). *FIPS 180-4: Secure Hash Standard* [Special publication]. https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.180-4.pdf.
 
-Robust statistics. (n.d.). Wikipedia. https://en.wikipedia.org/wiki/Robust_statistics
+Percentile. (n.d.). Wikipedia. https://en.wikipedia.org/wiki/Percentile.
 
-bilbywilby. (2026). *dark_pattern_guard.py* [Computer software]. https://github.com/bilbywilby/bilbywilby-mini-apps/blob/main/apps/pa-rating-dashboard/tools/dark_pattern_guard.py
+Robust statistics. (n.d.). Wikipedia. https://en.wikipedia.org/wiki/Robust_statistics.
 
-bilbywilby. (2026). *audit_prevalence_runner.py* [Computer software]. https://github.com/bilbywilby/bilbywilby-mini-apps/blob/main/apps/pa-rating-dashboard/tools/audit_prevalence_runner.py
+bilbywilby. (2026). *dark_pattern_guard.py* [Computer software]. https://github.com/bilbywilby/bilbywilby-mini-apps/blob/main/apps/pa-rating-dashboard/tools/dark_pattern_guard.py.
 
-bilbywilby. (2026). *dark_pattern_prevalence_view.js* [Computer software]. https://github.com/bilbywilby/bilbywilby-mini-apps/blob/main/apps/pa-rating-dashboard/tools/dark_pattern_prevalence_view.js
+bilbywilby. (2026). *audit_prevalence_runner.py* [Computer software]. https://github.com/bilbywilby/bilbywilby-mini-apps/blob/main/apps/pa-rating-dashboard/tools/audit_prevalence_runner.py.
 
-bilbywilby. (2026). *verify_dark_pattern_ui.mjs* [Computer software]. https://github.com/bilbywilby/bilbywilby-mini-apps/blob/main/apps/pa-rating-dashboard/tools/verify_dark_pattern_ui.mjs
+bilbywilby. (2026). *dark_pattern_prevalence_view.js* [Computer software]. https://github.com/bilbywilby/bilbywilby-mini-apps/blob/main/apps/pa-rating-dashboard/tools/dark_pattern_prevalence_view.js.
+
+bilbywilby. (2026). *verify_dark_pattern_ui.mjs* [Computer software]. https://github.com/bilbywilby/bilbywilby-mini-apps/blob/main/apps/pa-rating-dashboard/tools/verify_dark_pattern_ui.mjs.
 
 ---
 
@@ -243,3 +245,4 @@ bilbywilby. (2026). *verify_dark_pattern_ui.mjs* [Computer software]. https://gi
 3. Headings were normalized (sentence case, consistent hierarchy).
 4. Hyperlinked primary sources were added in-line at first citation; sources are listed in References.
 5. "Stdlib only" and "zero dependencies" claims were retained and verified by the tool suite and DOM harness.
+6. Proofread pass (2026-12-28): removed the false "rows abridged" note (all 7 ledger rows are present); corrected machine-state counts (13 tests, not 11; 731 manifest files, not 254); added the missing SHA-2 reference entry; fixed reference-list terminal punctuation; clarified the q1/q3 index formulas, the whole-scan wall-clock budget wording, and the vague-rationale normalization note.
