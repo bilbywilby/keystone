@@ -97,10 +97,15 @@ def validate_rule_dict(r: Any, *, index: int = 0) -> list[dict[str, Any]]:
 
 
 def validate_rules(obj: Any) -> dict[str, Any]:
-    """Validate a rule file payload. Returns all violations in one run."""
+    """Validate a rule file payload. Returns all violations in one run.
+
+    Accepts a JSON list of rules, or an object with a "rules" list.
+    """
     errors: list[dict[str, Any]] = []
+    if isinstance(obj, dict) and isinstance(obj.get("rules"), list):
+        obj = obj["rules"]
     if not isinstance(obj, list):
-        return {"ok": False, "rule_count": 0, "errors": [{"index": -1, "rule_id": None, "code": "RULES_NOT_LIST", "field": "", "message": "Rules payload must be a JSON list"}]}
+        return {"ok": False, "rule_count": 0, "errors": [{"index": -1, "rule_id": None, "code": "RULES_NOT_LIST", "field": "", "message": "Rules payload must be a JSON list or object with rules[]"}]}
     for i, r in enumerate(obj):
         errors.extend(validate_rule_dict(r, index=i))
     # overlap detection (same conditions key+value signature not required; flag same rule_id duplicates and ambiguous identical-condition+overlapping-window)
