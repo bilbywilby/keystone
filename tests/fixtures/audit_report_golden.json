@@ -1,0 +1,80 @@
+{
+  "ok": true,
+  "tool": "keystone-audit-report",
+  "as_of": "2026-01-01",
+  "input": "audit_report_input.json",
+  "input_hashes": {
+    "input_sha256": "ca77039ba457a1823d4aa00a7273c988d1daf9b01b6d1c436f00a84a04a7915e"
+  },
+  "denial_radar": {
+    "input_rows": 1,
+    "denied_rows": 1,
+    "denial_rate": 1.0,
+    "top_carc": [
+      {
+        "code": "CO-45",
+        "count": 1,
+        "denied_count": 1,
+        "amount_sum": 100.0
+      }
+    ],
+    "top_rarc": [
+      {
+        "code": "(none)",
+        "count": 1,
+        "denied_count": 1,
+        "amount_sum": 100.0
+      }
+    ]
+  },
+  "variance_heatmap": {
+    "input_rows": 1,
+    "groups": 1,
+    "cells": [
+      {
+        "rating_area": "RA1",
+        "payer_bucket": "commercial",
+        "code": "99213",
+        "count": 1,
+        "billed_sum": 100.0,
+        "allowed_sum": 80.0,
+        "paid_sum": 60.0,
+        "variance_billed_minus_allowed": 20.0,
+        "variance_allowed_minus_paid": 20.0,
+        "variance_billed_minus_paid": 40.0
+      }
+    ]
+  },
+  "k_anonymity": {
+    "k": 5,
+    "input_rows": 1,
+    "groups": 1,
+    "suppressed_groups": 1,
+    "cells": [
+      {
+        "rating_area": "RA1",
+        "payer_bucket": "commercial",
+        "carc_code": "CO-45",
+        "variance_band": "high",
+        "count": "<k",
+        "suppressed": true
+      }
+    ]
+  },
+  "outliers": {
+    "ok": true,
+    "count": 1,
+    "median": 100.0,
+    "mad": 0.0,
+    "iqr": 0.0,
+    "outliers": []
+  },
+  "sanity": {
+    "ok": true,
+    "rows": 1,
+    "finding_count": 0,
+    "findings": []
+  },
+  "rate_benchmark_overlay": null,
+  "counterfactual_reprice": null
+}

@@ -1,0 +1,13 @@
+{
+  "resource": "carc_reference_map",
+  "version": "1.0.0",
+  "disclaimer": "Starter CARC reference mapping for triage only; verify CARC meanings and payer-specific usage before appeal use.",
+  "mappings": [
+    {"carc": "CO-45", "authority": "Charge exceeds contracted/allowed amount (contractual adjustment).", "refs": ["REF-EOB", "REF-CONTRACT"], "confidence": "medium"},
+    {"carc": "CO-16", "authority": "Claim/service lacks information or has billing error.", "refs": ["REF-EOB", "REF-BILL"], "confidence": "medium"},
+    {"carc": "CO-97", "authority": "Service included in another service/procedure; verify bundling/NCCI context.", "refs": ["REF-EOB", "REF-BILL"], "confidence": "medium"},
+    {"carc": "PR-1", "authority": "Deductible amount (patient responsibility).", "refs": ["REF-EOB", "REF-CONTRACT"], "confidence": "high"},
+    {"carc": "PR-2", "authority": "Coinsurance amount (patient responsibility).", "refs": ["REF-EOB", "REF-CONTRACT"], "confidence": "high"},
+    {"carc": "PR-3", "authority": "Co-payment amount (patient responsibility).", "refs": ["REF-EOB", "REF-CONTRACT"], "confidence": "high"}
+  ]
+}

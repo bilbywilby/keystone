@@ -1,0 +1,3 @@
+[
+  {"rating_area":"RA1","payer_bucket":"commercial","carc_code":"CO-45","variance_band":"high","denied":true,"billed_amount":100,"allowed_amount":80,"paid_amount":60,"code":"99213","service_date":"2026-01-01","provider":"P1"}
+]

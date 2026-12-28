@@ -1,0 +1,18 @@
+{
+  "as_of": "2026-01-01",
+  "items": [
+    {
+      "id": "nsa-1",
+      "citation": "45 C.F.R. Part 149",
+      "category": "NO_SURPRISES_ACT",
+      "severity": "WARNING",
+      "claim_date_iso": "2025-12-15",
+      "deadline_iso": "2026-01-15",
+      "affected_amount_cents": 5005,
+      "title_en": "NSA check",
+      "title_es": "Chequeo NSA",
+      "summary_en": "Check QPA",
+      "summary_es": "Revise QPA"
+    }
+  ]
+}

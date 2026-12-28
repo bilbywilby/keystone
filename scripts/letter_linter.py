@@ -16,7 +16,21 @@ PROMISES = [
 ]
 PLACEHOLDERS = [r'\[INSERT[^\]]*\]', r'\bTODO\b', r'<FILL', r'\{\{[^}]+\}\}']
 CITATION_RE = re.compile(r'\[(?:REF|EVID|DOC):[A-Z0-9._-]+\]|\(see:\s*[^\)]+\)', re.IGNORECASE)
-CARC_REF_HINTS = {"CO-45":["REF-EOB"], "CO-16":["REF-EOB"], "PR-1":["REF-EOB"]}
+
+def _load_carc_ref_hints():
+    hints = {"CO-45":["REF-EOB"], "CO-16":["REF-EOB"], "PR-1":["REF-EOB"]}
+    p = Path(__file__).resolve().parents[1] / 'Health/resources/carc_reference_map.json'
+    if p.exists():
+        try:
+            obj = json.loads(p.read_text(encoding='utf-8'))
+            for row in (obj.get('mappings') or []):
+                if isinstance(row, dict) and row.get('carc') and isinstance(row.get('refs'), list):
+                    hints[str(row['carc']).upper()] = [str(x) for x in row['refs']]
+        except Exception:
+            pass
+    return hints
+
+CARC_REF_HINTS = _load_carc_ref_hints()
 FACTUAL_RE = re.compile(
     r'(\$[0-9][0-9,]*(?:\.[0-9]{2})?|\b\d{4}-\d{2}-\d{2}\b|\b\d{1,2}/\d{1,2}/\d{2,4}\b|\bCO-\d+\b|\bdenied\b|\bbilled\b|\bcharged\b|\bpaid\b|\bapproved\b|\boverpaid\b|\bunderpaid\b|\bclaim\b)',
     re.IGNORECASE,
