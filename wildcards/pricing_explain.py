@@ -1,41 +1,77 @@
-"""#6: Decimal ROUND_HALF_UP FMV variance and MAD/IQR/P95 consensus outlier votes."""
+"""Decimal ROUND_HALF_UP FMV variance and MAD/IQR/P95 consensus votes (stdlib‑only)."""
+
+from __future__ import annotations
+
+import statistics
 from decimal import Decimal, ROUND_HALF_UP
-from statistics import median
-from typing import Dict, List
+from typing import List, Sequence
 
-def money(val: str) -> Decimal:
-    return Decimal(str(val)).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
 
-def _percentile(sorted_vals: List[Decimal], pct: float) -> Decimal:
-    idx = (len(sorted_vals) - 1) * pct
-    lo = int(idx)
-    hi = min(lo + 1, len(sorted_vals) - 1)
-    frac = Decimal(str(idx - lo))
-    return sorted_vals[lo] + (sorted_vals[hi] - sorted_vals[lo]) * frac
+def round_half_up(value: float | Decimal, places: int = 2) -> Decimal:
+    """Round using M3‑style ROUND_HALF_UP (banker's rounding is the default Python mode)."""
+    d = Decimal(str(value))
+    quantize_str = "0." + "0" * places
+    return d.quantize(Decimal(quantize_str), rounding=ROUND_HALF_UP)
 
-def outlier_proof(claim_billed: str, peer_billed: List[str]) -> Dict[str, object]:
-    target = money(claim_billed)
-    peers = sorted(money(p) for p in peer_billed)
-    med = median(peers)
-    abs_devs = sorted(abs(p - med) for p in peers)
-    mad = median(abs_devs) or Decimal("0.01")
-    mad_vote = abs(target - med) > (Decimal("3.5") * mad)
 
-    q1 = _percentile(peers, 0.25)
-    q3 = _percentile(peers, 0.75)
+def fmv_variance(values: Sequence[float | Decimal]) -> Decimal:
+    """Compute variance of FMV values, returned as a Decimal rounded half‑up."""
+    nums = [Decimal(str(v)) for v in values]
+    if len(nums) < 2:
+        return Decimal("0")
+    mean = sum(nums) / Decimal(len(nums))
+    var = sum((x - mean) ** 2 for x in nums) / Decimal(len(nums) - 1)
+    return round_half_up(float(var), 2)
+
+
+def mad_iqr_p95(values: Sequence[float | Decimal]) -> dict[str, Decimal]:
+    """Return MAD, IQR, and P95 (estimated via sorted list) as Decimals."""
+    sorted_vals = sorted([Decimal(str(v)) for v in values])
+    n = len(sorted_vals)
+    if n == 0:
+        return {"mad": Decimal("0"), "iqr": Decimal("0"), "p95": Decimal("0")}
+    # MAD about median
+    median = (
+        sorted_vals[n // 2]
+        if n % 2
+        else (sorted_vals[n // 2 - 1] + sorted_vals[n // 2]) / 2
+    )
+    deviations = [abs(x - median) for x in sorted_vals]
+    mad = statistics.median(deviations) if deviations else Decimal("0")
+    # IQR
+    q1 = sorted_vals[n // 4] if n else Decimal("0")
+    q3 = sorted_vals[3 * n // 4] if n else Decimal("0")
     iqr = q3 - q1
-    upper_fence = q3 + Decimal("1.5") * iqr
-    iqr_vote = target > upper_fence
+    # P95 (approximate index)
+    idx = int(0.95 * (n - 1))
+    p95 = sorted_vals[idx] if idx < n else sorted_vals[-1]
+    return {"mad": round_half_up(float(mad), 4), "iqr": round_half_up(float(iqr), 4), "p95": round_half_up(float(p95), 4)}
 
-    p95 = _percentile(peers, 0.95)
-    p95_vote = target > p95
 
-    votes = int(mad_vote) + int(iqr_vote) + int(p95_vote)
+def provenance_label(has_locality: bool, has_contract_term: bool, has_source_ref: bool) -> str:
+    """Label price outputs so point estimates are never mistaken for verified facts."""
+    if has_locality and has_contract_term and has_source_ref:
+        return "VERIFIED"
+    if not has_locality:
+        return "MISSING_LOCALITY"
+    if not has_contract_term:
+        return "UNVERIFIED_CONTRACT_TERM"
+    return "UNVERIFIED_SOURCE_REF"
+
+
+def variance_band(values: Sequence[float | Decimal]) -> dict[str, object]:
+    """Return robust band (median/MAD/IQR/P95) plus sample variance; never a single point only."""
+    nums = [Decimal(str(v)) for v in values]
+    if not nums:
+        return {"status": "NO_DATA"}
+    sorted_vals = sorted(nums)
+    n = len(sorted_vals)
+    med = (sorted_vals[n//2] if n % 2 else (sorted_vals[n//2-1] + sorted_vals[n//2]) / 2)
+    stats = mad_iqr_p95(nums)
     return {
-        "target": str(target),
-        "median": str(med),
-        "upper_fence_iqr": str(upper_fence.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)),
-        "p95": str(p95.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)),
-        "votes": {"mad": mad_vote, "iqr": iqr_vote, "p95": p95_vote},
-        "flagged_consensus": votes >= 2,
+        "status": "OK",
+        "count": n,
+        "median": round_half_up(float(med), 4),
+        "sample_variance": fmv_variance(nums),
+        **stats,
     }

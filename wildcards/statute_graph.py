@@ -1,35 +1,61 @@
-"""#1: Deterministic Claim-to-Statute Graph (CARC/RARC -> rule nodes & deadlines)."""
-from dataclasses import dataclass
-from datetime import date, timedelta
-from typing import Dict, List, Optional
+"""CARC/RARC → rule nodes & deadline action trees (stdlib‑only)."""
 
-@dataclass(frozen=True)
-class StatuteNode:
-    node_id: str
-    citation: str
-    title: str
-    deadline_days: Optional[int]
-    trigger_codes: tuple
-    prerequisite: Optional[str] = None
-
-DEFAULT_NODES: Dict[str, StatuteNode] = {
-    "NSA_IDR": StatuteNode("NSA_IDR", "45 C.F.R. § 149.510", "Federal No Surprises Act IDR", 30, ("CO-96", "PR-204")),
-    "PA_SOL_4Y": StatuteNode("PA_SOL_4Y", "42 Pa.C.S. § 5525(a)", "PA 4-Year Contract SOL", 1461, ("DEBT",)),
-    "INTERNAL_APPEAL": StatuteNode("INTERNAL_APPEAL", "29 C.F.R. § 2560.503-1", "Internal Appeal Window", 180, ("CO-50", "CO-96", "CO-197")),
-    "EXTERNAL_REVIEW": StatuteNode("EXTERNAL_REVIEW", "PA Act 146 / 45 C.F.R. § 147.136", "External Review", 120, ("FINAL_ADVERSE",), prerequisite="INTERNAL_APPEAL"),
+CARC_MAP = {
+    "CO‑16": "Claim exceeds contract limit",
+    "MA‑50": "Missing prior authorization",
+    "OA‑28": "Service not covered",
 }
 
-def resolve_actions(codes: List[str], service_date: date) -> List[Dict[str, object]]:
-    code_set = {c.strip().upper() for c in codes}
-    out: List[Dict[str, object]] = []
-    for node in DEFAULT_NODES.values():
-        if code_set.intersection(node.trigger_codes):
-            due = (service_date + timedelta(days=node.deadline_days)).isoformat() if node.deadline_days else None
-            out.append({
-                "node_id": node.node_id,
-                "citation": node.citation,
-                "title": node.title,
-                "due_date": due,
-                "prerequisite": node.prerequisite,
-            })
-    return sorted(out, key=lambda x: (x["due_date"] or "9999-12-31", x["node_id"]))
+RARC_MAP = {
+    "1": "Interest/finance charge",
+    "2": "Timely filing limit",
+    "3": "Patient responsibility",
+}
+
+DEADLINE_TREE = {
+    "CO‑16": "appeal_internal",
+    "MA‑50": "re submit auth",
+    "OA‑28": "file external review",
+}
+
+
+def _norm_code(v: str | None) -> str | None:
+    if not v: return None
+    v = str(v).strip()
+    return v.replace("-", "\u2011") if v else None
+
+
+def resolve_deadline(carc: str, rarc: str) -> str | None:
+    """Return the first applicable deadline key, or None."""
+    key = _norm_code(carc) or _norm_code(rarc)
+    return DEADLINE_TREE.get(key)
+
+
+def explain_denial(carc: str | None, rarc: str | None) -> dict[str, object]:
+    """Explain CARC/RARC with next-action hints (stdlib-only, non-authoritative)."""
+    carc = _norm_code(carc)
+    rarc = _norm_code(rarc)
+    actions = []
+    conflicts = []
+    if carc == "CO-16":
+        actions.append("Check timely filing / contract limit; gather proof of original submission.")
+    if carc == "MA-50":
+        actions.append("Request missing prior authorization documentation and resubmit.")
+    if carc == "OA-28":
+        actions.append("Review coverage terms and consider external review/appeal.")
+    if rarc == "1":
+        actions.append("Request itemization of interest/finance charges and authority basis.")
+    if rarc == "2":
+        actions.append("Verify filing-date evidence and payer receipt timeline.")
+    if carc and rarc and carc in DEADLINE_TREE:
+        conflicts.append("CARC and RARC both present; prioritize CARC-specific deadline but preserve RARC evidence.")
+    return {
+        "carc": carc,
+        "carc_meaning": CARC_MAP.get(carc),
+        "rarc": rarc,
+        "rarc_meaning": RARC_MAP.get(rarc),
+        "deadline_key": resolve_deadline(carc, rarc),
+        "actions": actions,
+        "conflicts": conflicts,
+        "review_required": True,
+    }
