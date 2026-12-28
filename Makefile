@@ -1,7 +1,7 @@
-.PHONY: test health demo scenarios triage case diff gates intake intake-pipe cob help
+.PHONY: test health demo scenarios triage case diff gates intake intake-pipe cob drift help
 
 help:
-	@echo "Targets: test | health | demo | scenarios | triage | case | diff | gates | intake | intake-pipe | cob"
+	@echo "Targets: test | health | demo | scenarios | triage | case | diff | gates | intake | intake-pipe | cob | drift"
 
 test:
 	PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -p 'test_*.py'
@@ -34,5 +34,8 @@ intake-pipe:
 	python3 scripts/claim_intake_pipeline.py examples/eob_sample.txt --out $${TMPDIR:-/tmp}/keystone_claim_intake
 
 cob:
-	PYTHONDONTWRITEBYTECODE=1 python3 -m unittest Health.tests.test_cob_reconciliation Health.tests.test_cob_reconciliation_adversarial Health.tests.test_cob_ledger Health.tests.test_cob_order_invariance -v
+	PYTHONDONTWRITEBYTECODE=1 python3 -m unittest Health.tests.test_cob_reconciliation Health.tests.test_cob_reconciliation_adversarial Health.tests.test_cob_ledger Health.tests.test_cob_order_invariance Health.tests.test_ocr_canary Health.tests.test_cob_disclosure -v
 	PYTHONDONTWRITEBYTECODE=1 python3 scripts/cob_reconcile_check.py
+
+drift:
+	sh scripts/check_fold_drift_defaults.sh
