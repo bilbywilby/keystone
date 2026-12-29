@@ -14,7 +14,7 @@ TMP2="${TMPDIR:-/tmp}/wc_snapshot_smoke.$$.json"
 TMP3="${TMPDIR:-/tmp}/wc_actions.$$.json"
 cleanup() { rm -f "$TMP" "$TMP2" "$TMP3"; }
 trap cleanup EXIT INT TERM
-python3 -m unittest wildcards.tests.test_wc_scaffold wildcards.tests.test_wc_api wildcards.tests.test_m3_wildcards wildcards.tests.test_new_10_wildcards wildcards.tests.test_new_10_n_wildcards wildcards.tests.test_adversarial_wc wildcards.tests.test_new_10_wave2 -v
+python3 -m unittest wildcards.tests.test_wc_scaffold wildcards.tests.test_wc_api wildcards.tests.test_m3_wildcards wildcards.tests.test_new_10_wildcards wildcards.tests.test_new_10_n_wildcards wildcards.tests.test_adversarial_wc wildcards.tests.test_new_10_wave2 wildcards.tests.test_mutation_fuzzer -v
 echo '{"value":"12.34"}' | sh scripts/wc_api.sh --action to_cents >"$TMP"
 TMP="$TMP" python3 - <<'PY2'
 import json, os

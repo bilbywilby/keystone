@@ -9,7 +9,9 @@ from typing import Any, Dict, List
 
 def _canon_rows(rows: List[Dict[str, Any]], key_fields: List[str]) -> Dict[str, Dict[str, Any]]:
     out = {}
-    for r in rows or []:
+    for idx, r in enumerate(rows or []):
+        if not isinstance(r, dict):
+            raise TypeError(f"row {idx} must be object")
         key = "|".join(str(r.get(k, "")) for k in key_fields)
         out[key] = r
     return out

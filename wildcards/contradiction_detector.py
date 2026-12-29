@@ -7,6 +7,9 @@ from typing import Any, Dict, List
 def detect_contradictions(lines: List[Dict[str, Any]]) -> Dict[str, Any]:
     issues: List[Dict[str, Any]] = []
     for i, line in enumerate(lines or []):
+        if not isinstance(line, dict):
+            issues.append({"code":"INVALID_LINE","line_index":i})
+            continue
         lid = str(line.get("line_id") or f"line_{i+1}")
         billed = int(line.get("billed_cents", 0))
         allowed = int(line.get("allowed_cents", 0))

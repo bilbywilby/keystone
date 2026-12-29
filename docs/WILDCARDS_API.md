@@ -78,6 +78,7 @@ python3 -m wildcards.wc_api --list-actions --describe --lang es
 - `python3 scripts/shadow_contract_check.py --require-reason-key` — cross-repo shadow runner
 - `python3 scripts/verify_wc_ledger.py <ledger.jsonl|dir>` — verify replay hash-chain ledger
 - `python3 scripts/build_wc_proof_bundle.py --no-snapshot` — deterministic manifest/snapshot proof bundle
+- `python3 scripts/wc_mutation_smoke.py --seed 1337 --cases-per-action 8` — deterministic mutation smoke (no unhandled exceptions / bad shapes)
 - `sh scripts/wc_replay_check.sh` — replay + API smokes (optional `WC_LEDGER_DIR` appends ledger)
 Default `--list-actions` output is backward-compatible (`ok`, `actions`, `action_count`). `--describe` adds `schema_version`, `lang`, and `descriptions`.
 

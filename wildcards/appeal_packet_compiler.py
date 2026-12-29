@@ -7,7 +7,15 @@ from typing import Any, Dict, List
 def compile_appeal_packet(*, case_id_hash: str, lang: str, facts: List[str], citations: List[Dict[str,str]], exhibits: List[Dict[str,str]], form_id: str = "KH-IDX") -> Dict[str, Any]:
     if lang not in ('en','es'):
         raise ValueError('unsupported lang')
-    missing = [e.get('id','?') for e in exhibits or [] if not e.get('sha256')]
+    cites = list(citations or [])
+    exs = list(exhibits or [])
+    for i,c in enumerate(cites):
+        if not isinstance(c, dict):
+            raise TypeError(f"citation {i} must be object")
+    for i,e in enumerate(exs):
+        if not isinstance(e, dict):
+            raise TypeError(f"exhibit {i} must be object")
+    missing = [e.get('id','?') for e in exs if not e.get('sha256')]
     blocked = len(missing) > 0
     payload = {
         'schema_version':'1.0',
@@ -15,8 +23,8 @@ def compile_appeal_packet(*, case_id_hash: str, lang: str, facts: List[str], cit
         'lang': lang,
         'form_id': form_id,
         'facts': list(facts or []),
-        'citations': list(citations or []),
-        'exhibits': list(exhibits or []),
+        'citations': cites,
+        'exhibits': exs,
         'missing_exhibit_digests': missing,
         'ok': not blocked,
     }
