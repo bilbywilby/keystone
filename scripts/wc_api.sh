@@ -9,4 +9,5 @@ REPO_ROOT="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
 cd "$REPO_ROOT"
 PYTHONPATH="${REPO_ROOT}:${REPO_ROOT}/Health/src${PYTHONPATH:+:$PYTHONPATH}"
 export PYTHONPATH
+export PYTHONDONTWRITEBYTECODE=1
 exec python3 -m wildcards.wc_api "$@"

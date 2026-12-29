@@ -6,6 +6,8 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 
 
 def verify_manifest(manifest_path: Path) -> list[str]:
@@ -83,13 +85,25 @@ def run_stdlib_purity() -> None:
         raise SystemExit(proc.returncode)
 
 
+def verify_fixture_integrity() -> None:
+    # Contract fixtures must exist, be regular non-symlinks, and 0600.
+    from wildcards.wildcard_contract_snapshot import DEFAULT_FIXTURE_PATHS
+    for rel in DEFAULT_FIXTURE_PATHS:
+        p = ROOT / rel
+        if p.is_symlink() or not p.is_file():
+            raise SystemExit(f"fixture missing/symlink/non-regular: {rel}")
+        mode = p.stat().st_mode & 0o777
+        if mode != 0o600:
+            raise SystemExit(f"fixture mode {oct(mode)} != 0o600: {rel}")
+
+
 def run_contract_check() -> None:
     env = dict(os.environ)
     env["PYTHONPATH"] = str(ROOT)
     env["PYTHONDONTWRITEBYTECODE"] = "1"
     script = ROOT / "scripts/check_wc_contract.py"
-    if not script.exists() or not os.access(script, os.X_OK):
-        raise SystemExit(f"missing or non-executable contract check: {script}")
+    if not script.exists() or script.is_symlink() or not os.access(script, os.X_OK):
+        raise SystemExit(f"missing/non-executable/symlink contract check: {script}")
     proc = subprocess.run([sys.executable, str(script)], cwd=str(ROOT), env=env, check=False)
     if proc.returncode != 0:
         raise SystemExit(proc.returncode)
@@ -106,6 +120,7 @@ def run_contract_check() -> None:
 def main() -> None:
     run_suite("wildcards/tests")
     run_suite("tests")
+    verify_fixture_integrity()
     root_manifest = ROOT / "MANIFEST.sha256"
     if root_manifest.exists():
         errs = verify_manifest(root_manifest)

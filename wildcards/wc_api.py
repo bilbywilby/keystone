@@ -109,7 +109,13 @@ def dispatch(action: str, payload: Dict[str, Any] | None = None) -> Dict[str, An
     if action == "bridge_timeline":
         return {"action": action, "result": timeline_rail.build_timeline_with_deadlines(dict(p.get("claim") or {}), str(p.get("as_of") or ""), deadlines=dict(p.get("deadlines") or {}), urgent_days=int(p.get("urgent_days", 30)))}
     if action == "bridge_cost_variance":
-        return {"action": action, "result": cost_variance.analyze_amounts(p["billed_cents"], p["allowed_cents"], p["paid_cents"], expected_allowed_cents=p.get("expected_allowed_cents"))}
+        result = cost_variance.analyze_amounts(p["billed_cents"], p["allowed_cents"], p["paid_cents"], expected_allowed_cents=p.get("expected_allowed_cents"))
+        flags = list(result.get("flags") or [])
+        if p.get("expected_allowed_cents") is None:
+            flags.append({"code":"UNVERIFIED_CONTRACT_TERM","field":"expected_allowed_cents","message":"Expected allowed amount missing (EOC/SBC/VoB needed); variance uses billed-vs-allowed only."})
+        result["contract_term_flags"] = flags
+        result["flags"] = flags
+        return {"action": action, "result": result}
     if action == "bridge_deadline_copilot":
         return {"action": action, "result": deadline_copilot.build_tasks(str(p.get("claim_id_hash") or "UNKNOWN"), str(p.get("as_of") or ""), dict(p.get("anchors") or {}), urgent_days=int(p.get("urgent_days", 30)))}
     if action == "bridge_evidence_integrity":

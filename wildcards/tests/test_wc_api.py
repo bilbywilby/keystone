@@ -40,6 +40,7 @@ class WcApiTests(unittest.TestCase):
     def test_bridges(self) -> None:
         cv = dispatch('bridge_cost_variance', {'billed_cents':10000,'allowed_cents':8000,'paid_cents':2000})['result']
         self.assertTrue(cv['integrity_ok'])
+        self.assertTrue(any(f.get('code') == 'UNVERIFIED_CONTRACT_TERM' for f in cv.get('contract_term_flags', [])))
         clock = dispatch('bridge_sol_clock', {'claim': {'claim_id':'C1','appeal_kind':'PA_MA','notice_date':'2026-01-15'}})['result']
         self.assertEqual(clock['anchor'], '2026-01-15')
         tl = dispatch('bridge_timeline', {'claim': {'claim_id':'C1','service_date':'2026-01-01'}, 'as_of':'2026-02-01', 'deadlines': {'sol_due':'2030-01-01'}})['result']
