@@ -26,7 +26,7 @@ from .wc08_vault_sync import build_hash_chain, verify_hash_chain
 from .wc09_gatekeeper import lint_report_text
 from .wc10_replay_harness import run_golden_replay
 from . import cost_variance, deadline_copilot, evidence_chain, evidence_integrity, pii_redaction_studio, sol_clock_trap, timeline_rail
-from . import appeal_language_lint, case_replay_pack, deadline_evidence_binder, evidence_audit_trail, fee_pack_impact, golden_drift_sentinel, ocr_handoff_queue, packet_preflight, pattern_risk_alerts, pii_safe_export, disclosure_preflight, statute_window_delta, pack_diff_oracle, reconciliation_graph, tolling_scenario_matrix, table_span_normalizer, appeal_packet_compiler, release_bundle_gate, reading_mode, proof_bundle, contradiction_detector
+from . import appeal_language_lint, case_replay_pack, deadline_evidence_binder, evidence_audit_trail, fee_pack_impact, golden_drift_sentinel, ocr_handoff_queue, packet_preflight, pattern_risk_alerts, pii_safe_export, disclosure_preflight, statute_window_delta, pack_diff_oracle, reconciliation_graph, tolling_scenario_matrix, table_span_normalizer, appeal_packet_compiler, release_bundle_gate, reading_mode, proof_bundle, contradiction_detector, packet_export_gate
 from .common import atomic_write_bytes
 from . import dispute_packet_builder
 from . import audit_trail_timeline_merge, bilingual_appeal_pack, evidence_completeness_scorecard, fee_pack_regression_guard, fixture_rule_drift_matrix, oon_dispute_explainer, preflight_policy, redaction_proof_verifier, tolling_scenario_simulator, wildcard_contract_snapshot
@@ -47,7 +47,7 @@ SUPPORTED_ACTIONS = [
     'packet_preflight','dispute_packet_build','pii_safe_export','deadline_evidence_binder','fee_pack_impact','ocr_handoff_queue','appeal_language_lint','pattern_risk_alerts','evidence_audit_trail','case_replay_pack',
     'fixture_rule_drift_matrix','preflight_policy','redaction_proof_verify','evidence_completeness_scorecard','oon_dispute_explainer','tolling_scenario_simulator','fee_pack_regression_guard','bilingual_appeal_pack','audit_trail_timeline_merge','wildcard_contract_snapshot',
     'bridge_pii_redact','bridge_sol_clock','bridge_timeline','bridge_cost_variance','bridge_deadline_copilot','bridge_evidence_integrity','bridge_evidence_chain','to_cents',
-    'pipeline_export','golden_drift_sentinel','disclosure_preflight','statute_window_delta','pack_diff_oracle','reconciliation_graph','tolling_scenario_matrix','table_span_normalizer','appeal_packet_compiler','release_bundle_gate','reading_mode','proof_bundle','contradiction_detector'
+    'pipeline_export','golden_drift_sentinel','disclosure_preflight','statute_window_delta','pack_diff_oracle','reconciliation_graph','tolling_scenario_matrix','table_span_normalizer','appeal_packet_compiler','release_bundle_gate','reading_mode','proof_bundle','contradiction_detector','packet_export_gate'
 ]
 
 
@@ -222,6 +222,8 @@ def dispatch(action: str, payload: Dict[str, Any] | None = None) -> Dict[str, An
         return {"action": action, "result": proof_bundle.build_proof_bundle(repo_root=str(p.get("repo_root") or "."), manifest_path=str(p.get("manifest_path") or "MANIFEST.sha256"), include_snapshot=bool(p.get("include_snapshot", True)))}
     if action == "contradiction_detector":
         return {"action": action, "result": contradiction_detector.detect_contradictions(list(p.get("lines") or []))}
+    if action == "packet_export_gate":
+        return {"action": action, "result": packet_export_gate.gate_packet_export(case_id_hash=str(p.get("case_id_hash") or ""), lang=str(p.get("lang") or "en"), facts=list(p.get("facts") or []), citations=list(p.get("citations") or []), exhibits=list(p.get("exhibits") or []), text=str(p.get("text") or ""), cohort_size=p.get("cohort_size"), min_k=int(p.get("min_k",5)), strict_k=int(p.get("strict_k",11)), form_id=str(p.get("form_id") or "KH-IDX"))}
     raise ValueError(f"unknown action: {action}")
 
 

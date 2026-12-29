@@ -61,6 +61,7 @@ make wc-api ACTION=wc10_replay
 | `reading_mode` | Accessibility-friendly short-line reading format. |
 | `proof_bundle` | Deterministic manifest+snapshot proof bundle (attestation hash). |
 | `contradiction_detector` | Claim/EOB contradiction and conservation mismatch detector. |
+| `packet_export_gate` | Fail-closed packet export gate (disclosure + exhibit digest checks). |
 
 ## Bridge actions (existing Keystone modules)
 `bridge_pii_redact`, `bridge_sol_clock`, `bridge_timeline`, `bridge_cost_variance`, `bridge_deadline_copilot`, `bridge_evidence_integrity`, `bridge_evidence_chain`.
@@ -76,6 +77,7 @@ python3 -m wildcards.wc_api --list-actions --describe --lang es
 - `python3 scripts/check_wc_contract.py --require-reason-key` — contract + describe + reason_key checks
 - `python3 scripts/shadow_contract_check.py --require-reason-key` — cross-repo shadow runner
 - `python3 scripts/verify_wc_ledger.py <ledger.jsonl|dir>` — verify replay hash-chain ledger
+- `python3 scripts/build_wc_proof_bundle.py --no-snapshot` — deterministic manifest/snapshot proof bundle
 - `sh scripts/wc_replay_check.sh` — replay + API smokes (optional `WC_LEDGER_DIR` appends ledger)
 Default `--list-actions` output is backward-compatible (`ok`, `actions`, `action_count`). `--describe` adds `schema_version`, `lang`, and `descriptions`.
 

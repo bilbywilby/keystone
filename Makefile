@@ -1,4 +1,4 @@
-.PHONY: test health demo scenarios triage case diff gates intake intake-pipe cob drift help wc-replay wc-api wc-snapshot wc-contract-check wc-ledger-verify wc-shadow-check
+.PHONY: test health demo scenarios triage case diff gates intake intake-pipe cob drift help wc-replay wc-api wc-snapshot wc-contract-check wc-ledger-verify wc-shadow-check wc-proof-bundle
 
 help:
 	@echo "Targets: test | health | demo | scenarios | triage | case | diff | gates | intake | intake-pipe | cob | drift"
@@ -24,6 +24,9 @@ wc-ledger-verify:
 
 wc-shadow-check:
 	python3 scripts/shadow_contract_check.py --require-reason-key
+
+wc-proof-bundle:
+	python3 scripts/build_wc_proof_bundle.py --no-snapshot
 
 health:
 	sh scripts/verify_repo_health.sh

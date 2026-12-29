@@ -216,4 +216,8 @@ ACTION_METADATA: Dict[str, Dict[str, Dict[str, Any]]] = {
         "en": {"label":"Contradiction Detector","summary":"Detects claim/EOB field contradictions and conservation mismatches.","talkback":"Contradiction Detector. Detects claim and EOB field contradictions and conservation mismatches.","category":"math","statute_refs":[],"requires_cents":True,"unverified_term_policy":"flag_as_unverified"},
         "es": {"label":"Detector de contradicciones","summary":"Detecta contradicciones entre reclamo/EOB y errores de conservación.","talkback":"Detector de contradicciones. Detecta contradicciones entre reclamo y EOB y errores de conservación.","category":"math","statute_refs":[],"requires_cents":True,"unverified_term_policy":"flag_as_unverified"},
     },
+    "packet_export_gate": {
+        "en": {"label":"Packet Export Gate","summary":"Fail-closed pre-export gate combining packet compilation and disclosure checks.","talkback":"Packet Export Gate. Fail-closed pre-export gate combining packet compilation and disclosure checks.","category":"validation","statute_refs":["HIPAA Privacy Rule","45 C.F.R. Part 149"],"requires_cents":False,"unverified_term_policy":"reject"},
+        "es": {"label":"Puerta de exportación de paquete","summary":"Puerta previa a exportación que combina compilación de paquete y controles de divulgación.","talkback":"Puerta de exportación de paquete. Puerta previa a exportación que combina compilación de paquete y controles de divulgación.","category":"validation","statute_refs":["HIPAA Privacy Rule","45 C.F.R. Part 149"],"requires_cents":False,"unverified_term_policy":"reject"},
+    },
 }

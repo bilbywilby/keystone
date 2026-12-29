@@ -64,6 +64,12 @@ class New10Wave2Tests(unittest.TestCase):
         self.assertIn('manifest', out)
         self.assertIn('proof_sha256', out)
 
+    def test_packet_export_gate(self):
+        ok = dispatch('packet_export_gate', {'case_id_hash':'h','lang':'en','facts':['Neutral fact'],'citations':[],'exhibits':[{'id':'e1','sha256':'abc'}],'text':'Neutral fact','cohort_size':20})['result']
+        self.assertTrue(ok['ok'])
+        bad = dispatch('packet_export_gate', {'case_id_hash':'h','lang':'en','facts':['email test@example.com'],'citations':[],'exhibits':[{'id':'e1'}],'text':'test@example.com','cohort_size':2})['result']
+        self.assertFalse(bad['ok'])
+
 
 if __name__ == '__main__':
     unittest.main()
