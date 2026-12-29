@@ -1,0 +1,72 @@
+import hashlib
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+
+
+def verify_manifest(manifest_path: Path) -> list[str]:
+    errors: list[str] = []
+    if not manifest_path.exists():
+        return [f"missing manifest: {manifest_path}"]
+    if manifest_path.is_symlink():
+        return [f"manifest is symlink: {manifest_path}"]
+    mode = manifest_path.stat().st_mode & 0o777
+    if mode != 0o600:
+        errors.append(f"manifest mode {oct(mode)} != 0o600")
+
+    lines = manifest_path.read_text(encoding="utf-8").splitlines()
+    entries: list[str] = []
+    for idx, line in enumerate(lines, start=1):
+        if "  " not in line:
+            errors.append(f"malformed line {idx}")
+            continue
+        digest, rel = line.split("  ", 1)
+        entries.append(rel)
+        target = (manifest_path.parent / rel).resolve()
+        if not target.is_relative_to(manifest_path.parent.resolve()):
+            errors.append(f"path escape: {rel}")
+            continue
+        if target.is_symlink() or not target.is_file():
+            errors.append(f"missing or symlink target: {rel}")
+            continue
+        actual = hashlib.sha256(target.read_bytes()).hexdigest()
+        if actual != digest:
+            errors.append(f"checksum mismatch: {rel}")
+
+    if entries != sorted(entries):
+        errors.append("manifest entries are not LC_ALL=C / byte-sorted")
+    return errors
+
+
+def run_suite(suite_dir: str) -> None:
+    env = dict(os.environ)
+    env["PYTHONPATH"] = str(ROOT)
+    env["PYTHONDONTWRITEBYTECODE"] = "1"
+    proc = subprocess.run(
+        [sys.executable, "-m", "unittest", "discover", "-s", suite_dir, "-p", "test_*.py"],
+        cwd=str(ROOT),
+        env=env,
+        check=False,
+    )
+    if proc.returncode != 0:
+        raise SystemExit(proc.returncode)
+
+
+def main() -> None:
+    run_suite("wildcards/tests")
+    run_suite("tests")
+    root_manifest = ROOT / "MANIFEST.sha256"
+    if root_manifest.exists():
+        errs = verify_manifest(root_manifest)
+        if errs:
+            raise SystemExit("MANIFEST audit failed:\n" + "\n".join(errs))
+        print("OK: MANIFEST.sha256 verified")
+    else:
+        print("SKIP: root MANIFEST.sha256 not present")
+
+
+if __name__ == "__main__":
+    main()

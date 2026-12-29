@@ -1,0 +1,74 @@
+{
+  "fee_diff": {
+    "previous": [
+      {
+        "code": "99214",
+        "rate_cents": 13240,
+        "ptp_flag": ""
+      },
+      {
+        "code": "36415",
+        "rate_cents": 300,
+        "ptp_flag": "1"
+      }
+    ],
+    "current": [
+      {
+        "code": "99214",
+        "rate_cents": 13510,
+        "ptp_flag": ""
+      },
+      {
+        "code": "36415",
+        "rate_cents": 300,
+        "ptp_flag": "0"
+      }
+    ]
+  },
+  "statutory_clock": {
+    "statute_anchor": "42 Pa.C.S. § 5525(a)",
+    "service_date": "2025-03-15",
+    "as_of": "2025-05-01",
+    "toll_days": 30,
+    "appeal_window_days": 180,
+    "pa_sol_years": 4
+  },
+  "ocr_quarantine": {
+    "bidi_sample": "CLAIM‮-99214‬",
+    "homoglyph_sample": "AР-100",
+    "low_dpi": 120,
+    "rotation_deg": 90
+  },
+  "cohort_scrub": {
+    "min_k": 5,
+    "records": [
+      {
+        "member_id": "M1",
+        "zip": "19104"
+      },
+      {
+        "member_id": "M2",
+        "zip": "19104"
+      },
+      {
+        "member_id": "M3",
+        "zip": "19104"
+      },
+      {
+        "member_id": "M4",
+        "zip": "19104"
+      },
+      {
+        "member_id": "M5",
+        "zip": "19104"
+      }
+    ],
+    "salt": "0123456789abcdef"
+  },
+  "oon_sb1071": {
+    "billed_cents": 485000,
+    "qpa_cents": 142000,
+    "plan_paid_cents": 113600,
+    "sb1071_cap_cents": 100000
+  }
+}

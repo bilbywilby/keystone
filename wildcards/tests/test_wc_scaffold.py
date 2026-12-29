@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 import tempfile
 import unittest
 from datetime import date
@@ -161,5 +162,78 @@ class WildcardScaffoldTests(unittest.TestCase):
                 write_manifest(root, ["link.json"])
 
 
+
+class PANSARegressionFixturesTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.fixture_path = Path(__file__).resolve().parent / "fixtures" / "pa_nsa_vectors.json"
+        self.vectors = json.loads(self.fixture_path.read_text(encoding="utf-8"))
+
+    def test_pa_nsa_fixture_vectors(self) -> None:
+        fee = self.vectors["fee_diff"]
+        diff = diff_fee_pack([FeeRow(**r) for r in fee["previous"]], [FeeRow(**r) for r in fee["current"]])
+        self.assertTrue(any(c["code"] == "99214" and c["delta_cents"] == 270 for c in diff["changed"]))
+        self.assertTrue(any(c["code"] == "36415" and c["ptp_changed"] for c in diff["changed"]))
+
+        clock = self.vectors["statutory_clock"]
+        ev = evaluate_clocks(date.fromisoformat(clock["service_date"]), date.fromisoformat(clock["as_of"]), toll_days=clock["toll_days"], appeal_window_days=clock["appeal_window_days"], pa_sol_years=clock["pa_sol_years"])
+        self.assertFalse(ev["pa_sol_expired"])
+        self.assertGreater(ev["appeal_days_remaining"], 0)
+
+        ocr = self.vectors["ocr_quarantine"]
+        bidi = quarantine_ocr_span(ocr["bidi_sample"], dpi=300, rotation_deg=0)
+        low = quarantine_ocr_span(ocr["homoglyph_sample"], dpi=ocr["low_dpi"], rotation_deg=ocr["rotation_deg"])
+        self.assertTrue(bidi["quarantined"])
+        self.assertIn("bidi_control_detected", bidi["reasons"])
+        self.assertTrue(low["quarantined"])
+        self.assertIn("low_dpi", low["reasons"])
+        self.assertIn("skewed_rotation", low["reasons"])
+
+        cohort = self.vectors["cohort_scrub"]
+        scrub = scrub_records(cohort["records"], salt=cohort["salt"].encode("utf-8"), min_cohort_k=cohort["min_k"])
+        self.assertTrue(scrub["k_anonymous_ok"])
+        self.assertEqual(scrub["cohort_size"], 5)
+        self.assertTrue(all(v["member_id"].startswith("HMAC_") for v in scrub["records"]))
+
+        oon = self.vectors["oon_sb1071"]
+        sim = simulate_oon_exposure(oon["billed_cents"], oon["qpa_cents"], oon["plan_paid_cents"], sb1071_cap_cents=oon["sb1071_cap_cents"])
+        self.assertEqual(sim["nsa_balance_bill_cents"], 229400)
+        self.assertEqual(sim["protected_liability_cents"], 100000)
+        self.assertEqual(sim["disputable_delta_cents"], 129400)
+
+    def test_replay_pipeline_parity_and_tamper(self) -> None:
+        harness = run_golden_replay()
+        with tempfile.TemporaryDirectory() as td:
+            manifest = export_replay_bundle(Path(td))
+            report = json.loads((Path(td) / "replay_report.json").read_text(encoding="utf-8"))
+            self.assertTrue(manifest.exists())
+        self.assertEqual(harness, report)
+        self.assertTrue(all(harness.values()))
+
+        chain = build_hash_chain([{"claim": "C1"}, {"claim": "C2"}, {"claim": "C3"}])
+        self.assertTrue(verify_hash_chain(chain, [{"claim": "C1"}, {"claim": "C2"}, {"claim": "C3"}]))
+        tampered = [dict(x) for x in chain]
+        tampered[1] = dict(tampered[1])
+        tampered[1]["hash"] = "0" * 64
+        self.assertFalse(verify_hash_chain(tampered, [{"claim": "C1"}, {"claim": "C2"}, {"claim": "C3"}]))
+
+    def test_manifest_export_permissions_and_symlink_refusal(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            manifest = export_replay_bundle(root)
+            mode = manifest.stat().st_mode & 0o777
+            self.assertEqual(mode, 0o600)
+            lines = manifest.read_text(encoding="utf-8").splitlines()
+            rels = [line.split("  ", 1)[1] for line in lines]
+            self.assertEqual(rels, sorted(rels))
+            for line in lines:
+                digest, rel = line.split("  ", 1)
+                target = root / rel
+                self.assertFalse(target.is_symlink())
+                import hashlib
+                actual = hashlib.sha256(target.read_bytes()).hexdigest()
+                self.assertEqual(digest, actual)
+
+
 if __name__ == "__main__":
     unittest.main()
+
