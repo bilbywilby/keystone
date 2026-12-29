@@ -39,6 +39,9 @@ class KeystoneDisputeCliTests(unittest.TestCase):
             v = json.loads(r.stdout)
             self.assertTrue(v["ok"])
             self.assertEqual(v["event_count"], 2)
+            # bundle artifacts
+            for name in ["packet_meta.json","benchmark_deltas.jsonl","citations.json","disclosure_report.json","packet.json","packet.md","MANIFEST.sha256"]:
+                self.assertTrue((td/"pkt"/name).exists(), name)
             # tamper
             lines = ledger.read_text(encoding="utf-8").splitlines()
             obj = json.loads(lines[0]); obj["billed_cents"] = 1; lines[0] = json.dumps(obj)

@@ -43,6 +43,9 @@ python3 -m keystone_dispute summary --ledger dispute_ledger.jsonl --format json
 }
 ```
 
+## Bundle artifacts (`compile`)
+`compile` writes: `packet.json`, `packet.md`, `packet_meta.json`, `benchmark_deltas.jsonl`, `citations.json`, `disclosure_report.json`, and `MANIFEST.sha256` (hashes the bundle files).
+
 ## Notes
 - `verify` exits `2` on tamper/chain/math/manifest mismatch.
 - `record-reply` supports `DISPUTE_SENT|VENDOR_REPLY|SETTLEMENT_CLOSED`.
