@@ -112,6 +112,27 @@ class New10Wave2Tests(unittest.TestCase):
         self.assertFalse(bad['ok'])
         self.assertEqual(bad['status'], 'BEFORE_EFFECTIVE')
 
+    def test_statutory_window(self):
+        out = dispatch('statutory_window', {'statute_id':'42_PaCS_5525_a','effective_from':'1978-01-01','effective_to':None,'sol_days':1460,'date_of_service':'2026-01-01','anchor_date':'2026-01-01'})['result']
+        self.assertTrue(out['active_on_date_of_service'])
+        self.assertEqual(out['deadline_date'], '2029-12-31')
+
+    def test_vob_term_partition(self):
+        out = dispatch('vob_term_partition', {'terms':[{'term_id':'T1','status':'VERIFIED','amount_cents':5000,'citation':'45 CFR 149'},{'term_id':'T2','status':'UNVERIFIED_CONTRACT_TERM','amount_cents':1200,'citation':''}]})['result']
+        self.assertTrue(out['ok'])
+        self.assertEqual(len(out['verified']),1)
+        self.assertEqual(len(out['unverified']),1)
+        bad = dispatch('vob_term_partition', {'terms':[{'term_id':'T1','status':'VERIFIED','amount_cents':5000,'citation':''}]})['result']
+        self.assertFalse(bad['ok'])
+
+    def test_hmac_scrub(self):
+        out = dispatch('hmac_scrub', {'value':'patient-1','salt':'salt'})['result']
+        self.assertEqual(len(out['digest']), 16)
+        rows = [{'cohort':'A'} for _ in range(5)] + [{'cohort':'B'}]
+        out2 = dispatch('hmac_scrub', {'rows':rows,'cohort_key':'cohort','k_min':5})['result']
+        self.assertEqual(out2['kept_count'], 5)
+        self.assertEqual(out2['suppressed_count'], 1)
+
 
 if __name__ == '__main__':
     unittest.main()

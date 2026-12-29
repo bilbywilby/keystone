@@ -232,4 +232,16 @@ ACTION_METADATA: Dict[str, Dict[str, Dict[str, Any]]] = {
         "en": {"label":"Rule Effective Window","summary":"Checks whether a rule/citation applies on a given as-of date.","talkback":"Rule Effective Window. Checks whether a rule or citation applies on a given as-of date.","category":"audit","statute_refs":[],"requires_cents":False,"unverified_term_policy":"flag_as_unverified"},
         "es": {"label":"Ventana de vigencia de regla","summary":"Verifica si una regla/cita aplica en una fecha determinada.","talkback":"Ventana de vigencia de regla. Verifica si una regla o cita aplica en una fecha determinada.","category":"audit","statute_refs":[],"requires_cents":False,"unverified_term_policy":"flag_as_unverified"},
     },
+    "statutory_window": {
+        "en": {"label":"Statutory Window","summary":"Evaluates effective-date activity and SOL deadline for a statute window.","talkback":"Statutory Window. Evaluates effective-date activity and SOL deadline for a statute window.","category":"audit","statute_refs":["42 Pa.C.S. § 5525(a)"],"requires_cents":False,"unverified_term_policy":"flag_as_unverified"},
+        "es": {"label":"Ventana estatutaria","summary":"Evalúa vigencia por fecha efectiva y plazo de prescripción para una norma.","talkback":"Ventana estatutaria. Evalúa vigencia por fecha efectiva y plazo de prescripción para una norma.","category":"audit","statute_refs":["42 Pa.C.S. § 5525(a)"],"requires_cents":False,"unverified_term_policy":"flag_as_unverified"},
+    },
+    "vob_term_partition": {
+        "en": {"label":"VoB Term Partition","summary":"Separates verified vs unverified contract terms and fails closed on missing citations.","talkback":"VoB Term Partition. Separates verified versus unverified contract terms and fails closed on missing citations.","category":"validation","statute_refs":[],"requires_cents":True,"unverified_term_policy":"reject"},
+        "es": {"label":"Partición de términos VoB","summary":"Separa términos verificados y no verificados y falla si faltan citas.","talkback":"Partición de términos VoB. Separa términos verificados y no verificados y falla si faltan citas.","category":"validation","statute_refs":[],"requires_cents":True,"unverified_term_policy":"reject"},
+    },
+    "hmac_scrub": {
+        "en": {"label":"HMAC Scrub","summary":"Pseudonymizes identifiers with HMAC-SHA256 or suppresses small cohorts.","talkback":"HMAC Scrub. Pseudonymizes identifiers with HMAC SHA 256 or suppresses small cohorts.","category":"validation","statute_refs":["HIPAA Privacy Rule"],"requires_cents":False,"unverified_term_policy":"not_applicable"},
+        "es": {"label":"Limpieza HMAC","summary":"Seudonimiza identificadores con HMAC-SHA256 o suprime cohortes pequeñas.","talkback":"Limpieza HMAC. Seudonimiza identificadores con HMAC SHA 256 o suprime cohortes pequeñas.","category":"validation","statute_refs":["HIPAA Privacy Rule"],"requires_cents":False,"unverified_term_policy":"not_applicable"},
+    },
 }

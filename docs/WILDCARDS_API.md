@@ -65,6 +65,9 @@ make wc-api ACTION=wc10_replay
 | `provenance_completeness_gate` | Fail-closed check for reason_key/provenance completeness on unverified terms. |
 | `telemetry_export_gate` | Fail-closed public telemetry export gate (requires cohort size + disclosure safety). |
 | `rule_effective_window` | Deterministic rule/citation effective-date window check. |
+| `statutory_window` | Effective-date activity + SOL deadline calculator for a statute window. |
+| `vob_term_partition` | Partition verified/unverified VoB terms (fail-closed on missing citations/invalid cents). |
+| `hmac_scrub` | HMAC-SHA256 identifier pseudonymization or k-min cohort suppression. |
 
 ## Bridge actions (existing Keystone modules)
 `bridge_pii_redact`, `bridge_sol_clock`, `bridge_timeline`, `bridge_cost_variance`, `bridge_deadline_copilot`, `bridge_evidence_integrity`, `bridge_evidence_chain`.
