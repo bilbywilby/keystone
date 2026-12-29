@@ -13,6 +13,9 @@ wc-replay:
 wc-api:
 	sh scripts/wc_api.sh --action $(ACTION)
 
+wc-snapshot:
+	python3 scripts/audit_wildcards_gate.py
+
 health:
 	sh scripts/verify_repo_health.sh
 

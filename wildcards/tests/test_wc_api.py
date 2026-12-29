@@ -67,6 +67,37 @@ class WcApiTests(unittest.TestCase):
         self.assertTrue(out['ok'])
         self.assertIn('Dispute Packet (A-1)', out['body'])
 
+    def test_preflight_policy_then_packet_build(self) -> None:
+        policy = dispatch('preflight_policy', {
+            'payload': {'packet_request': {'claim_id_hash':'h1','template_id':'A-1','finding_ids':['f1'],'evidence_ids':['e1'],'notes':'clean'}, 'draft_text':'Neutral factual dispute.', 'cohort_size':10},
+            'policy': {'gatekeeper_block':'block'}
+        })['result']
+        self.assertTrue(policy['ok'])
+        built = dispatch('dispute_packet_build', {
+            'request': {'claim_id_hash':'h1','template_id':'A-1','finding_ids':['f1'],'evidence_ids':['e1'],'notes':'clean'},
+            'preflight': True,
+            'draft_text': 'Neutral factual dispute.',
+            'cohort_size': 10,
+        })['result']
+        self.assertTrue(built['ok'])
+
+    def test_contract_snapshot_defaults_and_drift(self) -> None:
+        d = dispatch('wildcard_contract_snapshot', {'repo_root': '.'})['result']
+        self.assertEqual(d['schema_version'], '1.1')
+        self.assertTrue(d['replay_ok'])
+        self.assertIn('wildcard_contract_snapshot', d['actions'])
+        self.assertIn('fixture_rule_drift_matrix', d['actions'])
+        self.assertTrue(d['snapshot_sha256'])
+        # backward compat with explicit args
+        d2 = dispatch('wildcard_contract_snapshot', {'repo_root': '.', 'actions': ['wc10_replay'], 'fixture_paths': ['wildcards/fixtures/wc_golden_vectors.json']})['result']
+        self.assertEqual(d2['schema_version'], '1.1')
+        self.assertEqual(d2['actions'], ['wc10_replay'])
+        # deterministic key ordering for snapshot hash
+        import json, hashlib
+        copy = dict(d2)
+        digest = copy.pop('snapshot_sha256')
+        self.assertEqual(digest, hashlib.sha256(json.dumps(copy, sort_keys=True, separators=(',',':')).encode('utf-8')).hexdigest())
+
 
 if __name__ == '__main__':
     unittest.main()

@@ -19,3 +19,14 @@ assert d['result']['cents']==1234
 print('wc_api smoke ok')
 PY2
 rm -f "$TMP"
+TMP2="${TMPDIR:-/tmp}/wc_snapshot_smoke.$$.json"
+sh scripts/wc_api.sh --action wildcard_contract_snapshot >"$TMP2"
+TMP="$TMP2" python3 - <<'PY2'
+import json, os
+d=json.load(open(os.environ['TMP']))['result']
+assert d['schema_version']=='1.1'
+assert d['replay_ok'] is True
+assert 'wildcard_contract_snapshot' in d['actions']
+print('wc_snapshot smoke ok')
+PY2
+rm -f "$TMP2"

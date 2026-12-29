@@ -55,6 +55,25 @@ def run_suite(suite_dir: str) -> None:
         raise SystemExit(proc.returncode)
 
 
+def verify_contract_snapshot() -> None:
+    env = dict(os.environ)
+    env["PYTHONPATH"] = str(ROOT)
+    env["PYTHONDONTWRITEBYTECODE"] = "1"
+    code = (
+        "import json,sys;"
+        "from wildcards.wc_api import dispatch;"
+        "r=dispatch('wildcard_contract_snapshot',{'repo_root':'.'})['result'];"
+        "assert r['schema_version']=='1.1';"
+        "assert r['replay_ok'] is True;"
+        "assert isinstance(r['actions'], list) and 'wildcard_contract_snapshot' in r['actions'];"
+        "assert r['snapshot_sha256'];"
+        "print('OK: wildcard contract snapshot verified')"
+    )
+    proc = subprocess.run([sys.executable, "-c", code], cwd=str(ROOT), env=env, check=False)
+    if proc.returncode != 0:
+        raise SystemExit(proc.returncode)
+
+
 def main() -> None:
     run_suite("wildcards/tests")
     run_suite("tests")
@@ -66,6 +85,7 @@ def main() -> None:
         print("OK: MANIFEST.sha256 verified")
     else:
         print("SKIP: root MANIFEST.sha256 not present")
+    verify_contract_snapshot()
 
 
 if __name__ == "__main__":
