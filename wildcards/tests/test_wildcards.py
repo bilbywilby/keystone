@@ -15,6 +15,7 @@ from wildcards import (
     drift_sentinel,
     eob_ledger,
     evidence_chain,
+    hash_chain,
     jsonl_ledger,
     nsa_guard,
     outlier_consensus,
@@ -587,6 +588,41 @@ class TestWildcards(unittest.TestCase):
         })
         self.assertTrue(clean["ok"])
         self.assertEqual(clean["flags"], [])
+
+    def test_45_hash_chain_append_verify_tamper(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as td:
+            p = Path(td) / "ledger.jsonl"
+            e1 = {"claim_id": "C1", "totals": {"plan_paid_cents": 100}}
+            e2 = {"claim_id": "C2", "totals": {"plan_paid_cents": 200}}
+            e3 = {"claim_id": "C3", "totals": {"plan_paid_cents": 300}}
+            hash_chain.append_chained_jsonl(p, [e1, e2])
+            hash_chain.append_chained_jsonl(p, [e3])
+            lines = p.read_text(encoding="utf-8").splitlines()
+            self.assertEqual(len(lines), 3)
+            ok, reason = hash_chain.verify_chain_file(p)
+            self.assertTrue(ok, reason)
+            mode = __import__("stat").S_IMODE(p.stat().st_mode)
+            self.assertEqual(mode, 0o600)
+
+            # mutation
+            mutated = list(lines)
+            rec = json.loads(mutated[1])
+            rec["totals"]["plan_paid_cents"] += 1
+            mutated[1] = json.dumps(rec, sort_keys=True, separators=(",", ":"))
+            ok, reason = hash_chain.verify_chain_lines(mutated)
+            self.assertFalse(ok)
+            self.assertIn("entry_hash mismatch", reason)
+
+            # deletion
+            ok, reason = hash_chain.verify_chain_lines([lines[0], lines[2]])
+            self.assertFalse(ok)
+            self.assertIn("prev_hash mismatch", reason)
+
+            # reorder
+            ok, reason = hash_chain.verify_chain_lines([lines[0], lines[2], lines[1]])
+            self.assertFalse(ok)
+            self.assertIn("prev_hash mismatch", reason)
 
 
 if __name__ == "__main__":
