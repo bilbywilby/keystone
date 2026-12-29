@@ -7,7 +7,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-TARGETS = [ROOT / 'wildcards', ROOT / 'scripts' / 'check_wc_contract.py', ROOT / 'scripts' / 'audit_wildcards_gate.py', ROOT / 'scripts' / 'wc_replay_check.sh']
+TARGETS = [ROOT / 'wildcards', ROOT / 'scripts' / 'check_wc_contract.py', ROOT / 'scripts' / 'audit_wildcards_gate.py', ROOT / 'scripts' / 'wc_replay_check.sh', ROOT / 'scripts' / 'verify_wc_ledger.py', ROOT / 'scripts' / 'check_wildcards_stdlib_purity.py']
 ALLOW_LOCAL = {'wildcards'}
 
 stdlib = set(getattr(sys, 'stdlib_module_names', set()))
