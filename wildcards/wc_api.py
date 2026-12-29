@@ -31,6 +31,7 @@ from .common import atomic_write_bytes
 from . import dispute_packet_builder
 from . import audit_trail_timeline_merge, bilingual_appeal_pack, evidence_completeness_scorecard, fee_pack_regression_guard, fixture_rule_drift_matrix, oon_dispute_explainer, preflight_policy, redaction_proof_verifier, tolling_scenario_simulator, wildcard_contract_snapshot
 from .action_registry import ACTION_METADATA, SUPPORTED_LANGS
+from .contract_term_flags import apply_bridge_contract_term_flags
 
 
 def _as_date(value: object, field: str) -> date:
@@ -105,9 +106,11 @@ def dispatch(action: str, payload: Dict[str, Any] | None = None) -> Dict[str, An
         salt_b = salt.encode("utf-8") if isinstance(salt, str) else bytes(salt)
         return {"action": action, "result": pii_redaction_studio.build_redaction_report(dict(p.get("record") or {}), salt_b)}
     if action == "bridge_sol_clock":
-        return {"action": action, "result": sol_clock_trap.clock_anchor(dict(p.get("claim") or {}))}
+        result = sol_clock_trap.clock_anchor(dict(p.get("claim") or {}))
+        return {"action": action, "result": apply_bridge_contract_term_flags(action, p, result)}
     if action == "bridge_timeline":
-        return {"action": action, "result": timeline_rail.build_timeline_with_deadlines(dict(p.get("claim") or {}), str(p.get("as_of") or ""), deadlines=dict(p.get("deadlines") or {}), urgent_days=int(p.get("urgent_days", 30)))}
+        result = timeline_rail.build_timeline_with_deadlines(dict(p.get("claim") or {}), str(p.get("as_of") or ""), deadlines=dict(p.get("deadlines") or {}), urgent_days=int(p.get("urgent_days", 30)))
+        return {"action": action, "result": apply_bridge_contract_term_flags(action, p, result)}
     if action == "bridge_cost_variance":
         result = cost_variance.analyze_amounts(p["billed_cents"], p["allowed_cents"], p["paid_cents"], expected_allowed_cents=p.get("expected_allowed_cents"))
         flags = list(result.get("flags") or [])
@@ -117,7 +120,8 @@ def dispatch(action: str, payload: Dict[str, Any] | None = None) -> Dict[str, An
         result["flags"] = flags
         return {"action": action, "result": result}
     if action == "bridge_deadline_copilot":
-        return {"action": action, "result": deadline_copilot.build_tasks(str(p.get("claim_id_hash") or "UNKNOWN"), str(p.get("as_of") or ""), dict(p.get("anchors") or {}), urgent_days=int(p.get("urgent_days", 30)))}
+        result = deadline_copilot.build_tasks(str(p.get("claim_id_hash") or "UNKNOWN"), str(p.get("as_of") or ""), dict(p.get("anchors") or {}), urgent_days=int(p.get("urgent_days", 30)))
+        return {"action": action, "result": apply_bridge_contract_term_flags(action, p, result)}
     if action == "bridge_evidence_integrity":
         if p.get("mode") == "verify_chain":
             return {"action": action, "result": evidence_integrity.verify_chain(list(p.get("artifacts") or []))}
@@ -133,17 +137,20 @@ def dispatch(action: str, payload: Dict[str, Any] | None = None) -> Dict[str, An
     if action == "golden_drift_sentinel":
         return {"action": action, "result": golden_drift_sentinel.evaluate_vectors(list(p.get("vectors") or []))}
     if action == "packet_preflight":
-        return {"action": action, "result": packet_preflight.preflight_packet(p)}
+        result = packet_preflight.preflight_packet(p)
+        return {"action": action, "result": apply_bridge_contract_term_flags(action, p, result)}
     if action == "dispute_packet_build":
         req = dispute_packet_builder.build_packet_request(str((p.get("request") or {}).get("claim_id_hash") or p.get("claim_id_hash") or ""), str((p.get("request") or {}).get("template_id") or p.get("template_id") or ""), (p.get("request") or p).get("finding_ids") or [], (p.get("request") or p).get("evidence_ids") or [], str((p.get("request") or p).get("notes") or ""))
         preflight = None
         if p.get("preflight", False):
             preflight = packet_preflight.preflight_packet({"packet_request": req, "draft_text": str(p.get("draft_text") or ""), "cohort_size": int(p.get("cohort_size", 5)), "lines": p.get("lines") or [], "clock": p.get("clock") or {}, "oon": p.get("oon") or {}})
             if not preflight.get("ok"):
-                return {"action": action, "result": {"ok": False, "blocked": True, "preflight": preflight, "request": req}}
+                blocked = {"ok": False, "blocked": True, "preflight": preflight, "request": req}
+                return {"action": action, "result": apply_bridge_contract_term_flags(action, p, blocked)}
         body = dispute_packet_builder.render_markdown_packet(req, citations=list(p.get("citations") or []))
         meta = dispute_packet_builder.packet_result(req, body)
-        return {"action": action, "result": {"ok": True, "blocked": False, "preflight": preflight, "request": req, "packet": meta, "body": body}}
+        result = {"ok": True, "blocked": False, "preflight": preflight, "request": req, "packet": meta, "body": body}
+        return {"action": action, "result": apply_bridge_contract_term_flags(action, p, result)}
     if action == "pii_safe_export":
         salt = p.get("salt", "")
         salt_b = salt.encode("utf-8") if isinstance(salt, str) else bytes(salt)
