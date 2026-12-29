@@ -1,0 +1,246 @@
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import sys
+from datetime import datetime, timezone
+from pathlib import Path
+
+from .ledger import (
+    GENESIS,
+    append_jsonl,
+    atomic_write_text,
+    chain_events,
+    compute_variance,
+    event_hash,
+    hmac_subject,
+    make_line_flagged_event,
+    make_packet_compiled_event,
+    read_jsonl,
+    sha256_hex,
+    verify_chain,
+    canon,
+)
+
+
+def _now_utc() -> str:
+    return datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
+
+
+def _load_json(path: str) -> dict:
+    return json.loads(Path(path).read_text(encoding="utf-8"))
+
+
+def cmd_ingest(args: argparse.Namespace) -> int:
+    bill = _load_json(args.bill)
+    salt = Path(args.salt_file).read_bytes()
+    case_id = str(bill.get("case_id") or args.case_id or "case_unknown")
+    subject_id = str(bill.get("subject_id") or bill.get("account_id") or case_id)
+    subject = hmac_subject(subject_id, salt)
+    threshold = str(args.threshold)
+    prev = GENESIS
+    out = Path(args.out)
+    if out.exists():
+        existing = read_jsonl(out)
+        if existing:
+            prev = str(existing[-1].get("event_hash") or GENESIS)
+    events = []
+    for i, line in enumerate(bill.get("lines") or [], start=1):
+        ev = make_line_flagged_event(
+            event_id=str(line.get("event_id") or f"evt_line_{i:04d}"),
+            ts_utc=str(line.get("ts_utc") or _now_utc()),
+            case_id=case_id,
+            subject_hmac_sha256=subject,
+            line_id=str(line.get("line_id") or f"ln_{i:03d}"),
+            code=str(line.get("code") or ""),
+            code_system=str(line.get("code_system") or "CPT"),
+            modifiers=list(line.get("modifiers") or []),
+            units=int(line.get("units", 1)),
+            billed_cents=int(line.get("billed_cents", 0)),
+            anchor_source=str(line.get("anchor_source") or "UNSPECIFIED"),
+            anchor_cents=int(line.get("anchor_cents", 0)),
+            anchor_effective_date=str(line.get("anchor_effective_date") or ""),
+            anchor_stale_days=int(line.get("anchor_stale_days", 0)),
+            threshold_pct=threshold,
+            min_delta_cents=int(args.min_delta_cents),
+        )
+        events.append(ev)
+    chained = chain_events(events, prev_hash=prev)
+    append_jsonl(out, chained)
+    print(json.dumps({"ok": True, "case_id": case_id, "events_appended": len(chained), "out": str(out)}, sort_keys=True))
+    return 0
+
+
+def cmd_compile(args: argparse.Namespace) -> int:
+    events = read_jsonl(Path(args.ledger))
+    case_id = args.case_id or (events[-1].get("case_id") if events else "case_unknown")
+    subject = (events[-1].get("subject_hmac_sha256") if events else "")
+    flagged = [e for e in events if e.get("event_type") == "LINE_FLAGGED" and e.get("flagged")]
+    total_billed = sum(int(e.get("billed_cents", 0)) for e in events if e.get("event_type") == "LINE_FLAGGED")
+    total_target = sum(int(e.get("target_ceiling_cents", 0)) for e in flagged)
+    counter_offer = sum(int(e.get("counter_offer_cents", 0)) for e in flagged)
+    out_dir = Path(args.out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    packet = {
+        "case_id": case_id,
+        "packet_id": args.packet_id,
+        "flagged_line_count": len(flagged),
+        "total_billed_cents": total_billed,
+        "total_target_cents": total_target,
+        "counter_offer_cents": counter_offer,
+        "statutory_refs": [s.strip() for s in (args.statutes or "").split(",") if s.strip()],
+        "flagged_lines": flagged,
+        "disclaimer": "Informational only, not legal or financial advice. Verify benchmarks, codes, dates, and notices.",
+    }
+    packet_json = json.dumps(packet, sort_keys=True, indent=2, ensure_ascii=False) + "\n"
+    packet_path = out_dir / "packet.json"
+    atomic_write_text(packet_path, packet_json)
+    # simple markdown summary
+    md = [f"# Dispute Packet {args.packet_id}", "", f"- Case: {case_id}", f"- Flagged lines: {len(flagged)}", f"- Total billed (cents): {total_billed}", f"- Total target ceiling (cents): {total_target}", f"- Counter offer (cents): {counter_offer}", "", "## Flagged lines"]
+    for e in flagged:
+        md.append(f"- {e.get('line_id')} {e.get('code')}: billed={e.get('billed_cents')} anchor={e.get('anchor_cents')} delta={e.get('delta_pct')} target={e.get('target_ceiling_cents')}")
+    md.append("")
+    md.append("> Informational only, not legal or financial advice.")
+    atomic_write_text(out_dir / "packet.md", "\n".join(md) + "\n")
+    # manifest
+    manifest_lines = []
+    for name in ["packet.json", "packet.md"]:
+        data = (out_dir / name).read_bytes()
+        manifest_lines.append(f"{__import__('hashlib').sha256(data).hexdigest()}  {name}")
+    manifest_text = "\n".join(manifest_lines) + "\n"
+    manifest_path = out_dir / "MANIFEST.sha256"
+    atomic_write_text(manifest_path, manifest_text)
+    manifest_sha = sha256_hex(manifest_text)
+    # append PACKET_COMPILED event
+    prev = str(events[-1].get("event_hash")) if events else GENESIS
+    compiled = make_packet_compiled_event(event_id=f"evt_packet_{args.packet_id}", ts_utc=_now_utc(), case_id=case_id, subject_hmac_sha256=str(subject or ""), packet_id=args.packet_id, flagged_line_count=len(flagged), total_billed_cents=total_billed, total_target_cents=total_target, counter_offer_cents=counter_offer, statutory_refs=packet["statutory_refs"], manifest_sha256=manifest_sha)
+    chained = chain_events([compiled], prev_hash=prev)
+    append_jsonl(Path(args.ledger), chained)
+    print(json.dumps({"ok": True, "packet_id": args.packet_id, "manifest_sha256": manifest_sha, "out_dir": str(out_dir)}, sort_keys=True))
+    return 0
+
+
+def cmd_verify(args: argparse.Namespace) -> int:
+    events = read_jsonl(Path(args.ledger))
+    ok, errors = verify_chain(events)
+    # recompute variance for LINE_FLAGGED
+    for i, e in enumerate(events):
+        if e.get("event_type") == "LINE_FLAGGED":
+            try:
+                from decimal import Decimal
+                var = compute_variance(int(e["billed_cents"]), int(e["anchor_cents"]), threshold_pct=Decimal(str(e["threshold_pct"])))
+                if str(e.get("delta_pct")) != var["delta_pct"] or bool(e.get("flagged")) != bool(var["flagged"]):
+                    errors.append(f"event {i}: variance recompute mismatch")
+            except Exception as ex:
+                errors.append(f"event {i}: variance recompute error: {ex}")
+    manifest_ok = True
+    if args.manifest:
+        mpath = Path(args.manifest)
+        mtext = mpath.read_text(encoding="utf-8")
+        # verify listed files
+        for line in mtext.splitlines():
+            if not line.strip():
+                continue
+            if "  " not in line:
+                errors.append("manifest: malformed line"); manifest_ok=False; continue
+            digest, name = line.split("  ", 1)
+            target = mpath.parent / name
+            if not target.exists():
+                errors.append(f"manifest missing: {name}"); manifest_ok=False; continue
+            actual = __import__('hashlib').sha256(target.read_bytes()).hexdigest()
+            if actual != digest:
+                errors.append(f"manifest digest mismatch: {name}"); manifest_ok=False
+    result = {"ok": ok and manifest_ok and len(errors) == 0, "errors": errors, "event_count": len(events)}
+    print(json.dumps(result, sort_keys=True))
+    return 0 if result["ok"] else 2
+
+
+def cmd_record_reply(args: argparse.Namespace) -> int:
+    path = Path(args.ledger)
+    events = read_jsonl(path) if path.exists() else []
+    prev = str(events[-1].get("event_hash")) if events else GENESIS
+    case_id = args.case_id or (events[-1].get("case_id") if events else "case_unknown")
+    subject = str(events[-1].get("subject_hmac_sha256") if events else "")
+    ev = {
+        "event_id": args.event_id or f"evt_{args.status.lower()}_{len(events)+1:04d}",
+        "ts_utc": _now_utc(),
+        "case_id": case_id,
+        "subject_hmac_sha256": subject,
+        "event_type": args.status,
+    }
+    if args.proof_file:
+        ev["proof_sha256"] = __import__('hashlib').sha256(Path(args.proof_file).read_bytes()).hexdigest()
+    if args.note:
+        ev["note"] = args.note
+    chained = chain_events([ev], prev_hash=prev)
+    append_jsonl(path, chained)
+    print(json.dumps({"ok": True, "event_type": args.status, "event_hash": chained[0]["event_hash"]}, sort_keys=True))
+    return 0
+
+
+def cmd_summary(args: argparse.Namespace) -> int:
+    events = read_jsonl(Path(args.ledger))
+    flagged = [e for e in events if e.get("event_type") == "LINE_FLAGGED" and e.get("flagged")]
+    total_billed = sum(int(e.get("billed_cents", 0)) for e in events if e.get("event_type") == "LINE_FLAGGED")
+    total_target = sum(int(e.get("target_ceiling_cents", 0)) for e in flagged)
+    out = {
+        "ok": True,
+        "event_count": len(events),
+        "flagged_line_count": len(flagged),
+        "total_billed_cents": total_billed,
+        "total_target_cents": total_target,
+        "potential_reduction_cents": total_billed - total_target,
+        "has_packet": any(e.get("event_type") == "PACKET_COMPILED" for e in events),
+    }
+    print(json.dumps(out, sort_keys=True, indent=2 if args.format == "json" else None))
+    return 0
+
+
+def main(argv: list[str] | None = None) -> int:
+    p = argparse.ArgumentParser(prog="keystone-dispute")
+    sub = p.add_subparsers(dest="cmd", required=True)
+
+    ing = sub.add_parser("ingest")
+    ing.add_argument("--bill", required=True)
+    ing.add_argument("--anchors")
+    ing.add_argument("--salt-file", required=True)
+    ing.add_argument("--threshold", default="0.10")
+    ing.add_argument("--min-delta-cents", type=int, default=500)
+    ing.add_argument("--case-id")
+    ing.add_argument("--out", required=True)
+    ing.set_defaults(func=cmd_ingest)
+
+    comp = sub.add_parser("compile")
+    comp.add_argument("--ledger", required=True)
+    comp.add_argument("--case-id")
+    comp.add_argument("--packet-id", default="pkt_001")
+    comp.add_argument("--statutes", default="")
+    comp.add_argument("--out-dir", required=True)
+    comp.set_defaults(func=cmd_compile)
+
+    ver = sub.add_parser("verify")
+    ver.add_argument("--ledger", required=True)
+    ver.add_argument("--manifest")
+    ver.set_defaults(func=cmd_verify)
+
+    rec = sub.add_parser("record-reply")
+    rec.add_argument("--ledger", required=True)
+    rec.add_argument("--case-id")
+    rec.add_argument("--status", required=True, choices=["DISPUTE_SENT", "VENDOR_REPLY", "SETTLEMENT_CLOSED"])
+    rec.add_argument("--proof-file")
+    rec.add_argument("--note")
+    rec.add_argument("--event-id")
+    rec.set_defaults(func=cmd_record_reply)
+
+    summ = sub.add_parser("summary")
+    summ.add_argument("--ledger", required=True)
+    summ.add_argument("--format", choices=["json", "table"], default="json")
+    summ.set_defaults(func=cmd_summary)
+
+    args = p.parse_args(argv)
+    return args.func(args)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
