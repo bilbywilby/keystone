@@ -98,6 +98,14 @@ jobs:
           set -euo pipefail
           python3 -m unittest discover -s Health/tests -p "test_*.py" -v
 
+      - name: Run root and wildcards test suites
+        env:
+          PYTHONPATH: ${{ github.workspace }}:${{ github.workspace }}/Health/src
+        run: |
+          set -euo pipefail
+          python3 -m unittest discover -s tests -p "test_*.py" -v
+          python3 -m unittest discover -s wildcards/tests -p "test_*.py" -v
+
       - name: Upload scratch diagnostics on failure
         if: failure()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
