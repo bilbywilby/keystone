@@ -40,5 +40,14 @@ class TestNew10N(unittest.TestCase):
         self.assertTrue(out['replay_ok'])
         self.assertIn('snapshot_sha256', out)
 
+    def test_disclosure_preflight_blocks_pii_and_small_cohort(self):
+        bad = dispatch('disclosure_preflight', {'text':'Contact me at test@example.com SSN 123-45-6789', 'cohort_size':3, 'min_k':5})['result']
+        self.assertFalse(bad['ok'])
+        codes = {i.get('code') for i in bad['issues']}
+        self.assertIn('PII_DETECTED', codes)
+        self.assertIn('K_ANONYMITY_BELOW_MIN', codes)
+        ok = dispatch('disclosure_preflight', {'text':'Neutral factual summary.', 'cohort_size':12, 'min_k':5})['result']
+        self.assertTrue(ok['ok'])
+
 if __name__=='__main__':
     unittest.main()

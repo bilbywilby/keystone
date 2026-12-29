@@ -172,4 +172,8 @@ ACTION_METADATA: Dict[str, Dict[str, Dict[str, Any]]] = {
         "en": {"label":"Golden Drift Sentinel","summary":"Compares current outputs to golden vectors and reports drift.","talkback":"Golden Drift Sentinel. Compares current outputs to golden vectors and reports drift.","category":"validation","statute_refs":[],"requires_cents":False,"unverified_term_policy":"not_applicable"},
         "es": {"label":"Centinela de deriva","summary":"Compara salidas actuales con vectores dorados e informa deriva.","talkback":"Centinela de deriva. Compara salidas actuales con vectores dorados e informa deriva.","category":"validation","statute_refs":[],"requires_cents":False,"unverified_term_policy":"not_applicable"},
     },
+    "disclosure_preflight": {
+        "en": {"label":"Disclosure Preflight","summary":"Checks text for PII, k-anonymity, and unsafe wording before export.","talkback":"Disclosure Preflight. Checks text for PII, k-anonymity, and unsafe wording before export.","category":"validation","statute_refs":["HIPAA Privacy Rule","FDCPA 15 U.S.C. § 1692"],"requires_cents":False,"unverified_term_policy":"reject"},
+        "es": {"label":"Previsión de divulgación","summary":"Revisa texto por PII, k-anonimato y lenguaje inseguro antes de exportar.","talkback":"Previsión de divulgación. Revisa texto por PII, k-anonimato y lenguaje inseguro antes de exportar.","category":"validation","statute_refs":["HIPAA Privacy Rule","FDCPA 15 U.S.C. § 1692"],"requires_cents":False,"unverified_term_policy":"reject"},
+    },
 }

@@ -69,6 +69,21 @@ class TestContractTermFlagReasonKeys(unittest.TestCase):
                 self.assertIsInstance(rk, str, (action, f))
                 self.assertRegex(rk, pat, (action, f))
 
+    def test_reason_key_registry_drift_guard(self):
+        from wildcards.contract_term_flags import collect_bridge_contract_term_flags
+        from wildcards.reason_key_registry import REASON_KEY_REGISTRY, SUPPORTED_GLOSS_LANGS
+        actions = ["dispute_packet_build","packet_preflight","bridge_deadline_copilot","bridge_sol_clock","bridge_timeline"]
+        used = set()
+        for action in actions:
+            for f in collect_bridge_contract_term_flags(action, {}):
+                used.add(f["reason_key"])
+        self.assertEqual(used, set(REASON_KEY_REGISTRY.keys()))
+        self.assertEqual(list(REASON_KEY_REGISTRY.keys()), sorted(REASON_KEY_REGISTRY.keys()))
+        for key, langs in REASON_KEY_REGISTRY.items():
+            self.assertEqual(set(langs.keys()), set(SUPPORTED_GLOSS_LANGS), key)
+            for lang in SUPPORTED_GLOSS_LANGS:
+                self.assertTrue(langs[lang].strip(), (key, lang))
+
     def test_check_wc_contract_require_reason_key_flag(self):
         import subprocess, sys
         from pathlib import Path

@@ -26,7 +26,7 @@ from .wc08_vault_sync import build_hash_chain, verify_hash_chain
 from .wc09_gatekeeper import lint_report_text
 from .wc10_replay_harness import run_golden_replay
 from . import cost_variance, deadline_copilot, evidence_chain, evidence_integrity, pii_redaction_studio, sol_clock_trap, timeline_rail
-from . import appeal_language_lint, case_replay_pack, deadline_evidence_binder, evidence_audit_trail, fee_pack_impact, golden_drift_sentinel, ocr_handoff_queue, packet_preflight, pattern_risk_alerts, pii_safe_export
+from . import appeal_language_lint, case_replay_pack, deadline_evidence_binder, evidence_audit_trail, fee_pack_impact, golden_drift_sentinel, ocr_handoff_queue, packet_preflight, pattern_risk_alerts, pii_safe_export, disclosure_preflight
 from .common import atomic_write_bytes
 from . import dispute_packet_builder
 from . import audit_trail_timeline_merge, bilingual_appeal_pack, evidence_completeness_scorecard, fee_pack_regression_guard, fixture_rule_drift_matrix, oon_dispute_explainer, preflight_policy, redaction_proof_verifier, tolling_scenario_simulator, wildcard_contract_snapshot
@@ -47,7 +47,7 @@ SUPPORTED_ACTIONS = [
     'packet_preflight','dispute_packet_build','pii_safe_export','deadline_evidence_binder','fee_pack_impact','ocr_handoff_queue','appeal_language_lint','pattern_risk_alerts','evidence_audit_trail','case_replay_pack',
     'fixture_rule_drift_matrix','preflight_policy','redaction_proof_verify','evidence_completeness_scorecard','oon_dispute_explainer','tolling_scenario_simulator','fee_pack_regression_guard','bilingual_appeal_pack','audit_trail_timeline_merge','wildcard_contract_snapshot',
     'bridge_pii_redact','bridge_sol_clock','bridge_timeline','bridge_cost_variance','bridge_deadline_copilot','bridge_evidence_integrity','bridge_evidence_chain','to_cents',
-    'pipeline_export','golden_drift_sentinel'
+    'pipeline_export','golden_drift_sentinel','disclosure_preflight'
 ]
 
 
@@ -136,6 +136,8 @@ def dispatch(action: str, payload: Dict[str, Any] | None = None) -> Dict[str, An
     # New integrated wildcard improvements
     if action == "golden_drift_sentinel":
         return {"action": action, "result": golden_drift_sentinel.evaluate_vectors(list(p.get("vectors") or []))}
+    if action == "disclosure_preflight":
+        return {"action": action, "result": disclosure_preflight.preflight_disclosure(str(p.get("text") or ""), cohort_size=p.get("cohort_size"), min_k=int(p.get("min_k", 5)), strict_k=int(p.get("strict_k", 11)))}
     if action == "packet_preflight":
         result = packet_preflight.preflight_packet(p)
         return {"action": action, "result": apply_bridge_contract_term_flags(action, p, result)}
