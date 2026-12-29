@@ -31,7 +31,7 @@ from .wc08_vault_sync import build_hash_chain, verify_hash_chain
 from .wc09_gatekeeper import lint_report_text
 from .wc10_replay_harness import run_golden_replay
 from . import cost_variance, deadline_copilot, evidence_chain, evidence_integrity, pii_redaction_studio, sol_clock_trap, timeline_rail
-from . import appeal_language_lint, case_replay_pack, deadline_evidence_binder, evidence_audit_trail, fee_pack_impact, golden_drift_sentinel, ocr_handoff_queue, packet_preflight, pattern_risk_alerts, pii_safe_export, disclosure_preflight, statute_window_delta, pack_diff_oracle, reconciliation_graph, tolling_scenario_matrix, table_span_normalizer, appeal_packet_compiler, release_bundle_gate, reading_mode, proof_bundle, contradiction_detector, packet_export_gate, provenance_completeness_gate, telemetry_export_gate, rule_effective_window, statutory_window, vob_term_partition, hmac_scrub, dispute_letter_composer, case_next_steps, direct_pay_benchmark
+from . import appeal_language_lint, case_replay_pack, deadline_evidence_binder, evidence_audit_trail, fee_pack_impact, golden_drift_sentinel, ocr_handoff_queue, packet_preflight, pattern_risk_alerts, pii_safe_export, disclosure_preflight, statute_window_delta, pack_diff_oracle, reconciliation_graph, tolling_scenario_matrix, table_span_normalizer, appeal_packet_compiler, release_bundle_gate, reading_mode, proof_bundle, contradiction_detector, packet_export_gate, provenance_completeness_gate, telemetry_export_gate, rule_effective_window, statutory_window, vob_term_partition, hmac_scrub, dispute_letter_composer, case_next_steps, direct_pay_benchmark, direct_pay_dispute_draft
 from .common import atomic_write_bytes
 from . import dispute_packet_builder
 from . import audit_trail_timeline_merge, bilingual_appeal_pack, evidence_completeness_scorecard, fee_pack_regression_guard, fixture_rule_drift_matrix, oon_dispute_explainer, preflight_policy, redaction_proof_verifier, tolling_scenario_simulator, wildcard_contract_snapshot
@@ -52,7 +52,7 @@ SUPPORTED_ACTIONS = [
     'packet_preflight','dispute_packet_build','pii_safe_export','deadline_evidence_binder','fee_pack_impact','ocr_handoff_queue','appeal_language_lint','pattern_risk_alerts','evidence_audit_trail','case_replay_pack',
     'fixture_rule_drift_matrix','preflight_policy','redaction_proof_verify','evidence_completeness_scorecard','oon_dispute_explainer','tolling_scenario_simulator','fee_pack_regression_guard','bilingual_appeal_pack','audit_trail_timeline_merge','wildcard_contract_snapshot',
     'bridge_pii_redact','bridge_sol_clock','bridge_timeline','bridge_cost_variance','bridge_deadline_copilot','bridge_evidence_integrity','bridge_evidence_chain','to_cents',
-    'pipeline_export','golden_drift_sentinel','disclosure_preflight','statute_window_delta','pack_diff_oracle','reconciliation_graph','tolling_scenario_matrix','table_span_normalizer','appeal_packet_compiler','release_bundle_gate','reading_mode','proof_bundle','contradiction_detector','packet_export_gate','provenance_completeness_gate','telemetry_export_gate','rule_effective_window','statutory_window','vob_term_partition','hmac_scrub','dispute_letter_compose','case_next_steps','direct_pay_benchmark'
+    'pipeline_export','golden_drift_sentinel','disclosure_preflight','statute_window_delta','pack_diff_oracle','reconciliation_graph','tolling_scenario_matrix','table_span_normalizer','appeal_packet_compiler','release_bundle_gate','reading_mode','proof_bundle','contradiction_detector','packet_export_gate','provenance_completeness_gate','telemetry_export_gate','rule_effective_window','statutory_window','vob_term_partition','hmac_scrub','dispute_letter_compose','case_next_steps','direct_pay_benchmark','direct_pay_dispute_draft'
 ]
 
 
@@ -254,6 +254,8 @@ def dispatch(action: str, payload: Dict[str, Any] | None = None) -> Dict[str, An
         return {"action": action, "result": case_next_steps.build_next_steps(lang=str(p.get("lang") or "en"), blocked=bool(p.get("blocked", False)), unverified_term_ids=list(p.get("unverified_term_ids") or []), missing_evidence=bool(p.get("missing_evidence", False)), expired_window=bool(p.get("expired_window", False)), disclosure_blocked=bool(p.get("disclosure_blocked", False)))}
     if action == "direct_pay_benchmark":
         return {"action": action, "result": direct_pay_benchmark.benchmark_bill_lines(list(p.get("lines") or []), threshold_pct=int(p.get("threshold_pct",10)), benchmark_source=str(p.get("benchmark_source") or ""), benchmark_date=str(p.get("benchmark_date") or ""))}
+    if action == "direct_pay_dispute_draft":
+        return {"action": action, "result": direct_pay_dispute_draft.build_direct_pay_dispute_draft(claim_id=str(p.get("claim_id") or ""), lines=list(p.get("lines") or []), threshold_pct=int(p.get("threshold_pct",10)), benchmark_source=str(p.get("benchmark_source") or ""), benchmark_date=str(p.get("benchmark_date") or ""), lang=str(p.get("lang") or "en"))}
     import difflib
     suggestions = difflib.get_close_matches(action, SUPPORTED_ACTIONS, n=3, cutoff=0.4)
     hint = f" Did you mean: {', '.join(suggestions)}?" if suggestions else ""

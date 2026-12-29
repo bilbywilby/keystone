@@ -184,6 +184,12 @@ class New10Wave2Tests(unittest.TestCase):
         self.assertFalse(bad['ok'])
         self.assertFalse(bad['source_verified'])
 
+    def test_direct_pay_dispute_draft(self):
+        out = dispatch('direct_pay_dispute_draft', {'claim_id':'CLM-DP-1','threshold_pct':10,'benchmark_source':'hospital_posted_price','benchmark_date':'2026-01-01','lines':[{'line_id':'1','code':'99213','billed_cents':15000,'benchmark_cents':10000}]})['result']
+        self.assertEqual(out['benchmark']['flagged_count'], 1)
+        self.assertEqual(len(out['dispute_letter_compose_skeleton']['lines']), 1)
+        self.assertIn('next_steps', out)
+
 
 if __name__ == '__main__':
     unittest.main()
