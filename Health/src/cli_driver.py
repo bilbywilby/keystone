@@ -154,27 +154,65 @@ def audit_claim_file(
             from wildcards.intake_bounds import read_bounded, validate_claim_schema, sanitize_payload, quarantine_record
             from wildcards.claim_audit import safe_audit_claim
             from wildcards.hash_chain import append_chained_jsonl
+            from wildcards.batch_intake import normalize_batch
             raw_bytes = read_bounded(claim_path)
-            raw_obj = json.loads(raw_bytes.decode("utf-8"))
-            ok, reason = validate_claim_schema(raw_obj)
-            if not ok:
-                qpath = quarantine_path or (claim_path.parent / "quarantine.jsonl")
-                quarantine_record(qpath, reason_code="INVALID_SCHEMA", raw_bytes=raw_bytes)
-                envelope = {"ok": False, "reason_code": "INVALID_SCHEMA", "reason": reason, "quarantine_path": str(qpath)}
+            items = normalize_batch(raw_bytes)
+            qpath = quarantine_path or (claim_path.parent / "quarantine.jsonl")
+            # Single-object legacy behavior preserved
+            if len(items) == 1 and items[0].get("ok") and items[0].get("offset") == 0 and isinstance(items[0].get("claim"), dict):
+                raw_obj = items[0]["claim"]
+                ok, reason = validate_claim_schema(raw_obj)
+                if not ok:
+                    quarantine_record(qpath, reason_code="INVALID_SCHEMA", raw_bytes=raw_bytes)
+                    envelope = {"ok": False, "reason_code": "INVALID_SCHEMA", "reason": reason, "quarantine_path": str(qpath)}
+                    print(json.dumps(envelope, sort_keys=True, ensure_ascii=False))
+                    return 2
+                claim = sanitize_payload(raw_obj)
+                result = safe_audit_claim(claim)
+                if verified_mode and "UNVERIFIED" in json.dumps(result, sort_keys=True, ensure_ascii=False):
+                    envelope = {"ok": False, "reason_code": "UNVERIFIED_PROVENANCE", "reason": "verified mode refuses UNVERIFIED provenance/placeholders", "audit_envelope": result}
+                    print(json.dumps(envelope, sort_keys=True, ensure_ascii=False))
+                    return 3
+                envelope = {"ok": True, "audit_envelope": result}
+                if ledger_path is not None:
+                    append_chained_jsonl(ledger_path, [{"event": "strict_claim_audit", "source": str(claim_path), "audit": result}])
+                    envelope["ledger_path"] = str(ledger_path)
                 print(json.dumps(envelope, sort_keys=True, ensure_ascii=False))
-                return 2
-            claim = sanitize_payload(raw_obj)
-            result = safe_audit_claim(claim)
-            if verified_mode and "UNVERIFIED" in json.dumps(result, sort_keys=True, ensure_ascii=False):
-                envelope = {"ok": False, "reason_code": "UNVERIFIED_PROVENANCE", "reason": "verified mode refuses UNVERIFIED provenance/placeholders", "audit_envelope": result}
-                print(json.dumps(envelope, sort_keys=True, ensure_ascii=False))
-                return 3
-            envelope = {"ok": True, "audit_envelope": result}
+                return 0 if result.get("ok") else 2
+
+            # Batch/NDJSON mode
+            results = []
+            any_error = False
+            for item in items:
+                idx = item.get("index")
+                if not item.get("ok"):
+                    any_error = True
+                    quarantine_record(qpath, reason_code=str(item.get("error") or "INVALID_INPUT"), raw_bytes=json.dumps(item, sort_keys=True, ensure_ascii=False).encode("utf-8"))
+                    results.append({"index": idx, "ok": False, "reason_code": item.get("error"), "raw_sha256": item.get("raw_sha256"), "offset": item.get("offset")})
+                    continue
+                raw_obj = item["claim"]
+                ok, reason = validate_claim_schema(raw_obj)
+                if not ok:
+                    any_error = True
+                    quarantine_record(qpath, reason_code="INVALID_SCHEMA", raw_bytes=json.dumps(raw_obj, sort_keys=True, ensure_ascii=False).encode("utf-8"))
+                    results.append({"index": idx, "ok": False, "reason_code": "INVALID_SCHEMA", "reason": reason, "raw_sha256": item.get("raw_sha256"), "offset": item.get("offset")})
+                    continue
+                claim = sanitize_payload(raw_obj)
+                result = safe_audit_claim(claim)
+                if verified_mode and "UNVERIFIED" in json.dumps(result, sort_keys=True, ensure_ascii=False):
+                    any_error = True
+                    results.append({"index": idx, "ok": False, "reason_code": "UNVERIFIED_PROVENANCE", "audit_envelope": result, "raw_sha256": item.get("raw_sha256"), "offset": item.get("offset")})
+                    continue
+                if ledger_path is not None:
+                    append_chained_jsonl(ledger_path, [{"event": "strict_claim_audit", "source": str(claim_path), "index": idx, "audit": result}])
+                if not result.get("ok"):
+                    any_error = True
+                results.append({"index": idx, "ok": result.get("ok"), "audit_envelope": result, "raw_sha256": item.get("raw_sha256"), "offset": item.get("offset")})
+            envelope = {"ok": not any_error, "batch": True, "count": len(results), "results": results, "quarantine_path": str(qpath)}
             if ledger_path is not None:
-                append_chained_jsonl(ledger_path, [{"event": "strict_claim_audit", "source": str(claim_path), "audit": result}])
                 envelope["ledger_path"] = str(ledger_path)
             print(json.dumps(envelope, sort_keys=True, ensure_ascii=False))
-            return 0 if result.get("ok") else 2
+            return 0 if not any_error else 2
         except Exception as exc:
             envelope = {"ok": False, "reason_code": "STRICT_AUDIT_ERROR", "reason": str(exc)}
             print(json.dumps(envelope, sort_keys=True, ensure_ascii=False))

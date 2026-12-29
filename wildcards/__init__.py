@@ -12,6 +12,7 @@ Common imports:
 from . import (
     alert_aggregator,
     atomic_io,
+    batch_intake,
     bundle_attest,
     bundle_chain,
     claim_audit,
@@ -52,12 +53,14 @@ from . import (
     sol_clock_trap,
     statute_precedence,
     statute_graph,
+    timeline,
     triage_view,
 )
 
 __all__ = [
     "alert_aggregator",
     "atomic_io",
+    "batch_intake",
     "bundle_attest",
     "bundle_chain",
     "claim_audit",
@@ -98,5 +101,6 @@ __all__ = [
     "sol_clock_trap",
     "statute_precedence",
     "statute_graph",
+    "timeline",
     "triage_view",
 ]
