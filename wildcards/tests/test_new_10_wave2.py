@@ -20,6 +20,8 @@ class New10Wave2Tests(unittest.TestCase):
         out2 = dispatch('reconciliation_graph', {'lines':[{'line_id':'1','billed_cents':1000,'allowed_cents':800,'paid_cents':600,'patient_cents':100}]})['result']
         self.assertFalse(out2['ok'])
         self.assertTrue(any(i['code']=='CONSERVATION_MISMATCH' for i in out2['issues']))
+        with self.assertRaises(TypeError):
+            dispatch('reconciliation_graph', {'lines':[{'line_id':'1','billed_cents':10.5,'allowed_cents':8,'paid_cents':6,'patient_cents':4}]})
 
     def test_tolling_scenario_matrix(self):
         out = dispatch('tolling_scenario_matrix', {'anchor_date':'2025-01-01','as_of':'2025-02-01','scenarios':[{'name':'base','window_days':30,'toll_days':0},{'name':'tolled','window_days':30,'toll_days':10}]})['result']

@@ -4,6 +4,12 @@ from __future__ import annotations
 from typing import Any, Dict, List
 
 
+def _as_cents(v: Any, field: str) -> int:
+    if isinstance(v, bool) or not isinstance(v, int):
+        raise TypeError(f"{field} must be int cents")
+    return v
+
+
 def detect_contradictions(lines: List[Dict[str, Any]]) -> Dict[str, Any]:
     issues: List[Dict[str, Any]] = []
     for i, line in enumerate(lines or []):
@@ -11,10 +17,10 @@ def detect_contradictions(lines: List[Dict[str, Any]]) -> Dict[str, Any]:
             issues.append({"code":"INVALID_LINE","line_index":i})
             continue
         lid = str(line.get("line_id") or f"line_{i+1}")
-        billed = int(line.get("billed_cents", 0))
-        allowed = int(line.get("allowed_cents", 0))
-        paid = int(line.get("paid_cents", 0))
-        patient = int(line.get("patient_cents", 0))
+        billed = _as_cents(line.get("billed_cents", 0), "billed_cents")
+        allowed = _as_cents(line.get("allowed_cents", 0), "allowed_cents")
+        paid = _as_cents(line.get("paid_cents", 0), "paid_cents")
+        patient = _as_cents(line.get("patient_cents", 0), "patient_cents")
         service_date = line.get("service_date")
         eob_date = line.get("eob_date")
         cpt = line.get("cpt")
