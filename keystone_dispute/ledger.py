@@ -353,7 +353,8 @@ def append_chained_event(ledger_path: Path, event_without_hash: Dict[str, Any], 
     if not ledger_path.exists():
         atomic_write_bytes(ledger_path, encoded, mode=0o600)
     else:
-        fd = os.open(str(ledger_path), os.O_WRONLY | os.O_APPEND)
+        nofollow = getattr(os, "O_NOFOLLOW", 0)
+        fd = os.open(str(ledger_path), os.O_WRONLY | os.O_APPEND | nofollow)
         try:
             os.fchmod(fd, 0o600)
             view = memoryview(encoded)
@@ -378,7 +379,8 @@ def ledger_flock(ledger_path: Path) -> Iterator[None]:
     lock_path = ledger_path.parent / f".{ledger_path.name}.lock"
     _refuse_symlink(lock_path)
     lock_path.parent.mkdir(parents=True, exist_ok=True)
-    fd = os.open(str(lock_path), os.O_CREAT | os.O_RDWR, 0o600)
+    nofollow = getattr(os, "O_NOFOLLOW", 0)
+    fd = os.open(str(lock_path), os.O_CREAT | os.O_RDWR | nofollow, 0o600)
     try:
         os.fchmod(fd, 0o600)
         fcntl.flock(fd, fcntl.LOCK_EX)
