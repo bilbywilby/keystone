@@ -14,4 +14,5 @@ python3 -m unittest tests.test_frontend_checklist_gate tests.test_audit_frontend
 sh scripts/triage_bill_wizard_models.sh .
 sh scripts/check_fold_drift_defaults.sh
 sh scripts/wildcard_gates.sh
+sh scripts/wc_replay_check.sh
 echo "ALL CHECKS OK"
