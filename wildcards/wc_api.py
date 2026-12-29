@@ -221,6 +221,33 @@ def dispatch(action: str, payload: Dict[str, Any] | None = None) -> Dict[str, An
     raise ValueError(f"unknown action: {action}")
 
 
+def _attach_contract_term_provenance(entry: dict, payload: dict) -> dict:
+    # Backward-compatible helper (additive). Existing flag paths use contract_term_flags.
+    raw = payload.get("provenance") if isinstance(payload, dict) else None
+    if raw is None:
+        return entry
+    from .contract_term_provenance import normalize_provenance
+    term_key = str(entry.get("term_key") or entry.get("field") or payload.get("term_key") or "")
+    normalized = normalize_provenance(raw, term_key=term_key)
+    if normalized is not None:
+        entry["provenance"] = normalized
+    return entry
+
+
+def _build_unverified_contract_term_entry(payload: dict) -> dict:
+    # Compatibility helper for callers expecting a single-entry builder.
+    entry = {
+        "code": "UNVERIFIED_CONTRACT_TERM",
+        "term_key": payload.get("term_key"),
+        "status": "unverified",
+    }
+    if payload.get("field"):
+        entry["field"] = payload["field"]
+    if payload.get("reason"):
+        entry["reason"] = payload["reason"]
+    return _attach_contract_term_provenance(entry, payload)
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="Keystone wildcards JSON API")
     ap.add_argument("--action", help="Action name (see --list-actions)")

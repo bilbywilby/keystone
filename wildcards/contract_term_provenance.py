@@ -65,3 +65,34 @@ def provenance_digest(entry: dict[str, Any]) -> str:
     """Compute a deterministic SHA-256 over the entry and any normalized provenance."""
     canonical = json.dumps(entry, sort_keys=True, separators=(",", ":"), ensure_ascii=True)
     return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+
+
+def normalize_provenance(raw: dict[str, Any] | None, *, term_key: str = "") -> dict[str, Any] | None:
+    """Backward-compatible normalizer (additive).
+
+    Accepts draft-style aliases (`source_artifact_sha256`, `locator`) and canonical keys.
+    Returns canonical keys (`artifact_sha256`, `extraction_mode`, `source_locator`).
+    When term_key is provided, also returns `attestation_sha256` scoped to term_key+normalized provenance.
+    """
+    if not raw:
+        return None
+    if not isinstance(raw, dict):
+        raise ValueError("provenance must be a dict")
+    data = dict(raw)
+    if "artifact_sha256" not in data and "source_artifact_sha256" in data:
+        data["artifact_sha256"] = data.pop("source_artifact_sha256")
+    if "source_locator" not in data and "locator" in data:
+        data["source_locator"] = data.pop("locator")
+    # ignore unknown? no - fail closed
+    allowed = {"artifact_sha256", "extraction_mode", "source_locator"}
+    unknown = set(data.keys()) - allowed
+    if unknown:
+        raise ValueError(f"unknown provenance fields: {sorted(unknown)}")
+    att = ProvenanceAttestation(**data)
+    out = att.to_dict()
+    if not out:
+        return None
+    if term_key:
+        scoped = {"term_key": str(term_key), **out}
+        out["attestation_sha256"] = hashlib.sha256(json.dumps(scoped, sort_keys=True, separators=(",",":"), ensure_ascii=True).encode("utf-8")).hexdigest()
+    return out
