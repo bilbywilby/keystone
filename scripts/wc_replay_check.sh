@@ -9,7 +9,7 @@ REPO_ROOT="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
 cd "$REPO_ROOT"
 PYTHONPATH="${REPO_ROOT}:${REPO_ROOT}/Health/src${PYTHONPATH:+:$PYTHONPATH}"
 export PYTHONPATH
-python3 -m unittest wildcards.tests.test_wc_scaffold wildcards.tests.test_wc_api wildcards.tests.test_m3_wildcards wildcards.tests.test_new_10_wildcards -v
+python3 -m unittest wildcards.tests.test_wc_scaffold wildcards.tests.test_wc_api wildcards.tests.test_m3_wildcards wildcards.tests.test_new_10_wildcards wildcards.tests.test_new_10_n_wildcards -v
 TMP="${TMPDIR:-/tmp}/wc_api_smoke.$$.json"
 echo '{"value":"12.34"}' | sh scripts/wc_api.sh --action to_cents >"$TMP"
 TMP="$TMP" python3 - <<'PY2'

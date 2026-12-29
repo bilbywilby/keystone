@@ -28,6 +28,7 @@ from .wc10_replay_harness import run_golden_replay
 from . import cost_variance, deadline_copilot, evidence_chain, evidence_integrity, pii_redaction_studio, sol_clock_trap, timeline_rail
 from . import appeal_language_lint, case_replay_pack, deadline_evidence_binder, evidence_audit_trail, fee_pack_impact, golden_drift_sentinel, ocr_handoff_queue, packet_preflight, pattern_risk_alerts, pii_safe_export
 from . import dispute_packet_builder
+from . import audit_trail_timeline_merge, bilingual_appeal_pack, evidence_completeness_scorecard, fee_pack_regression_guard, fixture_rule_drift_matrix, oon_dispute_explainer, preflight_policy, redaction_proof_verifier, tolling_scenario_simulator, wildcard_contract_snapshot
 
 
 def _as_date(value: object, field: str) -> date:
@@ -153,6 +154,28 @@ def dispatch(action: str, payload: Dict[str, Any] | None = None) -> Dict[str, An
         return {"action": action, "result": evidence_audit_trail.append_checkpoint(list(p.get("entries") or []), prev_hash=str(p.get("prev_hash", "GENESIS")))}
     if action == "case_replay_pack":
         return {"action": action, "result": case_replay_pack.build_case_replay_pack(Path(str(p["out_dir"])), vectors=list(p.get("vectors") or []), salt=(p.get("salt","0123456789abcdef").encode("utf-8") if isinstance(p.get("salt","0123456789abcdef"), str) else b"0123456789abcdef"))}
+
+    # N1-N10
+    if action == "fixture_rule_drift_matrix":
+        return {"action": action, "result": fixture_rule_drift_matrix.build_drift_matrix(list(p.get("vectors") or []))}
+    if action == "preflight_policy":
+        return {"action": action, "result": preflight_policy.evaluate_preflight_policy(dict(p.get("payload") or {}), policy=dict(p.get("policy") or {}))}
+    if action == "redaction_proof_verify":
+        return {"action": action, "result": redaction_proof_verifier.verify_export_bundle(Path(str(p["out_dir"])))}
+    if action == "evidence_completeness_scorecard":
+        return {"action": action, "result": evidence_completeness_scorecard.build_scorecard(str(p.get("claim_id_hash") or "UNKNOWN"), str(p.get("as_of") or ""), dict(p.get("anchors") or {}), list(p.get("evidence_present") or []), artifacts=list(p.get("artifacts") or []), urgent_days=int(p.get("urgent_days",30)))}
+    if action == "oon_dispute_explainer":
+        return {"action": action, "result": oon_dispute_explainer.explain_oon(int(p["billed_cents"]), int(p["qpa_cents"]), int(p["plan_paid_cents"]), sb1071_cap_cents=p.get("sb1071_cap_cents"), has_act252_disclosure=bool(p.get("has_act252_disclosure", False)))}
+    if action == "tolling_scenario_simulator":
+        return {"action": action, "result": tolling_scenario_simulator.simulate_scenarios(str(p["service_date"]), str(p["as_of"]), list(p.get("scenarios") or []))}
+    if action == "fee_pack_regression_guard":
+        return {"action": action, "result": fee_pack_regression_guard.run_fee_pack_guard(list(p.get("cases") or []), list(p.get("previous") or []), list(p.get("current") or []))}
+    if action == "bilingual_appeal_pack":
+        return {"action": action, "result": bilingual_appeal_pack.build_bilingual_pack(str(p.get("text") or ""), list(p.get("rule_ids") or []), cohort_size=int(p.get("cohort_size",5)))}
+    if action == "audit_trail_timeline_merge":
+        return {"action": action, "result": audit_trail_timeline_merge.merge_timeline(dict(p.get("claim") or {}), evidence_entries=list(p.get("evidence_entries") or []))}
+    if action == "wildcard_contract_snapshot":
+        return {"action": action, "result": wildcard_contract_snapshot.build_contract_snapshot(Path(str(p.get("repo_root") or ".")), list(p.get("actions") or []), list(p.get("fixture_paths") or []))}
     raise ValueError(f"unknown action: {action}")
 
 
