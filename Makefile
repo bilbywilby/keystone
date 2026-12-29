@@ -1,4 +1,4 @@
-.PHONY: test health demo scenarios triage case diff gates intake intake-pipe cob drift help wc-replay wc-api wc-snapshot wc-contract-check wc-ledger-verify wc-shadow-check wc-proof-bundle wc-mutation-smoke wc-repro-check
+.PHONY: test health demo scenarios triage case diff gates intake intake-pipe cob drift help wc-replay wc-api wc-snapshot wc-contract-check wc-ledger-verify wc-shadow-check wc-proof-bundle wc-mutation-smoke wc-repro-check dispute-smoke
 
 help:
 	@echo "Targets: test | health | demo | scenarios | triage | case | diff | gates | intake | intake-pipe | cob | drift"
@@ -67,3 +67,6 @@ cob:
 
 drift:
 	sh scripts/check_fold_drift_defaults.sh
+
+dispute-smoke:
+	PYTHONDONTWRITEBYTECODE=1 python3 -m unittest tests.test_keystone_dispute_cli tests.test_keystone_dispute_ledger tests.test_keystone_dispute_concurrency -v

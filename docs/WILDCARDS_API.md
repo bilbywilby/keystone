@@ -104,5 +104,8 @@ Default `--list-actions` output is backward-compatible (`ok`, `actions`, `action
 - `wildcard_contract_snapshot` defaults to the built-in action list + fixture paths when args are omitted (`schema_version` 1.1; includes `action_count`/`default_fixture_paths`).
 - CLI returns structured JSON errors on stdout (`ok:false`, `error.type/message`) and exit code `2`; payload must be a JSON object.
 
+## Direct-Pay Dispute Ledger CLI
+- See [DISPUTE_LEDGER_CLI.md](DISPUTE_LEDGER_CLI.md) for the hash-chained JSONL dispute ledger/packet CLI (`python3 -m keystone_dispute ...`).
+
 ## Real-World Examples
 - See [Real-World Billing Dispute Examples](WILDCARDS_REAL_WORLD_EXAMPLES.md) for 5 practical billing-dispute workflows (informational only).
