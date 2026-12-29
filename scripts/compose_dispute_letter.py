@@ -15,8 +15,11 @@ def main(argv=None):
     ap.add_argument('--claim-id', required=True)
     ap.add_argument('--billed-cents', type=int, required=True)
     ap.add_argument('--strict-raise', action='store_true')
+    ap.add_argument('--statute-window-json', help='JSON object with statute window fields')
+    ap.add_argument('--strict-statute-raise', action='store_true')
     args = ap.parse_args(argv)
-    res = compose_from_jsonl(Path(args.ledger), Path(args.out_letter), claim_id=args.claim_id, billed_cents=args.billed_cents, strict_raise=args.strict_raise, output_receipt_path=Path(args.out_receipt) if args.out_receipt else None)
+    statute_window = json.loads(args.statute_window_json) if args.statute_window_json else None
+    res = compose_from_jsonl(Path(args.ledger), Path(args.out_letter), claim_id=args.claim_id, billed_cents=args.billed_cents, strict_raise=args.strict_raise, output_receipt_path=Path(args.out_receipt) if args.out_receipt else None, statute_window=statute_window, strict_statute_raise=args.strict_statute_raise)
     print(json.dumps(res['receipt'], sort_keys=True, ensure_ascii=False))
     return 0 if not res.get('blocked') else 2
 
