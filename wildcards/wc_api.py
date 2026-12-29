@@ -27,6 +27,7 @@ from .wc09_gatekeeper import lint_report_text
 from .wc10_replay_harness import run_golden_replay
 from . import cost_variance, deadline_copilot, evidence_chain, evidence_integrity, pii_redaction_studio, sol_clock_trap, timeline_rail
 from . import appeal_language_lint, case_replay_pack, deadline_evidence_binder, evidence_audit_trail, fee_pack_impact, golden_drift_sentinel, ocr_handoff_queue, packet_preflight, pattern_risk_alerts, pii_safe_export
+from .common import atomic_write_bytes
 from . import dispute_packet_builder
 from . import audit_trail_timeline_merge, bilingual_appeal_pack, evidence_completeness_scorecard, fee_pack_regression_guard, fixture_rule_drift_matrix, oon_dispute_explainer, preflight_policy, redaction_proof_verifier, tolling_scenario_simulator, wildcard_contract_snapshot
 
@@ -182,8 +183,8 @@ def dispatch(action: str, payload: Dict[str, Any] | None = None) -> Dict[str, An
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="Keystone wildcards JSON API")
     ap.add_argument("--action", required=True)
-    ap.add_argument("--input", help="JSON input file (default: stdin)")
-    ap.add_argument("--output", help="JSON output file (default: stdout)")
+    ap.add_argument("--input", help="JSON input file or '-' for stdin (default: stdin)")
+    ap.add_argument("--output", help="JSON output file or '-' for stdout (default: stdout)")
     args = ap.parse_args(argv)
     try:
         if args.input and args.input != '-':
@@ -197,8 +198,8 @@ def main(argv: list[str] | None = None) -> int:
             raise ValueError("payload must be a JSON object")
         result = dispatch(args.action, payload)
         text = json.dumps(result, sort_keys=True, ensure_ascii=False, indent=2) + "\n"
-        if args.output:
-            Path(args.output).write_text(text, encoding="utf-8")
+        if args.output and args.output != '-':
+            atomic_write_bytes(Path(args.output), text.encode('utf-8'))
         else:
             sys.stdout.write(text)
         return 0

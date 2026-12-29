@@ -1,4 +1,4 @@
-.PHONY: test health demo scenarios triage case diff gates intake intake-pipe cob drift help
+.PHONY: test health demo scenarios triage case diff gates intake intake-pipe cob drift help wc-replay wc-api wc-snapshot wc-contract-check
 
 help:
 	@echo "Targets: test | health | demo | scenarios | triage | case | diff | gates | intake | intake-pipe | cob | drift"
@@ -15,6 +15,9 @@ wc-api:
 
 wc-snapshot:
 	python3 scripts/audit_wildcards_gate.py
+
+wc-contract-check:
+	python3 scripts/check_wc_contract.py
 
 health:
 	sh scripts/verify_repo_health.sh

@@ -109,6 +109,29 @@ class WcApiTests(unittest.TestCase):
         out = json.loads(proc.stdout)
         self.assertEqual(out, {'ok': False, 'error': {'type': 'ValueError', 'message': 'unknown action: nope_action'}, 'action': 'nope_action'})
 
+    def test_cli_input_dash_and_output_dash(self) -> None:
+        proc = subprocess.run(
+            [sys.executable, '-m', 'wildcards.wc_api', '--action', 'to_cents', '--input', '-', '--output', '-'],
+            input='{"value":"12.34"}',
+            text=True, capture_output=True, cwd=str(ROOT),
+        )
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        out = json.loads(proc.stdout)
+        self.assertEqual(out['result']['cents'], 1234)
+
+    def test_cli_missing_input_file_structured_error(self) -> None:
+        missing = ROOT / 'wildcards/tests/fixtures/does_not_exist_input.json'
+        proc = subprocess.run(
+            [sys.executable, '-m', 'wildcards.wc_api', '--action', 'to_cents', '--input', str(missing)],
+            input='',
+            text=True, capture_output=True, cwd=str(ROOT),
+        )
+        self.assertEqual(proc.returncode, 2)
+        out = json.loads(proc.stdout)
+        self.assertFalse(out['ok'])
+        self.assertEqual(out['action'], 'to_cents')
+        self.assertEqual(out['error']['type'], 'FileNotFoundError')
+
     def test_cli_malformed_json_error_shape(self) -> None:
         proc = subprocess.run(
             [sys.executable, '-m', 'wildcards.wc_api', '--action', 'to_cents'],
