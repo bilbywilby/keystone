@@ -29,23 +29,46 @@ def hmac_subject(identifier: str, salt: bytes) -> str:
     return hmac.new(bytes(salt), identifier.encode("utf-8"), hashlib.sha256).hexdigest()
 
 
-def atomic_write_text(path: Path, text: str, mode: int = 0o600) -> None:
+def _refuse_symlink(path: Path) -> None:
+    if Path(path).is_symlink():
+        raise ValueError(f"Refusing symlink target: {path}")
+
+
+def atomic_write_bytes(path: Path, data: bytes, *, mode: int = 0o600) -> None:
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
-    fd, tmp = tempfile.mkstemp(prefix=".tmp_", dir=str(path.parent))
+    _refuse_symlink(path.parent)
+    _refuse_symlink(path)
+    fd, tmp = tempfile.mkstemp(prefix=".tmp_ledger_", dir=str(path.parent))
+    tmp_path = Path(tmp)
     try:
-        with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as f:
-            f.write(text)
-            f.flush()
-            os.fsync(f.fileno())
-        os.replace(tmp, path)
-        os.chmod(path, mode)
+        os.fchmod(fd, mode)
+        view = memoryview(data)
+        written = 0
+        while written < len(data):
+            n = os.write(fd, view[written:])
+            if n <= 0:
+                raise OSError("Short write during atomic ledger update")
+            written += n
+        os.fsync(fd)
+        os.close(fd)
+        fd = -1
+        os.replace(tmp_path, path)
     except Exception:
+        if fd >= 0:
+            try:
+                os.close(fd)
+            except Exception:
+                pass
         try:
-            os.unlink(tmp)
+            tmp_path.unlink(missing_ok=True)
         except Exception:
             pass
         raise
+
+
+def atomic_write_text(path: Path, text: str, mode: int = 0o600) -> None:
+    atomic_write_bytes(Path(path), text.encode("utf-8"), mode=mode)
 
 
 def read_jsonl(path: Path) -> List[Dict[str, Any]]:
@@ -172,3 +195,60 @@ def make_packet_compiled_event(*, event_id: str, ts_utc: str, case_id: str, subj
         "statutory_refs": list(statutory_refs),
         "manifest_sha256": manifest_sha256,
     }
+
+
+def compute_staleness_decay(stale_days: int) -> Decimal:
+    if stale_days < 0:
+        raise ValueError("stale_days must be non-negative")
+    raw = Decimal("1") - (Decimal(stale_days) / Decimal("730"))
+    return raw if raw > Decimal("0.25") else Decimal("0.25")
+
+
+def blend_anchors(anchors: List[Dict[str, Any]], *, hard_cap_days: int = 730) -> Dict[str, Any]:
+    eligible = []
+    for a in anchors:
+        stale = int(a.get("stale_days", 0))
+        cents = int(a.get("cents", 0))
+        if stale <= hard_cap_days and cents > 0:
+            eligible.append({"source": str(a.get("source") or ""), "cents": cents, "stale_days": stale})
+    if not eligible:
+        raise ValueError("No eligible anchors within staleness hard cap")
+    weighted_sum = Decimal("0")
+    weight_total = Decimal("0")
+    min_stale = min(a["stale_days"] for a in eligible)
+    for s in eligible:
+        w = compute_staleness_decay(s["stale_days"])
+        weighted_sum += Decimal(s["cents"]) * w
+        weight_total += w
+    blended_cents = int((weighted_sum / weight_total).quantize(Decimal("1"), rounding=ROUND_HALF_UP))
+    primary = max(eligible, key=lambda a: (compute_staleness_decay(a["stale_days"]), -a["stale_days"]))
+    if len(eligible) >= 2 and min_stale <= 180:
+        confidence = "HIGH"
+    elif min_stale <= 365:
+        confidence = "MEDIUM"
+    else:
+        confidence = "LOW"
+    source_label = primary["source"] if len(eligible) == 1 else f"BLEND_{len(eligible)}:{primary['source']}"
+    return {"anchor_source": source_label, "anchor_cents": blended_cents, "anchor_stale_days": min_stale, "confidence": confidence}
+
+
+def verify_manifest_sha256(manifest_path: Path, base_dir: Path | None = None) -> Tuple[bool, List[str]]:
+    manifest_path = Path(manifest_path)
+    base_dir = Path(base_dir) if base_dir is not None else manifest_path.parent
+    _refuse_symlink(manifest_path)
+    errors: List[str] = []
+    for line in manifest_path.read_text(encoding="utf-8").splitlines():
+        if not line.strip():
+            continue
+        if "  " not in line:
+            errors.append("manifest: malformed line")
+            continue
+        digest, rel_path = line.split("  ", 1)
+        target = (base_dir / rel_path).resolve()
+        if not target.is_relative_to(base_dir.resolve()) or not target.is_file():
+            errors.append(f"manifest missing/unsafe: {rel_path}")
+            continue
+        actual = hashlib.sha256(target.read_bytes()).hexdigest()
+        if actual != digest:
+            errors.append(f"manifest digest mismatch: {rel_path}")
+    return (len(errors) == 0, errors)
