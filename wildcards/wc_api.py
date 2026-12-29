@@ -26,7 +26,7 @@ from .wc08_vault_sync import build_hash_chain, verify_hash_chain
 from .wc09_gatekeeper import lint_report_text
 from .wc10_replay_harness import run_golden_replay
 from . import cost_variance, deadline_copilot, evidence_chain, evidence_integrity, pii_redaction_studio, sol_clock_trap, timeline_rail
-from . import appeal_language_lint, case_replay_pack, deadline_evidence_binder, evidence_audit_trail, fee_pack_impact, golden_drift_sentinel, ocr_handoff_queue, packet_preflight, pattern_risk_alerts, pii_safe_export, disclosure_preflight, statute_window_delta
+from . import appeal_language_lint, case_replay_pack, deadline_evidence_binder, evidence_audit_trail, fee_pack_impact, golden_drift_sentinel, ocr_handoff_queue, packet_preflight, pattern_risk_alerts, pii_safe_export, disclosure_preflight, statute_window_delta, pack_diff_oracle, reconciliation_graph, tolling_scenario_matrix, table_span_normalizer, appeal_packet_compiler, release_bundle_gate, reading_mode
 from .common import atomic_write_bytes
 from . import dispute_packet_builder
 from . import audit_trail_timeline_merge, bilingual_appeal_pack, evidence_completeness_scorecard, fee_pack_regression_guard, fixture_rule_drift_matrix, oon_dispute_explainer, preflight_policy, redaction_proof_verifier, tolling_scenario_simulator, wildcard_contract_snapshot
@@ -47,7 +47,7 @@ SUPPORTED_ACTIONS = [
     'packet_preflight','dispute_packet_build','pii_safe_export','deadline_evidence_binder','fee_pack_impact','ocr_handoff_queue','appeal_language_lint','pattern_risk_alerts','evidence_audit_trail','case_replay_pack',
     'fixture_rule_drift_matrix','preflight_policy','redaction_proof_verify','evidence_completeness_scorecard','oon_dispute_explainer','tolling_scenario_simulator','fee_pack_regression_guard','bilingual_appeal_pack','audit_trail_timeline_merge','wildcard_contract_snapshot',
     'bridge_pii_redact','bridge_sol_clock','bridge_timeline','bridge_cost_variance','bridge_deadline_copilot','bridge_evidence_integrity','bridge_evidence_chain','to_cents',
-    'pipeline_export','golden_drift_sentinel','disclosure_preflight','statute_window_delta'
+    'pipeline_export','golden_drift_sentinel','disclosure_preflight','statute_window_delta','pack_diff_oracle','reconciliation_graph','tolling_scenario_matrix','table_span_normalizer','appeal_packet_compiler','release_bundle_gate','reading_mode'
 ]
 
 
@@ -204,6 +204,20 @@ def dispatch(action: str, payload: Dict[str, Any] | None = None) -> Dict[str, An
         return {"action": action, "result": audit_trail_timeline_merge.merge_timeline(dict(p.get("claim") or {}), evidence_entries=list(p.get("evidence_entries") or []))}
     if action == "wildcard_contract_snapshot":
         return {"action": action, "result": wildcard_contract_snapshot.build_contract_snapshot(Path(str(p.get("repo_root") or ".")), list(p.get("actions")) if p.get("actions") is not None else None, list(p.get("fixture_paths")) if p.get("fixture_paths") is not None else None)}
+    if action == "pack_diff_oracle":
+        return {"action": action, "result": pack_diff_oracle.diff_packs(list(p.get("old_rows") or []), list(p.get("new_rows") or []), key_fields=list(p.get("key_fields") or []), amount_fields=list(p.get("amount_fields") or []))}
+    if action == "reconciliation_graph":
+        return {"action": action, "result": reconciliation_graph.build_reconciliation_graph(list(p.get("lines") or []))}
+    if action == "tolling_scenario_matrix":
+        return {"action": action, "result": tolling_scenario_matrix.build_tolling_matrix(str(p.get("anchor_date") or ""), str(p.get("as_of") or ""), list(p.get("scenarios") or []))}
+    if action == "table_span_normalizer":
+        return {"action": action, "result": table_span_normalizer.normalize_html_tables(str(p.get("html") or ""), max_cells=int(p.get("max_cells", 20000)))}
+    if action == "appeal_packet_compiler":
+        return {"action": action, "result": appeal_packet_compiler.compile_appeal_packet(case_id_hash=str(p.get("case_id_hash") or ""), lang=str(p.get("lang") or "en"), facts=list(p.get("facts") or []), citations=list(p.get("citations") or []), exhibits=list(p.get("exhibits") or []), form_id=str(p.get("form_id") or "KH-IDX"))}
+    if action == "release_bundle_gate":
+        return {"action": action, "result": release_bundle_gate.verify_manifest_entries(Path(str(p.get("root") or ".")), Path(str(p.get("manifest_path") or "MANIFEST.sha256")))}
+    if action == "reading_mode":
+        return {"action": action, "result": reading_mode.build_reading_mode(str(p.get("text") or ""), lang=str(p.get("lang") or "en"), max_line_chars=int(p.get("max_line_chars",72)))}
     raise ValueError(f"unknown action: {action}")
 
 

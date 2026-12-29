@@ -51,6 +51,14 @@ make wc-api ACTION=wc10_replay
 | `audit_trail_timeline_merge` | Merge claim timeline with evidence checkpoints. |
 | `wildcard_contract_snapshot` | Deterministic CI contract snapshot. |
 | `disclosure_preflight` | Fail-closed PII/k-anonymity/wording preflight for exports. |
+| `statute_window_delta` | Deterministic statute/appeal window delta (date math only). |
+| `pack_diff_oracle` | Deterministic diff of fee/rate pack rows (cents/decimal-safe deltas). |
+| `reconciliation_graph` | Line-level claim/EOB conservation reconciliation graph. |
+| `tolling_scenario_matrix` | Compare window outcomes across tolling scenarios. |
+| `table_span_normalizer` | Normalize HTML tables with rowspan/colspan into rectangular grids. |
+| `appeal_packet_compiler` | Deterministic appeal packet compiler with exhibit hash checks. |
+| `release_bundle_gate` | Verify manifest digests for release/evidence bundle. |
+| `reading_mode` | Accessibility-friendly short-line reading format. |
 
 ## Bridge actions (existing Keystone modules)
 `bridge_pii_redact`, `bridge_sol_clock`, `bridge_timeline`, `bridge_cost_variance`, `bridge_deadline_copilot`, `bridge_evidence_integrity`, `bridge_evidence_chain`.

@@ -180,4 +180,32 @@ ACTION_METADATA: Dict[str, Dict[str, Dict[str, Any]]] = {
         "en": {"label":"Statute Window Delta","summary":"Calculates deterministic days remaining before a statute or appeal window expires.","talkback":"Statute Window Delta. Calculates deterministic days remaining before a statute or appeal window expires.","category":"audit","statute_refs":["42 Pa.C.S. § 5525(a)"],"requires_cents":False,"unverified_term_policy":"flag_as_unverified"},
         "es": {"label":"Delta de plazo legal","summary":"Calcula días deterministas restantes antes de que venza un plazo legal o de apelación.","talkback":"Delta de plazo legal. Calcula días deterministas restantes antes de que venza un plazo legal o de apelación.","category":"audit","statute_refs":["42 Pa.C.S. § 5525(a)"],"requires_cents":False,"unverified_term_policy":"flag_as_unverified"},
     },
+    "pack_diff_oracle": {
+        "en": {"label":"Pack Diff Oracle","summary":"Diffs fee or rate packs and reports deterministic cent-level changes.","talkback":"Pack Diff Oracle. Diffs fee or rate packs and reports deterministic cent-level changes.","category":"audit","statute_refs":["42 U.S.C. § 1395w-4 (MPFS)"],"requires_cents":True,"unverified_term_policy":"flag_as_unverified"},
+        "es": {"label":"Oráculo de diferencias de paquetes","summary":"Compara paquetes de tarifas y reporta cambios deterministas en centavos.","talkback":"Oráculo de diferencias de paquetes. Compara paquetes de tarifas y reporta cambios deterministas en centavos.","category":"audit","statute_refs":["42 U.S.C. § 1395w-4 (MPFS)"],"requires_cents":True,"unverified_term_policy":"flag_as_unverified"},
+    },
+    "reconciliation_graph": {
+        "en": {"label":"Reconciliation Graph","summary":"Builds a line-level claim/EOB reconciliation graph and flags mismatches.","talkback":"Reconciliation Graph. Builds a line-level claim and EOB reconciliation graph and flags mismatches.","category":"math","statute_refs":[],"requires_cents":True,"unverified_term_policy":"flag_as_unverified"},
+        "es": {"label":"Gráfico de conciliación","summary":"Crea un gráfico de conciliación de reclamo/EOB y marca discrepancias.","talkback":"Gráfico de conciliación. Crea un gráfico de conciliación de reclamo y EOB y marca discrepancias.","category":"math","statute_refs":[],"requires_cents":True,"unverified_term_policy":"flag_as_unverified"},
+    },
+    "tolling_scenario_matrix": {
+        "en": {"label":"Tolling Scenario Matrix","summary":"Compares deadline outcomes across tolling and window scenarios.","talkback":"Tolling Scenario Matrix. Compares deadline outcomes across tolling and window scenarios.","category":"audit","statute_refs":["42 Pa.C.S. § 5525(a)"],"requires_cents":False,"unverified_term_policy":"flag_as_unverified"},
+        "es": {"label":"Matriz de escenarios de plazos","summary":"Compara resultados de plazos en distintos escenarios de suspensión.","talkback":"Matriz de escenarios de plazos. Compara resultados de plazos en distintos escenarios de suspensión.","category":"audit","statute_refs":["42 Pa.C.S. § 5525(a)"],"requires_cents":False,"unverified_term_policy":"flag_as_unverified"},
+    },
+    "table_span_normalizer": {
+        "en": {"label":"Table Span Normalizer","summary":"Normalizes HTML tables with rowspan/colspan into a rectangular grid.","talkback":"Table Span Normalizer. Normalizes HTML tables with rowspan and colspan into a rectangular grid.","category":"validation","statute_refs":[],"requires_cents":False,"unverified_term_policy":"not_applicable"},
+        "es": {"label":"Normalizador de tablas","summary":"Normaliza tablas HTML con rowspan/colspan en una cuadrícula rectangular.","talkback":"Normalizador de tablas. Normaliza tablas HTML con rowspan y colspan en una cuadrícula rectangular.","category":"validation","statute_refs":[],"requires_cents":False,"unverified_term_policy":"not_applicable"},
+    },
+    "appeal_packet_compiler": {
+        "en": {"label":"Appeal Packet Compiler","summary":"Builds a deterministic bilingual-ready appeal packet with exhibit hashes.","talkback":"Appeal Packet Compiler. Builds a deterministic bilingual-ready appeal packet with exhibit hashes.","category":"audit","statute_refs":["45 C.F.R. Part 149","PA Act 146"],"requires_cents":False,"unverified_term_policy":"flag_as_unverified"},
+        "es": {"label":"Compilador de paquete de apelación","summary":"Crea un paquete de apelación determinista con hashes de anexos.","talkback":"Compilador de paquete de apelación. Crea un paquete de apelación determinista con hashes de anexos.","category":"audit","statute_refs":["45 C.F.R. Part 149","PA Act 146"],"requires_cents":False,"unverified_term_policy":"flag_as_unverified"},
+    },
+    "release_bundle_gate": {
+        "en": {"label":"Release Bundle Gate","summary":"Verifies manifest file digests for a release or evidence bundle.","talkback":"Release Bundle Gate. Verifies manifest file digests for a release or evidence bundle.","category":"snapshot","statute_refs":[],"requires_cents":False,"unverified_term_policy":"not_applicable"},
+        "es": {"label":"Puerta de paquete de versión","summary":"Verifica hashes de manifiesto para un paquete de versión o evidencia.","talkback":"Puerta de paquete de versión. Verifica hashes de manifiesto para un paquete de versión o evidencia.","category":"snapshot","statute_refs":[],"requires_cents":False,"unverified_term_policy":"not_applicable"},
+    },
+    "reading_mode": {
+        "en": {"label":"Reading Mode","summary":"Formats text into short, accessible lines for easier reading.","talkback":"Reading Mode. Formats text into short, accessible lines for easier reading.","category":"validation","statute_refs":[],"requires_cents":False,"unverified_term_policy":"not_applicable"},
+        "es": {"label":"Modo de lectura","summary":"Formatea texto en líneas cortas y accesibles para facilitar la lectura.","talkback":"Modo de lectura. Formatea texto en líneas cortas y accesibles para facilitar la lectura.","category":"validation","statute_refs":[],"requires_cents":False,"unverified_term_policy":"not_applicable"},
+    },
 }

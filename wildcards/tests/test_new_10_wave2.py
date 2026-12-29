@@ -1,0 +1,55 @@
+import unittest
+from wildcards.wc_api import dispatch
+
+
+class New10Wave2Tests(unittest.TestCase):
+    def test_pack_diff_oracle(self):
+        out = dispatch('pack_diff_oracle', {
+            'key_fields':['code'],
+            'amount_fields':['rate_cents'],
+            'old_rows':[{'code':'99213','rate_cents':1000},{'code':'99214','rate_cents':2000}],
+            'new_rows':[{'code':'99213','rate_cents':1100},{'code':'99215','rate_cents':3000}],
+        })['result']
+        self.assertEqual(out['summary']['added'], 1)
+        self.assertEqual(out['summary']['removed'], 1)
+        self.assertEqual(out['summary']['changed'], 1)
+
+    def test_reconciliation_graph(self):
+        out = dispatch('reconciliation_graph', {'lines':[{'line_id':'1','billed_cents':1000,'allowed_cents':800,'paid_cents':600,'patient_cents':400}]})['result']
+        self.assertTrue(out['ok'])
+        out2 = dispatch('reconciliation_graph', {'lines':[{'line_id':'1','billed_cents':1000,'allowed_cents':800,'paid_cents':600,'patient_cents':100}]})['result']
+        self.assertFalse(out2['ok'])
+        self.assertTrue(any(i['code']=='CONSERVATION_MISMATCH' for i in out2['issues']))
+
+    def test_tolling_scenario_matrix(self):
+        out = dispatch('tolling_scenario_matrix', {'anchor_date':'2025-01-01','as_of':'2025-02-01','scenarios':[{'name':'base','window_days':30,'toll_days':0},{'name':'tolled','window_days':30,'toll_days':10}]})['result']
+        self.assertEqual(out['scenarios'][0]['name'],'base')
+        self.assertTrue(out['scenarios'][1]['days_remaining'] > out['scenarios'][0]['days_remaining'])
+
+    def test_table_span_normalizer(self):
+        html = '<table><tr><th colspan="2">A</th></tr><tr><td>B</td><td>C</td></tr></table>'
+        out = dispatch('table_span_normalizer', {'html': html})['result']
+        self.assertEqual(out['table_count'], 1)
+        self.assertEqual(out['tables'][0]['rows'][0], ['A','A'])
+
+    def test_appeal_packet_compiler(self):
+        out = dispatch('appeal_packet_compiler', {'case_id_hash':'h1','lang':'en','facts':['x'],'citations':[{'id':'c1'}],'exhibits':[{'id':'e1','sha256':'abc'}]})['result']
+        self.assertTrue(out['ok'])
+        self.assertIn('packet_sha256', out)
+        bad = dispatch('appeal_packet_compiler', {'case_id_hash':'h1','lang':'en','facts':[],'citations':[],'exhibits':[{'id':'e1'}]})['result']
+        self.assertFalse(bad['ok'])
+
+    def test_release_bundle_gate(self):
+        # use repo manifest against root
+        out = dispatch('release_bundle_gate', {'root':'.','manifest_path':'MANIFEST.sha256'})['result']
+        self.assertTrue(out['ok'])
+        self.assertGreater(out['checked'], 0)
+
+    def test_reading_mode(self):
+        out = dispatch('reading_mode', {'text':'This is a long sentence that should be wrapped into shorter lines for readability.', 'lang':'en', 'max_line_chars':30})['result']
+        self.assertTrue(out['line_count'] >= 2)
+        self.assertEqual(out['lang'], 'en')
+
+
+if __name__ == '__main__':
+    unittest.main()
