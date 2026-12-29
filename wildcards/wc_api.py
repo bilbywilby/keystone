@@ -44,7 +44,8 @@ SUPPORTED_ACTIONS = [
     'wc01_fee_diff','wc02_reconcile','wc03_clock','wc04_ocr_quarantine','wc05_scrub','wc06_oon','wc07_fap','wc08_chain_build','wc08_chain_verify','wc09_gatekeeper','wc10_replay',
     'packet_preflight','dispute_packet_build','pii_safe_export','deadline_evidence_binder','fee_pack_impact','ocr_handoff_queue','appeal_language_lint','pattern_risk_alerts','evidence_audit_trail','case_replay_pack',
     'fixture_rule_drift_matrix','preflight_policy','redaction_proof_verify','evidence_completeness_scorecard','oon_dispute_explainer','tolling_scenario_simulator','fee_pack_regression_guard','bilingual_appeal_pack','audit_trail_timeline_merge','wildcard_contract_snapshot',
-    'bridge_pii_redact','bridge_sol_clock','bridge_timeline','bridge_cost_variance','bridge_deadline_copilot','bridge_evidence_integrity','bridge_evidence_chain','to_cents'
+    'bridge_pii_redact','bridge_sol_clock','bridge_timeline','bridge_cost_variance','bridge_deadline_copilot','bridge_evidence_integrity','bridge_evidence_chain','to_cents',
+    'pipeline_export','golden_drift_sentinel'
 ]
 
 

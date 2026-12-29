@@ -8,6 +8,7 @@ import sys
 import unittest
 from pathlib import Path
 
+from wildcards import wc_api
 from wildcards.wc_api import dispatch
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -155,6 +156,13 @@ class WcApiTests(unittest.TestCase):
         out = json.loads(proc.stdout)
         self.assertFalse(out['ok'])
         self.assertEqual(out['error']['type'], 'ValueError')
+
+    def test_supported_actions_match_dispatch(self) -> None:
+        src = (ROOT / 'wildcards/wc_api.py').read_text(encoding='utf-8')
+        import re
+        dispatch_actions = set(re.findall(r"""if action == ['\"]([^'\"]+)['\"]:""", src))
+        self.assertEqual(dispatch_actions, set(wc_api.SUPPORTED_ACTIONS))
+        self.assertEqual(len(wc_api.SUPPORTED_ACTIONS), len(set(wc_api.SUPPORTED_ACTIONS)))
 
     def test_cli_malformed_json_error_shape(self) -> None:
         proc = subprocess.run(

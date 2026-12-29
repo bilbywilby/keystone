@@ -1,4 +1,5 @@
 import hashlib
+import json
 import os
 import subprocess
 import sys
@@ -78,9 +79,20 @@ def run_contract_check() -> None:
     env = dict(os.environ)
     env["PYTHONPATH"] = str(ROOT)
     env["PYTHONDONTWRITEBYTECODE"] = "1"
-    proc = subprocess.run([sys.executable, str(ROOT / "scripts/check_wc_contract.py")], cwd=str(ROOT), env=env, check=False)
+    script = ROOT / "scripts/check_wc_contract.py"
+    if not script.exists() or not os.access(script, os.X_OK):
+        raise SystemExit(f"missing or non-executable contract check: {script}")
+    proc = subprocess.run([sys.executable, str(script)], cwd=str(ROOT), env=env, check=False)
     if proc.returncode != 0:
         raise SystemExit(proc.returncode)
+    # Also validate list-actions CLI payload shape/count.
+    listed = subprocess.run([sys.executable, "-m", "wildcards.wc_api", "--list-actions"], cwd=str(ROOT), env=env, text=True, capture_output=True, check=False)
+    if listed.returncode != 0:
+        raise SystemExit(listed.returncode)
+    data = json.loads(listed.stdout)
+    actions = data.get("actions")
+    if not data.get("ok") or not isinstance(actions, list) or data.get("action_count") != len(set(actions)):
+        raise SystemExit("wildcards --list-actions contract mismatch")
 
 
 def main() -> None:
