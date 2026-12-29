@@ -59,6 +59,8 @@ make wc-api ACTION=wc10_replay
 | `appeal_packet_compiler` | Deterministic appeal packet compiler with exhibit hash checks. |
 | `release_bundle_gate` | Verify manifest digests for release/evidence bundle. |
 | `reading_mode` | Accessibility-friendly short-line reading format. |
+| `proof_bundle` | Deterministic manifest+snapshot proof bundle (attestation hash). |
+| `contradiction_detector` | Claim/EOB contradiction and conservation mismatch detector. |
 
 ## Bridge actions (existing Keystone modules)
 `bridge_pii_redact`, `bridge_sol_clock`, `bridge_timeline`, `bridge_cost_variance`, `bridge_deadline_copilot`, `bridge_evidence_integrity`, `bridge_evidence_chain`.

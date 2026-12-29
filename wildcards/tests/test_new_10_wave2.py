@@ -50,6 +50,20 @@ class New10Wave2Tests(unittest.TestCase):
         self.assertTrue(out['line_count'] >= 2)
         self.assertEqual(out['lang'], 'en')
 
+    def test_contradiction_detector(self):
+        out = dispatch('contradiction_detector', {'lines':[{'line_id':'1','billed_cents':1000,'allowed_cents':800,'paid_cents':600,'patient_cents':400,'cpt':'99213','eob_cpt':'99213'}]})['result']
+        self.assertTrue(out['ok'])
+        bad = dispatch('contradiction_detector', {'lines':[{'line_id':'1','billed_cents':1000,'allowed_cents':800,'paid_cents':600,'patient_cents':100,'cpt':'99213','eob_cpt':'99214','eob_date':'2025-01-01','service_date':'2025-01-02'}]})['result']
+        self.assertFalse(bad['ok'])
+        codes = {i['code'] for i in bad['issues']}
+        self.assertIn('CPT_MISMATCH', codes)
+        self.assertIn('EOB_BEFORE_SERVICE', codes)
+
+    def test_proof_bundle(self):
+        out = dispatch('proof_bundle', {'repo_root':'.','manifest_path':'MANIFEST.sha256','include_snapshot':False})['result']
+        self.assertIn('manifest', out)
+        self.assertIn('proof_sha256', out)
+
 
 if __name__ == '__main__':
     unittest.main()

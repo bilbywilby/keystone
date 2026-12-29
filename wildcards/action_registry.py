@@ -208,4 +208,12 @@ ACTION_METADATA: Dict[str, Dict[str, Dict[str, Any]]] = {
         "en": {"label":"Reading Mode","summary":"Formats text into short, accessible lines for easier reading.","talkback":"Reading Mode. Formats text into short, accessible lines for easier reading.","category":"validation","statute_refs":[],"requires_cents":False,"unverified_term_policy":"not_applicable"},
         "es": {"label":"Modo de lectura","summary":"Formatea texto en líneas cortas y accesibles para facilitar la lectura.","talkback":"Modo de lectura. Formatea texto en líneas cortas y accesibles para facilitar la lectura.","category":"validation","statute_refs":[],"requires_cents":False,"unverified_term_policy":"not_applicable"},
     },
+    "proof_bundle": {
+        "en": {"label":"Proof Bundle","summary":"Builds a deterministic proof bundle from manifest verification and contract snapshot.","talkback":"Proof Bundle. Builds a deterministic proof bundle from manifest verification and contract snapshot.","category":"snapshot","statute_refs":[],"requires_cents":False,"unverified_term_policy":"not_applicable"},
+        "es": {"label":"Paquete de prueba","summary":"Crea un paquete de prueba determinista con verificación de manifiesto y snapshot de contrato.","talkback":"Paquete de prueba. Crea un paquete de prueba determinista con verificación de manifiesto y snapshot de contrato.","category":"snapshot","statute_refs":[],"requires_cents":False,"unverified_term_policy":"not_applicable"},
+    },
+    "contradiction_detector": {
+        "en": {"label":"Contradiction Detector","summary":"Detects claim/EOB field contradictions and conservation mismatches.","talkback":"Contradiction Detector. Detects claim and EOB field contradictions and conservation mismatches.","category":"math","statute_refs":[],"requires_cents":True,"unverified_term_policy":"flag_as_unverified"},
+        "es": {"label":"Detector de contradicciones","summary":"Detecta contradicciones entre reclamo/EOB y errores de conservación.","talkback":"Detector de contradicciones. Detecta contradicciones entre reclamo y EOB y errores de conservación.","category":"math","statute_refs":[],"requires_cents":True,"unverified_term_policy":"flag_as_unverified"},
+    },
 }
