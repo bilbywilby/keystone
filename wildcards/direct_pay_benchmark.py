@@ -46,12 +46,26 @@ def benchmark_bill_lines(lines: List[Dict[str, Any]], *, threshold_pct: int = 10
         total_billed += billed
         total_benchmark += benchmark
         # over threshold: billed > benchmark * (100+threshold_pct)/100
-        over_threshold = benchmark > 0 and (billed * 100 > benchmark * (100 + threshold_pct))
+        stale_days = line.get("anchor_stale_days")
+        stale_days_i = None
+        if stale_days is not None:
+            if isinstance(stale_days, bool) or not isinstance(stale_days, int) or stale_days < 0:
+                raise TypeError("anchor_stale_days must be non-negative int")
+            stale_days_i = stale_days
+        min_delta_cents = line.get("min_delta_cents", 0)
+        if isinstance(min_delta_cents, bool) or not isinstance(min_delta_cents, int) or min_delta_cents < 0:
+            raise TypeError("min_delta_cents must be non-negative int")
+        over_threshold = benchmark > 0 and (billed * 100 > benchmark * (100 + threshold_pct)) and (billed - benchmark) >= min_delta_cents
         delta = billed - benchmark
         overage = delta if delta > 0 else 0
         if over_threshold:
             flagged += 1
             total_over += (billed - (benchmark * (100 + threshold_pct) // 100))
+        confidence = "LOW"
+        if source_verified and stale_days_i is not None:
+            confidence = "HIGH" if stale_days_i <= 180 else ("MEDIUM" if stale_days_i <= 365 else "LOW")
+        elif source_verified:
+            confidence = "MEDIUM"
         out_lines.append({
             "line_id": lid,
             "code": line.get("code"),
@@ -62,6 +76,9 @@ def benchmark_bill_lines(lines: List[Dict[str, Any]], *, threshold_pct: int = 10
             "overage_cents": overage,
             "over_threshold": over_threshold,
             "threshold_pct": threshold_pct,
+            "min_delta_cents": min_delta_cents,
+            "anchor_stale_days": stale_days_i,
+            "confidence": confidence,
         })
     if not source_verified:
         issues.append({"code":"UNVERIFIED_BENCHMARK_SOURCE","field":"benchmark_source/benchmark_date"})
