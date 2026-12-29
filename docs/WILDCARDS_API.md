@@ -100,3 +100,6 @@ Default `--list-actions` output is backward-compatible (`ok`, `actions`, `action
 - Preflight/gatekeeper return machine-readable block reasons; callers should fail closed.
 - `wildcard_contract_snapshot` defaults to the built-in action list + fixture paths when args are omitted (`schema_version` 1.1; includes `action_count`/`default_fixture_paths`).
 - CLI returns structured JSON errors on stdout (`ok:false`, `error.type/message`) and exit code `2`; payload must be a JSON object.
+
+## Real-World Examples
+- See `docs/WILDCARDS_REAL_WORLD_EXAMPLES.md` for 5 practical billing-dispute workflows (informational only).
