@@ -70,6 +70,7 @@ make wc-api ACTION=wc10_replay
 | `hmac_scrub` | Masks IDs with HMAC-SHA256 or removes small cohorts for privacy. |
 | `dispute_letter_compose` | Builds a bilingual dispute letter from JSONL VoB terms; withholds final demand if anything is unverified. |
 | `case_next_steps` | Plain-language EN/ES checklist of what to do next (informational, not legal advice). |
+| `direct_pay_benchmark` | Compares billed lines to posted/state benchmark prices; flags over-threshold lines (cents, fail-closed on missing source). |
 
 ## Bridge actions (existing Keystone modules)
 `bridge_pii_redact`, `bridge_sol_clock`, `bridge_timeline`, `bridge_cost_variance`, `bridge_deadline_copilot`, `bridge_evidence_integrity`, `bridge_evidence_chain`.

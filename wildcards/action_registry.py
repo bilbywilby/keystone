@@ -252,4 +252,8 @@ ACTION_METADATA: Dict[str, Dict[str, Dict[str, Any]]] = {
         "en": {"label":"Case Next Steps","summary":"Builds a plain-language checklist of next steps (informational, not legal advice).","talkback":"Case Next Steps. Builds a plain-language checklist of next steps. Informational, not legal advice.","category":"validation","statute_refs":[],"requires_cents":False,"unverified_term_policy":"not_applicable"},
         "es": {"label":"Próximos pasos del caso","summary":"Crea una lista clara de próximos pasos (informativa, no asesoría legal).","talkback":"Próximos pasos del caso. Crea una lista clara de próximos pasos. Informativa, no asesoría legal.","category":"validation","statute_refs":[],"requires_cents":False,"unverified_term_policy":"not_applicable"},
     },
+    "direct_pay_benchmark": {
+        "en": {"label":"Direct-Pay Benchmark","summary":"Compares a hospital bill to posted/state benchmark prices and flags lines over the threshold (informational).","talkback":"Direct-Pay Benchmark. Compares a hospital bill to posted or state benchmark prices and flags lines over the threshold. Informational.","category":"math","statute_refs":[],"requires_cents":True,"unverified_term_policy":"flag_as_unverified"},
+        "es": {"label":"Referencia de pago directo","summary":"Compara una factura hospitalaria con precios publicados/estatales y marca líneas sobre el umbral (informativo).","talkback":"Referencia de pago directo. Compara una factura hospitalaria con precios publicados o estatales y marca líneas sobre el umbral. Informativo.","category":"math","statute_refs":[],"requires_cents":True,"unverified_term_policy":"flag_as_unverified"},
+    },
 }

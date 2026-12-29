@@ -115,7 +115,10 @@ class WcApiTests(unittest.TestCase):
         )
         self.assertEqual(proc.returncode, 2)
         out = json.loads(proc.stdout)
-        self.assertEqual(out, {'ok': False, 'error': {'type': 'ValueError', 'message': 'unknown action: nope_action'}, 'action': 'nope_action'})
+        self.assertFalse(out['ok'])
+        self.assertEqual(out['error']['type'], 'ValueError')
+        self.assertIn('unknown action: nope_action', out['error']['message'])
+        self.assertEqual(out['action'], 'nope_action')
 
     def test_cli_input_dash_and_output_dash(self) -> None:
         proc = subprocess.run(

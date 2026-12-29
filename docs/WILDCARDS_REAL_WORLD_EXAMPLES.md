@@ -9,6 +9,7 @@
 | 3 | Unverified contract term | `dispute_letter_compose` | Final demand would be based on unverified term | Withhold final demand; request written EOC/SBC verification |
 | 4 | Expired/missed deadline | `statutory_window` / composer `statute_window` | Deadline window may be expired/inactive | Verify exact dates before filing; consult qualified advocate |
 | 5 | PII-safe sharing/export | `disclosure_preflight` / `telemetry_export_gate` | PII or small-cohort disclosure risk | Redact/mask PII and meet cohort threshold before sharing |
+| 6 | Direct-pay bill vs posted/state benchmark | `direct_pay_benchmark` | Billed lines above benchmark threshold (e.g. +10%) | Verify benchmark source/date; use flagged lines in dispute packet |
 
 ## 1) EOB math does not add up (claim vs. EOB)
 **Action:** `contradiction_detector` (or `reconciliation_graph`)
@@ -57,3 +58,12 @@ python3 -m wildcards.wc_api --action disclosure_preflight --input - <<'JSON'
 JSON
 ```
 **Look for:** `ok:false` with `PII_DETECTED` / `K_ANONYMITY_BELOW_MIN`. Redact/mask before sharing.
+
+## 6) Direct-pay bill vs posted/state benchmark (no-insurer scenario)
+**Action:** `direct_pay_benchmark`
+```bash
+python3 -m wildcards.wc_api --action direct_pay_benchmark --input - <<'JSON'
+{"threshold_pct":10,"benchmark_source":"hospital_posted_price","benchmark_date":"2026-01-01","lines":[{"line_id":"1","code":"99213","billed_cents":15000,"benchmark_cents":10000},{"line_id":"2","code":"71046","billed_cents":10000,"benchmark_cents":10000}]}
+JSON
+```
+**Look for:** `flagged_count`, per-line `over_threshold`/`delta_cents`, and `source_verified`. If source/date is missing, result is fail-closed (`ok:false`, `UNVERIFIED_BENCHMARK_SOURCE`). Informational only.

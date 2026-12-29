@@ -173,6 +173,17 @@ class New10Wave2Tests(unittest.TestCase):
         self.assertEqual(es['lang'], 'es')
         self.assertIn('no asesoría legal', es['disclaimer'].lower())
 
+    def test_direct_pay_benchmark(self):
+        out = dispatch('direct_pay_benchmark', {'threshold_pct':10,'benchmark_source':'hospital_posted_price','benchmark_date':'2026-01-01','lines':[{'line_id':'1','code':'99213','billed_cents':15000,'benchmark_cents':10000},{'line_id':'2','code':'71046','billed_cents':10000,'benchmark_cents':10000}]})['result']
+        self.assertTrue(out['ok'])
+        self.assertTrue(out['source_verified'])
+        self.assertEqual(out['flagged_count'], 1)
+        self.assertTrue(out['lines'][0]['over_threshold'])
+        self.assertFalse(out['lines'][1]['over_threshold'])
+        bad = dispatch('direct_pay_benchmark', {'threshold_pct':10,'lines':[{'line_id':'1','billed_cents':15000,'benchmark_cents':10000}]})['result']
+        self.assertFalse(bad['ok'])
+        self.assertFalse(bad['source_verified'])
+
 
 if __name__ == '__main__':
     unittest.main()
