@@ -195,6 +195,7 @@ class WcApiTests(unittest.TestCase):
         self.assertFalse(err['ok'])
         self.assertEqual(err['error']['type'], 'ValueError')
         self.assertIn('supported', err['error']['message'])
+        self.assertEqual(err.get('supported_langs'), ['en', 'es'])
 
     def test_action_registry_parity(self) -> None:
         from wildcards.action_registry import ACTION_METADATA, SUPPORTED_LANGS

@@ -206,7 +206,14 @@ def main(argv: list[str] | None = None) -> int:
             if args.describe:
                 lang = args.lang or 'en'
                 if lang not in SUPPORTED_LANGS:
-                    raise ValueError(f"unsupported lang: {lang}; supported: {','.join(SUPPORTED_LANGS)}")
+                    err = {
+                        "ok": False,
+                        "action": args.action,
+                        "error": {"type": "ValueError", "message": f"unsupported lang: {lang}; supported: {','.join(SUPPORTED_LANGS)}"},
+                        "supported_langs": list(SUPPORTED_LANGS),
+                    }
+                    sys.stdout.write(json.dumps(err, sort_keys=True, ensure_ascii=False, indent=2) + "\n")
+                    return 2
                 descriptions = {}
                 for action_name in actions:
                     meta = ACTION_METADATA.get(action_name, {}).get(lang)
