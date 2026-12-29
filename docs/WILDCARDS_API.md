@@ -102,4 +102,4 @@ Default `--list-actions` output is backward-compatible (`ok`, `actions`, `action
 - CLI returns structured JSON errors on stdout (`ok:false`, `error.type/message`) and exit code `2`; payload must be a JSON object.
 
 ## Real-World Examples
-- See `docs/WILDCARDS_REAL_WORLD_EXAMPLES.md` for 5 practical billing-dispute workflows (informational only).
+- See [Real-World Billing Dispute Examples](WILDCARDS_REAL_WORLD_EXAMPLES.md) for 5 practical billing-dispute workflows (informational only).
