@@ -5,13 +5,14 @@ import fcntl
 import hashlib
 import json
 import os
+import tempfile
 from contextlib import contextmanager
 from pathlib import Path
-from typing import Any, Dict, Iterator, List, Optional
+from typing import Any, Callable, Dict, Iterator, List, Optional
 
 from .atomic_io import atomic_write_text
 
-__all__ = ["DurableOutbox"]
+__all__ = ["DurableOutbox", "DurableJsonlOutbox", "OutboxError", "OutboxConflictError", "OutboxLimitError", "ReplayStats"]
 
 
 def _canon(payload: Dict[str, Any]) -> str:
@@ -132,3 +133,252 @@ class DurableOutbox:
     def pending(self) -> List[Dict[str, Any]]:
         with self._locked():
             return [r for r in self._read_rows() if r.get("type") == "entry" and r.get("status") == "pending"]
+
+
+class OutboxError(Exception):
+    """Base error for durable outbox operations."""
+
+
+class OutboxConflictError(OutboxError):
+    """Raised when an idempotency_key is reused with a different payload hash."""
+
+
+class OutboxLimitError(OutboxError):
+    """Raised when input size or line constraints are exceeded."""
+
+
+def _utc_now() -> str:
+    from datetime import datetime, timezone
+    return datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
+
+
+def _canonical_sha256(payload: Any) -> str:
+    raw = json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+    return hashlib.sha256(raw).hexdigest()
+
+
+def _fsync_dir(path: Path) -> None:
+    flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0)
+    fd = os.open(str(path), flags)
+    try:
+        os.fsync(fd)
+    finally:
+        os.close(fd)
+
+
+def _open_no_symlink(path: Path, flags: int, mode: int = 0o600) -> int:
+    nofollow = getattr(os, "O_NOFOLLOW", 0)
+    return os.open(str(path), flags | nofollow, mode)
+
+
+def _atomic_write_bytes(target: Path, data: bytes, mode: int = 0o600) -> None:
+    parent = target.parent
+    fd, tmp_name = tempfile.mkstemp(prefix=".outbox_tmp_", dir=str(parent))
+    tmp_path = Path(tmp_name)
+    try:
+        os.fchmod(fd, mode)
+        view = memoryview(data)
+        written = 0
+        while written < len(view):
+            written += os.write(fd, view[written:])
+        os.fsync(fd)
+        os.close(fd)
+        fd = -1
+        os.replace(str(tmp_path), str(target))
+        _fsync_dir(parent)
+    finally:
+        if fd >= 0:
+            try:
+                os.close(fd)
+            except OSError:
+                pass
+        if tmp_path.exists():
+            try:
+                tmp_path.unlink()
+            except OSError:
+                pass
+
+
+class ReplayStats:
+    def __init__(self, processed: int, acked: int, failed: int, skipped_acked: int):
+        self.processed = processed
+        self.acked = acked
+        self.failed = failed
+        self.skipped_acked = skipped_acked
+
+    def __repr__(self) -> str:
+        return f"ReplayStats(processed={self.processed}, acked={self.acked}, failed={self.failed}, skipped_acked={self.skipped_acked})"
+
+
+class DurableJsonlOutbox:
+    """Robust append-only JSONL outbox (O_NOFOLLOW, flock, atomic compaction, replay)."""
+
+    def __init__(self, root_dir: Path, *, max_line_bytes: int = 262_144, max_attempts: int = 5) -> None:
+        self.root_dir = Path(root_dir)
+        self.max_line_bytes = max_line_bytes
+        self.max_attempts = max_attempts
+        self.root_dir.mkdir(mode=0o700, parents=True, exist_ok=True)
+        os.chmod(self.root_dir, 0o700)
+        self.ledger_path = self.root_dir / "outbox.jsonl"
+        self.lock_path = self.root_dir / "outbox.lock"
+        self.quarantine_path = self.root_dir / "quarantine.jsonl"
+        for p in (self.ledger_path, self.lock_path, self.quarantine_path):
+            if p.is_symlink():
+                raise OutboxError(f"Refusing symlink target: {p}")
+            if not p.exists():
+                fd = _open_no_symlink(p, os.O_CREAT | os.O_WRONLY, 0o600)
+                os.close(fd)
+            os.chmod(p, 0o600)
+
+    @contextmanager
+    def _locked(self) -> Iterator[int]:
+        fd = _open_no_symlink(self.lock_path, os.O_RDWR | os.O_CREAT, 0o600)
+        try:
+            fcntl.flock(fd, fcntl.LOCK_EX)
+            yield fd
+        finally:
+            try:
+                fcntl.flock(fd, fcntl.LOCK_UN)
+            finally:
+                os.close(fd)
+
+    def _load_state_unlocked(self) -> tuple[dict[str, dict[str, Any]], int, list[dict[str, Any]]]:
+        records: dict[str, dict[str, Any]] = {}
+        quarantined: list[dict[str, Any]] = []
+        max_seq = 0
+        raw_bytes = self.ledger_path.read_bytes()
+        for idx, line in enumerate(raw_bytes.splitlines(), start=1):
+            if not line.strip():
+                continue
+            if len(line) > self.max_line_bytes:
+                quarantined.append({"line": idx, "reason": "MAX_LINE_BYTES", "bytes": len(line)})
+                continue
+            try:
+                obj = json.loads(line.decode("utf-8"))
+                key = obj["idempotency_key"]
+                seq = int(obj["seq"])
+                payload_sha = obj["payload_sha256"]
+            except Exception as exc:
+                quarantined.append({"line": idx, "reason": "CORRUPT_RECORD", "error": str(exc)})
+                continue
+            if seq > max_seq:
+                max_seq = seq
+            existing = records.get(key)
+            if existing is not None and existing["payload_sha256"] != payload_sha:
+                quarantined.append({"line": idx, "reason": "PAYLOAD_CONFLICT", "idempotency_key": key})
+                continue
+            records[key] = obj
+        return records, max_seq, quarantined
+
+    def _append_record_unlocked(self, record: dict[str, Any]) -> None:
+        encoded = (json.dumps(record, sort_keys=True, separators=(",", ":"), ensure_ascii=False) + "\n").encode("utf-8")
+        if len(encoded) > self.max_line_bytes:
+            raise OutboxLimitError(f"Record exceeds max_line_bytes ({len(encoded)} > {self.max_line_bytes})")
+        fd = _open_no_symlink(self.ledger_path, os.O_WRONLY | os.O_APPEND, 0o600)
+        try:
+            view = memoryview(encoded)
+            written = 0
+            while written < len(view):
+                written += os.write(fd, view[written:])
+            os.fsync(fd)
+        finally:
+            os.close(fd)
+        _fsync_dir(self.root_dir)
+
+    def _append_quarantine_unlocked(self, entry: dict[str, Any]) -> None:
+        entry = {**entry, "recorded_at": _utc_now()}
+        encoded = (json.dumps(entry, sort_keys=True, separators=(",", ":"), ensure_ascii=False) + "\n").encode("utf-8")
+        fd = _open_no_symlink(self.quarantine_path, os.O_WRONLY | os.O_APPEND, 0o600)
+        try:
+            os.write(fd, encoded)
+            os.fsync(fd)
+        finally:
+            os.close(fd)
+
+    def enqueue(self, idempotency_key: str, payload: dict[str, Any]) -> dict[str, Any]:
+        payload_sha = _canonical_sha256(payload)
+        with self._locked():
+            records, max_seq, _ = self._load_state_unlocked()
+            existing = records.get(idempotency_key)
+            if existing is not None:
+                if existing["payload_sha256"] == payload_sha:
+                    return existing
+                self._append_quarantine_unlocked({
+                    "reason": "IDEMPOTENCY_CONFLICT",
+                    "idempotency_key": idempotency_key,
+                    "expected_sha256": existing["payload_sha256"],
+                    "actual_sha256": payload_sha,
+                })
+                raise OutboxConflictError(f"Conflicting payload for idempotency_key={idempotency_key}")
+            now = _utc_now()
+            record = {
+                "seq": max_seq + 1,
+                "idempotency_key": idempotency_key,
+                "state": "PENDING",
+                "attempts": 0,
+                "payload_sha256": payload_sha,
+                "payload": payload,
+                "created_at": now,
+                "updated_at": now,
+            }
+            self._append_record_unlocked(record)
+            return record
+
+    def ack(self, idempotency_key: str) -> dict[str, Any]:
+        with self._locked():
+            records, _, _ = self._load_state_unlocked()
+            current = records.get(idempotency_key)
+            if current is None:
+                raise KeyError(f"Unknown idempotency_key={idempotency_key}")
+            if current["state"] == "ACKED":
+                return current
+            updated = {**current, "state": "ACKED", "updated_at": _utc_now()}
+            self._append_record_unlocked(updated)
+            return updated
+
+    def compact(self, *, drop_acked: bool = True) -> dict[str, int]:
+        with self._locked():
+            records, _, quarantined = self._load_state_unlocked()
+            kept = [rec for rec in records.values() if not (drop_acked and rec["state"] == "ACKED")]
+            kept.sort(key=lambda r: (r["idempotency_key"], int(r["seq"])))
+            lines = [json.dumps(rec, sort_keys=True, separators=(",", ":"), ensure_ascii=False) + "\n" for rec in kept]
+            _atomic_write_bytes(self.ledger_path, "".join(lines).encode("utf-8"), mode=0o600)
+            for q in quarantined:
+                self._append_quarantine_unlocked(q)
+            return {"kept": len(kept), "quarantined": len(quarantined)}
+
+    def replay_pending(self, handler: Callable[[dict[str, Any]], bool], *, limit: int | None = None) -> ReplayStats:
+        with self._locked():
+            records, _, _ = self._load_state_unlocked()
+            ordered = sorted(records.values(), key=lambda r: (r["idempotency_key"], int(r["seq"])))
+            processed = acked = failed = skipped_acked = 0
+            for rec in ordered:
+                if rec["state"] == "ACKED":
+                    skipped_acked += 1
+                    continue
+                if rec["state"] == "DEAD":
+                    continue
+                if limit is not None and processed >= limit:
+                    break
+                processed += 1
+                attempts = int(rec["attempts"]) + 1
+                try:
+                    ok = bool(handler(dict(rec)))
+                except Exception:
+                    ok = False
+                now = _utc_now()
+                if ok:
+                    updated = {**rec, "attempts": attempts, "state": "ACKED", "updated_at": now}
+                    acked += 1
+                else:
+                    next_state = "DEAD" if attempts >= self.max_attempts else "PENDING"
+                    updated = {**rec, "attempts": attempts, "state": next_state, "updated_at": now}
+                    failed += 1
+                self._append_record_unlocked(updated)
+            return ReplayStats(processed=processed, acked=acked, failed=failed, skipped_acked=skipped_acked)
+
+    def pending_keys(self) -> list[str]:
+        with self._locked():
+            records, _, _ = self._load_state_unlocked()
+            ordered = sorted(records.values(), key=lambda r: (r["idempotency_key"], int(r["seq"])))
+            return [r["idempotency_key"] for r in ordered if r["state"] == "PENDING"]
