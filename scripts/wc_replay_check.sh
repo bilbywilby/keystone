@@ -10,3 +10,12 @@ cd "$REPO_ROOT"
 PYTHONPATH="${REPO_ROOT}:${REPO_ROOT}/Health/src${PYTHONPATH:+:$PYTHONPATH}"
 export PYTHONPATH
 python3 -m unittest wildcards.tests.test_wc_scaffold wildcards.tests.test_wc_api wildcards.tests.test_m3_wildcards wildcards.tests.test_new_10_wildcards -v
+TMP="${TMPDIR:-/tmp}/wc_api_smoke.$$.json"
+echo '{"value":"12.34"}' | sh scripts/wc_api.sh --action to_cents >"$TMP"
+TMP="$TMP" python3 - <<'PY2'
+import json, os
+d=json.load(open(os.environ['TMP']))
+assert d['result']['cents']==1234
+print('wc_api smoke ok')
+PY2
+rm -f "$TMP"
