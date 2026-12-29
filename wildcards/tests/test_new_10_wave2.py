@@ -133,6 +133,21 @@ class New10Wave2Tests(unittest.TestCase):
         self.assertEqual(out2['kept_count'], 5)
         self.assertEqual(out2['suppressed_count'], 1)
 
+    def test_dispute_letter_compose_fail_closed(self):
+        lines = [
+            '{"term_id":"VOB-1","claim_id":"CLM-1","status":"VERIFIED","amount_cents":15000,"citation":"45 CFR 149.110"}',
+            '{"term_id":"VOB-2","claim_id":"CLM-1","status":"UNVERIFIED_CONTRACT_TERM","amount_cents":8000,"citation":""}'
+        ]
+        out = dispatch('dispute_letter_compose', {'claim_id':'CLM-1','billed_cents':50000,'lines':lines})['result']
+        self.assertTrue(out['blocked'])
+        self.assertIsNone(out['final_demand_cents'])
+        self.assertIn('WITHHELD', out['letter_text'])
+        ok = dispatch('dispute_letter_compose', {'claim_id':'CLM-2','billed_cents':42000,'lines':['{"term_id":"VOB-1","claim_id":"CLM-2","status":"VERIFIED","amount_cents":12000,"citation":"40 P.S. 991"}']})['result']
+        self.assertFalse(ok['blocked'])
+        self.assertEqual(ok['final_demand_cents'], 30000)
+        with self.assertRaises(TypeError):
+            dispatch('dispute_letter_compose', {'claim_id':'CLM-3','billed_cents':100,'lines':['{"term_id":"VOB-1","status":"VERIFIED","amount_cents":12.5,"citation":"x"}']})
+
 
 if __name__ == '__main__':
     unittest.main()

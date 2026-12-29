@@ -244,4 +244,8 @@ ACTION_METADATA: Dict[str, Dict[str, Dict[str, Any]]] = {
         "en": {"label":"HMAC Scrub","summary":"Pseudonymizes identifiers with HMAC-SHA256 or suppresses small cohorts.","talkback":"HMAC Scrub. Pseudonymizes identifiers with HMAC SHA 256 or suppresses small cohorts.","category":"validation","statute_refs":["HIPAA Privacy Rule"],"requires_cents":False,"unverified_term_policy":"not_applicable"},
         "es": {"label":"Limpieza HMAC","summary":"Seudonimiza identificadores con HMAC-SHA256 o suprime cohortes pequeñas.","talkback":"Limpieza HMAC. Seudonimiza identificadores con HMAC SHA 256 o suprime cohortes pequeñas.","category":"validation","statute_refs":["HIPAA Privacy Rule"],"requires_cents":False,"unverified_term_policy":"not_applicable"},
     },
+    "dispute_letter_compose": {
+        "en": {"label":"Dispute Letter Compose","summary":"Fail-closed JSONL VoB composer; withholds final demand when unverified terms exist.","talkback":"Dispute Letter Compose. Fail-closed JSONL VoB composer; withholds final demand when unverified terms exist.","category":"audit","statute_refs":["45 C.F.R. Part 149"],"requires_cents":True,"unverified_term_policy":"reject"},
+        "es": {"label":"Componer carta de disputa","summary":"Compositor JSONL VoB fail-closed; retiene demanda final si hay términos no verificados.","talkback":"Componer carta de disputa. Compositor JSONL VoB fail-closed; retiene demanda final si hay términos no verificados.","category":"audit","statute_refs":["45 C.F.R. Part 149"],"requires_cents":True,"unverified_term_policy":"reject"},
+    },
 }
