@@ -311,6 +311,8 @@ def validate_selective_disclosure_bundle(
             ref_obj = _require_dict(ref, rpath)
             _require_exact_keys(ref_obj, {"leaf_index", "leaf_hash", "tombstone_ref"}, set(), rpath)
             r_idx_val = _require_strict_int(ref_obj["leaf_index"], f"{rpath}.leaf_index", min_value=0)
+            if r_idx_val >= tree_size:
+                raise BundleValidationError(f"{rpath}.leaf_index out of range")
             r_hash = _require_hex32(ref_obj["leaf_hash"], f"{rpath}.leaf_hash")
             tombstone = ref_obj["tombstone_ref"]
             if not isinstance(tombstone, str) or not tombstone.strip():
