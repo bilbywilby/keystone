@@ -155,6 +155,91 @@
       "expect": {
         "passed": false
       }
+    },
+    {
+      "action": "fee_pack_impact",
+      "payload": {
+        "lines": [
+          {
+            "code": "99213",
+            "units": 2,
+            "billed_cents": 20000,
+            "allowed_cents": 19000,
+            "paid_cents": 15000
+          }
+        ],
+        "previous": [
+          {
+            "code": "99213",
+            "rate_cents": 9200
+          }
+        ],
+        "current": [
+          {
+            "code": "99213",
+            "rate_cents": 9500
+          }
+        ]
+      },
+      "expect": {
+        "total_delta_cents": 600
+      }
+    },
+    {
+      "action": "pattern_risk_alerts",
+      "payload": {
+        "records": [
+          {
+            "entity_hash": "e1",
+            "role": "provider",
+            "claim_id_hash": "c1",
+            "statutes": [
+              "X"
+            ],
+            "severity": "high"
+          },
+          {
+            "entity_hash": "e1",
+            "role": "provider",
+            "claim_id_hash": "c2",
+            "statutes": [
+              "X"
+            ],
+            "severity": "high"
+          }
+        ]
+      },
+      "expect": {
+        "alert_count": 1
+      }
+    },
+    {
+      "action": "appeal_language_lint",
+      "payload": {
+        "text": "Neutral dispute text.",
+        "rule_ids": [
+          "PA_SOL_4Y"
+        ],
+        "cohort_size": 10
+      },
+      "expect": {
+        "ok": true
+      }
+    },
+    {
+      "action": "evidence_audit_trail",
+      "payload": {
+        "mode": "append_checkpoint",
+        "entries": [
+          {
+            "event": "import"
+          }
+        ],
+        "prev_hash": "GENESIS"
+      },
+      "expect": {
+        "ok": true
+      }
     }
   ]
 }
