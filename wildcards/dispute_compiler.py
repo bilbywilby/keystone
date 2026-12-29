@@ -16,6 +16,15 @@ TEMPLATES = {
     ),
 }
 
+def expand_citations(citations: List[str], meanings: Dict[str, str]) -> List[str]:
+    """Expand known CARC/RARC codes to their curated meanings.
+
+    Unknown citations pass through unchanged (callers keep the explicit
+    UNVERIFIED markers for genuinely unverified citations).
+    """
+    return [meanings[c] if c in meanings else c for c in citations]
+
+
 def compile_packet(claim_id: str, citations: List[str], plan_term: str = "", lang: str = "en") -> Dict[str, str]:
     key = lang if lang in TEMPLATES else "en"
     verified_term = plan_term.strip() or "UNVERIFIED_CONTRACT_TERM"

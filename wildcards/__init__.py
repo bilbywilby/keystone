@@ -1,1 +1,1 @@
-"""Keystone Health 10 Wildcard Modules (stdlib-only)."""
+"""Keystone Health Wildcard Modules (stdlib-only)."""

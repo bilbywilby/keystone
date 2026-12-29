@@ -5,7 +5,7 @@ from __future__ import annotations
 import math
 import statistics
 from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
-from typing import Sequence
+from typing import Dict, List, Sequence
 
 
 def _to_decimal(value: float | int | str | Decimal, field: str = "value") -> Decimal:
@@ -104,3 +104,20 @@ def variance_band(values: Sequence[float | Decimal]) -> dict[str, object]:
         "warnings": warnings,
     }
     return band
+
+
+def cross_batch_drift(sets: List[List[float]]) -> Dict[str, object]:
+    """Compare robust statistics across re-ingested batches.
+
+    Returns {"sets": [signature per batch], "drifted": bool} where a batch
+    signature is (median, mad, iqr, p95) from variance_band.
+    """
+    sigs = []
+    for s in sets:
+        band = variance_band(s)
+        if band.get("status") != "OK":
+            sigs.append(None)
+        else:
+            sigs.append((band["median"], band["mad"], band["iqr"], band["p95"]))
+    drifted = any(sig != sigs[0] for sig in sigs[1:]) if len(sigs) > 1 else False
+    return {"sets": sigs, "drifted": drifted}

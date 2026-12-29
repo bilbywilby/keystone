@@ -2,7 +2,7 @@
 import hashlib
 import hmac
 import re
-from typing import Dict, Tuple
+from typing import Any, Dict, Tuple
 
 PII_PATTERNS = {
     "ssn": re.compile(r"\b\d{3}-\d{2}-\d{4}\b"),
@@ -14,6 +14,15 @@ def pseudonymize(value: str, salt: bytes, key_id: str = "k1") -> str:
     digest = hmac.new(salt, value.strip().encode("utf-8"), hashlib.sha256).hexdigest()[:16]
     return f"hmac:{key_id}:{digest}"
 
+def _redact_string(value: str, salt: bytes) -> Tuple[str, bool]:
+    out = value
+    quarantined = False
+    for label, pat in PII_PATTERNS.items():
+        if pat.search(out):
+            quarantined = True
+            out = pat.sub(lambda m: f"[REDACTED:{label}:{pseudonymize(m.group(0), salt)}]", out)
+    return out, quarantined
+
 def redact_record(record: Dict[str, str], salt: bytes) -> Tuple[Dict[str, str], bool]:
     quarantined = False
     clean: Dict[str, str] = {}
@@ -21,10 +30,37 @@ def redact_record(record: Dict[str, str], salt: bytes) -> Tuple[Dict[str, str], 
         if not isinstance(v, str):
             clean[k] = str(v)
             continue
-        out = v
-        for label, pat in PII_PATTERNS.items():
-            if pat.search(out):
-                quarantined = True
-                out = pat.sub(lambda m: f"[REDACTED:{label}:{pseudonymize(m.group(0), salt)}]", out)
+        out, q = _redact_string(v, salt)
+        quarantined = quarantined or q
         clean[k] = out
+    return clean, quarantined
+
+def redact_value(value: Any, salt: bytes) -> Tuple[Any, bool]:
+    """Recursively redact PII in dicts, lists, and strings.
+
+    Non-container values pass through unchanged. Returns (clean_value, quarantined).
+    """
+    if isinstance(value, str):
+        return _redact_string(value, salt)
+    if isinstance(value, dict):
+        clean: Dict[str, Any] = {}
+        quarantined = False
+        for k, v in value.items():
+            cv, q = redact_value(v, salt)
+            clean[k] = cv
+            quarantined = quarantined or q
+        return clean, quarantined
+    if isinstance(value, list):
+        clean_list: list = []
+        quarantined = False
+        for item in value:
+            cv, q = redact_value(item, salt)
+            clean_list.append(cv)
+            quarantined = quarantined or q
+        return clean_list, quarantined
+    return value, False
+
+def redact_record_nested(record: Dict[str, object], salt: bytes) -> Tuple[Dict[str, object], bool]:
+    """Redact a record that may contain nested billing dicts/lists."""
+    clean, quarantined = redact_value(record, salt)
     return clean, quarantined

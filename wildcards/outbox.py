@@ -8,6 +8,7 @@ class OfflineOutbox:
         self._seen: Dict[str, str] = {}
         self.entries: List[Dict[str, object]] = []
         self.conflicts: List[Dict[str, object]] = []
+        self.dead_letters: List[Dict[str, object]] = []
 
     def append(self, idempotency_key: str, payload: Dict[str, object]) -> bool:
         canonical = json.dumps(payload, sort_keys=True, separators=(",", ":"))
@@ -16,6 +17,12 @@ class OfflineOutbox:
             if self._seen[idempotency_key] != digest:
                 self.conflicts.append({
                     "idempotency_key": idempotency_key,
+                    "existing_sha256": self._seen[idempotency_key],
+                    "incoming_sha256": digest,
+                })
+                self.dead_letters.append({
+                    "idempotency_key": idempotency_key,
+                    "reason": "CONFLICT",
                     "existing_sha256": self._seen[idempotency_key],
                     "incoming_sha256": digest,
                 })

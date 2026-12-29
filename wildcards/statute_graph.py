@@ -6,7 +6,9 @@ current payer contracts, EOBs, and authoritative code lists before use.
 
 from __future__ import annotations
 
+import hashlib
 import json
+from datetime import date
 from pathlib import Path
 from typing import Any
 
@@ -178,3 +180,24 @@ def explain_denial(carc: str | None, rarc: str | None) -> dict[str, Any]:
         "review_required": True,
         "not_authoritative": True,
     }
+
+
+def to_ics(deadline_key: str, due_date: str) -> str:
+    """Render a one-event iCalendar (VEVENT) for a statutory deadline key."""
+    d = date.fromisoformat(due_date)
+    stamp = d.strftime("%Y%m%dT%H%M%SZ")
+    uid = hashlib.sha256(f"{deadline_key}|{due_date}".encode("utf-8")).hexdigest()
+    lines = [
+        "BEGIN:VCALENDAR",
+        "VERSION:2.0",
+        "PRODID:-//Keystone Health//wildcards//EN",
+        "BEGIN:VEVENT",
+        f"UID:{uid}",
+        f"SUMMARY:{deadline_key}",
+        f"DESCRIPTION:{deadline_key} appeal deadline",
+        f"DTSTART:{stamp}",
+        "DTEND:" + stamp,
+        "END:VEVENT",
+        "END:VCALENDAR",
+    ]
+    return "\r\n".join(lines) + "\r\n"
