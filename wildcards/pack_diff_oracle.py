@@ -31,10 +31,15 @@ def diff_packs(old_rows: List[Dict[str, Any]], new_rows: List[Dict[str, Any]], *
             delta = {}
             for f in amount_fields:
                 if f in a[k] or f in b[k]:
+                    av = a[k].get(f, "0")
+                    bv = b[k].get(f, "0")
+                    for label, val in (("old", av), ("new", bv)):
+                        if isinstance(val, (bool, float)):
+                            raise TypeError(f"{f} {label} must be int/str/Decimal cents, got {type(val).__name__}")
                     try:
-                        delta[f] = str(Decimal(str(b[k].get(f, "0"))) - Decimal(str(a[k].get(f, "0"))))
+                        delta[f] = str(Decimal(str(bv)) - Decimal(str(av)))
                     except Exception:
-                        delta[f] = {"old": a[k].get(f), "new": b[k].get(f)}
+                        delta[f] = {"old": av, "new": bv}
             changed.append({"key": k, "old": a[k], "new": b[k], "amount_delta": delta})
     payload = {"key_fields": key_fields, "amount_fields": amount_fields, "added": added, "removed": removed, "changed": changed}
     payload["digest"] = hashlib.sha256(json.dumps(payload, sort_keys=True, separators=(",", ":"), default=str).encode()).hexdigest()

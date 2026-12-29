@@ -13,6 +13,10 @@ class New10Wave2Tests(unittest.TestCase):
         self.assertEqual(out['summary']['added'], 1)
         self.assertEqual(out['summary']['removed'], 1)
         self.assertEqual(out['summary']['changed'], 1)
+        with self.assertRaises(TypeError):
+            dispatch('pack_diff_oracle', {'key_fields':['code'],'amount_fields':['rate_cents'],'old_rows':[{'code':'99213','rate_cents':10.5}],'new_rows':[{'code':'99213','rate_cents':11}]})
+        with self.assertRaises(TypeError):
+            dispatch('pack_diff_oracle', {'key_fields':['code'],'amount_fields':['rate_cents'],'old_rows':[{'code':'99213','rate_cents':True}],'new_rows':[{'code':'99213','rate_cents':11}]})
 
     def test_reconciliation_graph(self):
         out = dispatch('reconciliation_graph', {'lines':[{'line_id':'1','billed_cents':1000,'allowed_cents':800,'paid_cents':600,'patient_cents':400}]})['result']
@@ -22,6 +26,8 @@ class New10Wave2Tests(unittest.TestCase):
         self.assertTrue(any(i['code']=='CONSERVATION_MISMATCH' for i in out2['issues']))
         with self.assertRaises(TypeError):
             dispatch('reconciliation_graph', {'lines':[{'line_id':'1','billed_cents':10.5,'allowed_cents':8,'paid_cents':6,'patient_cents':4}]})
+        with self.assertRaises(TypeError):
+            dispatch('reconciliation_graph', {'lines':[{'line_id':'1','billed_cents':True,'allowed_cents':8,'paid_cents':6,'patient_cents':4}]})
 
     def test_tolling_scenario_matrix(self):
         out = dispatch('tolling_scenario_matrix', {'anchor_date':'2025-01-01','as_of':'2025-02-01','scenarios':[{'name':'base','window_days':30,'toll_days':0},{'name':'tolled','window_days':30,'toll_days':10}]})['result']
@@ -70,6 +76,10 @@ class New10Wave2Tests(unittest.TestCase):
         codes = {i['code'] for i in bad['issues']}
         self.assertIn('CPT_MISMATCH', codes)
         self.assertIn('EOB_BEFORE_SERVICE', codes)
+        with self.assertRaises(TypeError):
+            dispatch('contradiction_detector', {'lines':[{'line_id':'1','billed_cents':10.5,'allowed_cents':8,'paid_cents':6,'patient_cents':4}]})
+        with self.assertRaises(TypeError):
+            dispatch('contradiction_detector', {'lines':[{'line_id':'1','billed_cents':False,'allowed_cents':8,'paid_cents':6,'patient_cents':4}]})
 
     def test_proof_bundle(self):
         out = dispatch('proof_bundle', {'repo_root':'.','manifest_path':'MANIFEST.sha256','include_snapshot':False})['result']
