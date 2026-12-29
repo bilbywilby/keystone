@@ -59,7 +59,8 @@ def _verify_snapshot_metadata() -> None:
     code = (
         "import json;"
         "from wildcards.wildcard_contract_snapshot import build_contract_snapshot;"
-        "print(json.dumps(build_contract_snapshot('.')))"
+        "s1=build_contract_snapshot('.'); s2=build_contract_snapshot('.');"
+        "print(json.dumps({'s1':s1,'s2':s2}, sort_keys=True))"
     )
     proc = subprocess.run(
         [sys.executable, "-c", code],
@@ -71,23 +72,34 @@ def _verify_snapshot_metadata() -> None:
     )
     if proc.returncode != 0:
         raise AssertionError(f"snapshot builder failed (rc={proc.returncode}): stderr={proc.stderr!r}")
-    snap: Any = json.loads(proc.stdout)
+    payload: Any = json.loads(proc.stdout)
+    snap = payload["s1"]
+    snap2 = payload["s2"]
+    if json.dumps(snap, sort_keys=True) != json.dumps(snap2, sort_keys=True):
+        raise AssertionError("snapshot is non-deterministic across repeated builds")
     if not isinstance(snap, dict):
         raise AssertionError(f"snapshot output must be object, got {type(snap).__name__}")
     if snap.get("schema_version") != "1.1":
         raise AssertionError(f"expected schema_version '1.1', got {snap.get('schema_version')!r}")
-    if not isinstance(snap.get("action_count"), int) or snap["action_count"] < 0:
-        raise AssertionError(f"expected non-negative int action_count, got {snap.get('action_count')!r}")
-    if not isinstance(snap.get("default_fixture_paths"), list) or not snap["default_fixture_paths"]:
-        raise AssertionError(f"expected non-empty default_fixture_paths, got {snap.get('default_fixture_paths')!r}")
-    if not isinstance(snap.get("actions"), list) or "wildcard_contract_snapshot" not in snap["actions"]:
+    actions = snap.get("actions")
+    action_count = snap.get("action_count")
+    if not isinstance(actions, list) or "wildcard_contract_snapshot" not in actions:
         raise AssertionError("snapshot actions missing wildcard_contract_snapshot")
+    if not isinstance(action_count, int) or action_count != len(actions):
+        raise AssertionError(f"action_count mismatch: {action_count!r} != {len(actions) if isinstance(actions,list) else 'n/a'}")
+    fixtures = snap.get("default_fixture_paths")
+    if not isinstance(fixtures, list) or not fixtures:
+        raise AssertionError(f"missing default_fixture_paths: {fixtures!r}")
+    if any(not isinstance(x, str) or x.startswith('/') or x.startswith('\\') for x in fixtures):
+        raise AssertionError(f"default_fixture_paths must be relative strings: {fixtures!r}")
 
 
 def main() -> int:
     malformed_cases = [
         ("malformed_json_brace", "{bad json"),
         ("malformed_json_truncated", '{"a": 1'),
+        ("utf8_bom_invalid", "\ufeffnot-json"),
+        ("trailing_tokens", '{"ok": true} trailing_garbage'),
     ]
     for name, payload in malformed_cases:
         _assert_error_shape(_run_wc_api(payload), name, action="to_cents")
@@ -97,9 +109,14 @@ def main() -> int:
         ("non_dict_int", "42"),
         ("non_dict_str", '"hello"'),
         ("non_dict_null", "null"),
+        ("non_dict_true", "true"),
+        ("non_dict_false", "false"),
     ]
     for name, payload in non_dict_cases:
         _assert_error_shape(_run_wc_api(payload), name, action="to_cents")
+
+    # Empty/whitespace stdin becomes empty payload object; action still errors cleanly.
+    _assert_error_shape(_run_wc_api("   \n\t  "), "blank_stdin_empty_payload", action="to_cents")
 
     _verify_snapshot_metadata()
     print("wc_contract_check: ok")
