@@ -53,7 +53,7 @@ class TestLedgerAtomicFaults(unittest.TestCase):
             with mock.patch("wildcards.atomic_io.os.replace", side_effect=OSError("boom")):
                 with self.assertRaises(OSError):
                     append_chained_jsonl(ledger, [{"event": "b"}])
-            leftovers = [p for p in Path(td).iterdir() if p.name != "ledger.jsonl"]
+            leftovers = [p for p in Path(td).iterdir() if p.name not in ("ledger.jsonl", "ledger.jsonl.lock")]
             self.assertEqual(leftovers, [])
 
 

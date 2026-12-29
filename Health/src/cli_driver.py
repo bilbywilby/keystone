@@ -157,6 +157,7 @@ def audit_claim_file(
             from wildcards.claim_audit import safe_audit_claim
             from wildcards.hash_chain import append_chained_jsonl
             from wildcards.batch_intake import normalize_batch
+            from wildcards.provenance_gate import verified_mode_violations
             raw_bytes = read_bounded(claim_path)
             norm = normalize_batch(raw_bytes, batch_format=batch_format, max_records=max_records)
             items = norm["items"]
@@ -172,8 +173,9 @@ def audit_claim_file(
                     return 2
                 claim = sanitize_payload(raw_obj)
                 result = safe_audit_claim(claim)
-                if verified_mode and "UNVERIFIED" in json.dumps(result, sort_keys=True, ensure_ascii=False):
-                    envelope = {"ok": False, "reason_code": "UNVERIFIED_PROVENANCE", "reason": "verified mode refuses UNVERIFIED provenance/placeholders", "audit_envelope": result}
+                prov_violations = verified_mode_violations(result) if verified_mode else []
+                if prov_violations:
+                    envelope = {"ok": False, "reason_code": "UNVERIFIED_PROVENANCE", "reason": "verified mode refuses UNVERIFIED provenance/placeholders", "provenance_violations": prov_violations, "audit_envelope": result}
                     print(json.dumps(envelope, sort_keys=True, ensure_ascii=False))
                     return 3
                 envelope = {"ok": True, "audit_envelope": result}

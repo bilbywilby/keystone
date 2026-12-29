@@ -4,13 +4,29 @@ Fail-closed. No partial records. Quarantine is append-only JSONL.
 """
 from __future__ import annotations
 
+import fcntl
 import hashlib
 import json
+import os
+from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Dict, Tuple
+from typing import Any, Dict, Iterator, Tuple
 
 from .atomic_io import atomic_write_text
+
+
+@contextmanager
+def _locked(lock_path: Path) -> Iterator[None]:
+    fd = os.open(str(lock_path), os.O_CREAT | os.O_RDWR, 0o600)
+    try:
+        fcntl.flock(fd, fcntl.LOCK_EX)
+        yield
+    finally:
+        try:
+            fcntl.flock(fd, fcntl.LOCK_UN)
+        finally:
+            os.close(fd)
 
 __all__ = [
     "MAX_PAYLOAD_BYTES",
@@ -139,11 +155,23 @@ def quarantine_record(
         "sha256": hashlib.sha256(raw_bytes).hexdigest(),
     }
     path = Path(quarantine_path)
-    if path.is_symlink():
+    lock_path = Path(str(path) + ".lock")
+    if path.is_symlink() or lock_path.is_symlink():
         raise OSError(f"refusing to write symlink quarantine target: {path}")
     path.parent.mkdir(parents=True, exist_ok=True)
-    existing = path.read_text(encoding="utf-8") if path.exists() else ""
-    line = json.dumps(rec, sort_keys=True, separators=(",", ":"), ensure_ascii=False) + "\n"
-    # atomic whole-file rewrite keeps it simple and safe for small quarantine logs
-    atomic_write_text(path, existing + line, mode=0o600)
+    with _locked(lock_path):
+        existing = path.read_text(encoding="utf-8") if path.exists() else ""
+        # clock anomaly metadata (best-effort, fail-safe: never drops record)
+        if existing.strip():
+            try:
+                last = json.loads(existing.splitlines()[-1])
+                prev_ts = last.get("received_at")
+                if isinstance(prev_ts, str) and prev_ts > ts:
+                    rec["clock_anomaly"] = "BACKWARD_SKEW"
+                    rec["prev_received_at"] = prev_ts
+            except Exception:
+                rec["clock_anomaly"] = "PREV_PARSE_ERROR"
+        line = json.dumps(rec, sort_keys=True, separators=(",", ":"), ensure_ascii=False) + "\n"
+        # atomic whole-file rewrite keeps it simple and safe for small quarantine logs
+        atomic_write_text(path, existing + line, mode=0o600)
     return rec

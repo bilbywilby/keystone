@@ -9,11 +9,14 @@ Use evidence_chain/bundle_chain for keyed authenticity.
 """
 from __future__ import annotations
 
+import fcntl
 import hashlib
 import hmac
 import json
+import os
+from contextlib import contextmanager
 from pathlib import Path
-from typing import Any, Dict, Iterable, List, Tuple
+from typing import Any, Dict, Iterable, Iterator, List, Tuple
 
 from .atomic_io import atomic_write_text
 
@@ -49,6 +52,19 @@ def compute_chained_hash(prev_hash: str, entry: Dict[str, Any]) -> str:
     return hashlib.sha256(f"{prev_hash}:{body_hash}".encode("utf-8")).hexdigest()
 
 
+@contextmanager
+def _locked(lock_path: Path) -> Iterator[None]:
+    fd = os.open(str(lock_path), os.O_CREAT | os.O_RDWR, 0o600)
+    try:
+        fcntl.flock(fd, fcntl.LOCK_EX)
+        yield
+    finally:
+        try:
+            fcntl.flock(fd, fcntl.LOCK_UN)
+        finally:
+            os.close(fd)
+
+
 def append_chained_jsonl(path: Path, entries: Iterable[Dict[str, Any]], *, mode: int = 0o600) -> List[Dict[str, Any]]:
     """Append hash-chained JSONL records atomically; returns chained records.
 
@@ -56,34 +72,36 @@ def append_chained_jsonl(path: Path, entries: Iterable[Dict[str, Any]], *, mode:
     malformed existing tail record.
     """
     target = Path(path)
-    if target.is_symlink():
+    lock_path = Path(str(target) + ".lock")
+    if target.is_symlink() or lock_path.is_symlink():
         raise OSError(f"refusing to append to symlink target: {target}")
-    prev_hash = GENESIS_HASH
-    existing = ""
-    if target.exists():
-        existing = target.read_text(encoding="utf-8")
-        lines = existing.splitlines()
-        if lines:
-            last = json.loads(lines[-1])
-            if not isinstance(last, dict) or "entry_hash" not in last:
-                raise ValueError("existing ledger tail is missing entry_hash")
-            prev_hash = str(last["entry_hash"])
+    with _locked(lock_path):
+        prev_hash = GENESIS_HASH
+        existing = ""
+        if target.exists():
+            existing = target.read_text(encoding="utf-8")
+            lines = existing.splitlines()
+            if lines:
+                last = json.loads(lines[-1])
+                if not isinstance(last, dict) or "entry_hash" not in last:
+                    raise ValueError("existing ledger tail is missing entry_hash")
+                prev_hash = str(last["entry_hash"])
 
-    chained: List[Dict[str, Any]] = []
-    new_lines: List[str] = []
-    for entry in entries:
-        if not isinstance(entry, dict):
-            raise ValueError(f"entry must be a dict, got {type(entry)!r}")
-        record = dict(entry)
-        record["prev_hash"] = prev_hash
-        record["entry_hash"] = compute_chained_hash(prev_hash, record)
-        chained.append(record)
-        new_lines.append(json.dumps(record, sort_keys=True, separators=(",", ":"), ensure_ascii=False))
-        prev_hash = record["entry_hash"]
+        chained: List[Dict[str, Any]] = []
+        new_lines: List[str] = []
+        for entry in entries:
+            if not isinstance(entry, dict):
+                raise ValueError(f"entry must be a dict, got {type(entry)!r}")
+            record = dict(entry)
+            record["prev_hash"] = prev_hash
+            record["entry_hash"] = compute_chained_hash(prev_hash, record)
+            chained.append(record)
+            new_lines.append(json.dumps(record, sort_keys=True, separators=(",", ":"), ensure_ascii=False))
+            prev_hash = record["entry_hash"]
 
-    combined = existing + "".join(line + "\n" for line in new_lines)
-    atomic_write_text(target, combined, mode=mode)
-    return chained
+        combined = existing + "".join(line + "\n" for line in new_lines)
+        atomic_write_text(target, combined, mode=mode)
+        return chained
 
 
 def verify_chain_lines(lines: Iterable[str]) -> Tuple[bool, str, str]:

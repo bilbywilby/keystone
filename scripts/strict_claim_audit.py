@@ -18,6 +18,7 @@ if str(ROOT) not in sys.path:
 from wildcards.claim_audit import safe_audit_claim  # noqa: E402
 from wildcards.hash_chain import append_chained_jsonl  # noqa: E402
 from wildcards.intake_bounds import quarantine_record, read_bounded, sanitize_payload, validate_claim_schema  # noqa: E402
+from wildcards.provenance_gate import verified_mode_violations  # noqa: E402
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -60,9 +61,9 @@ def main(argv: list[str] | None = None) -> int:
 
     # Verified-mode provenance gate (fail closed).
     if args.verified_mode:
-        blob = json.dumps(report, sort_keys=True, ensure_ascii=False)
-        if "UNVERIFIED" in blob:
-            envelope = {"schema_version":"1.0","ok":False,"flags":["UNVERIFIED_PROVENANCE"],"error":"verified mode refuses UNVERIFIED provenance/placeholders","audit_envelope":report}
+        prov_violations = verified_mode_violations(report)
+        if prov_violations:
+            envelope = {"schema_version":"1.0","ok":False,"flags":["UNVERIFIED_PROVENANCE"],"error":"verified mode refuses UNVERIFIED provenance/placeholders","provenance_violations":prov_violations,"audit_envelope":report}
             print(json.dumps(envelope, sort_keys=True, ensure_ascii=False))
             return 3
 
