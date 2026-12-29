@@ -27,7 +27,22 @@ def benchmark_bill_lines(lines: List[Dict[str, Any]], *, threshold_pct: int = 10
             issues.append({"code":"INVALID_LINE","index":i}); continue
         lid = str(line.get("line_id") or f"line_{i+1}")
         billed = _as_cents(line.get("billed_cents", 0), "billed_cents")
-        benchmark = _as_cents(line.get("benchmark_cents", 0), "benchmark_cents")
+        # Dual-ceiling support: if posted_cash_cents/fmv_cents provided, use min as effective benchmark.
+        posted = line.get("posted_cash_cents")
+        fmv = line.get("fmv_cents")
+        if posted is not None or fmv is not None:
+            candidates = []
+            if posted is not None:
+                candidates.append(("posted_cash", _as_cents(posted, "posted_cash_cents")))
+            if fmv is not None:
+                candidates.append(("fmv", _as_cents(fmv, "fmv_cents")))
+            # if benchmark_cents also provided, include it
+            if line.get("benchmark_cents") is not None:
+                candidates.append(("benchmark", _as_cents(line.get("benchmark_cents", 0), "benchmark_cents")))
+            basis, benchmark = min(candidates, key=lambda x: x[1]) if candidates else ("benchmark", _as_cents(line.get("benchmark_cents", 0), "benchmark_cents"))
+        else:
+            benchmark = _as_cents(line.get("benchmark_cents", 0), "benchmark_cents")
+            basis = "benchmark"
         total_billed += billed
         total_benchmark += benchmark
         # over threshold: billed > benchmark * (100+threshold_pct)/100
@@ -42,6 +57,7 @@ def benchmark_bill_lines(lines: List[Dict[str, Any]], *, threshold_pct: int = 10
             "code": line.get("code"),
             "billed_cents": billed,
             "benchmark_cents": benchmark,
+            "benchmark_basis": basis,
             "delta_cents": delta,
             "overage_cents": overage,
             "over_threshold": over_threshold,

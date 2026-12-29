@@ -70,7 +70,7 @@ make wc-api ACTION=wc10_replay
 | `hmac_scrub` | Masks IDs with HMAC-SHA256 or removes small cohorts for privacy. |
 | `dispute_letter_compose` | Builds a bilingual dispute letter from JSONL VoB terms; withholds final demand if anything is unverified. |
 | `case_next_steps` | Plain-language EN/ES checklist of what to do next (informational, not legal advice). |
-| `direct_pay_benchmark` | Compares billed lines to posted/state benchmark prices; flags over-threshold lines (cents, fail-closed on missing source). |
+| `direct_pay_benchmark` | Compares billed lines to posted/state benchmark prices (supports dual ceiling: min of `posted_cash_cents`/`fmv_cents`/`benchmark_cents`); flags over-threshold lines (cents, fail-closed on missing source). |
 | `direct_pay_dispute_draft` | Benchmark audit + fail-closed dispute-letter skeleton + next steps (informational). |
 
 ## Bridge actions (existing Keystone modules)

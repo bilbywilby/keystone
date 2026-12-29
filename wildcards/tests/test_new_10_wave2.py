@@ -190,6 +190,12 @@ class New10Wave2Tests(unittest.TestCase):
         self.assertEqual(len(out['dispute_letter_compose_skeleton']['lines']), 1)
         self.assertIn('next_steps', out)
 
+    def test_direct_pay_benchmark_dual_ceiling(self):
+        out = dispatch('direct_pay_benchmark', {'threshold_pct':10,'benchmark_source':'posted+fmv','benchmark_date':'2026-01-01','lines':[{'line_id':'1','billed_cents':15000,'posted_cash_cents':12000,'fmv_cents':10000}]})['result']
+        self.assertEqual(out['lines'][0]['benchmark_basis'], 'fmv')
+        self.assertEqual(out['lines'][0]['benchmark_cents'], 10000)
+        self.assertTrue(out['lines'][0]['over_threshold'])
+
 
 if __name__ == '__main__':
     unittest.main()
