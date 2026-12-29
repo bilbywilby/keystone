@@ -14,7 +14,7 @@ from .outpatient_cap import evaluate_outpatient_cap
 from .pii_guard import redact_record_nested
 from .rationale_guard import audit_rationale
 
-__all__ = ["audit_claim", "format_claim_audit"]
+__all__ = ["audit_claim", "safe_audit_claim", "format_claim_audit"]
 
 
 def _as_int(value: Any, field: str) -> int:
@@ -119,6 +119,24 @@ def audit_claim(claim: Dict[str, Any], *, salt: Optional[bytes] = None) -> Dict[
     }
     report["summary"] = format_claim_audit(report)
     return report
+
+
+def safe_audit_claim(claim: Any, *, salt: Optional[bytes] = None) -> Dict[str, Any]:
+    """Fail-closed wrapper: never raises; returns an error report on bad input."""
+    try:
+        return audit_claim(claim, salt=salt)
+    except Exception as exc:
+        claim_id = claim.get("claim_id") if isinstance(claim, dict) else None
+        return {
+            "schema_version": "1.0",
+            "claim_id": claim_id,
+            "ok": False,
+            "review_required": True,
+            "flags": ["INVALID_INPUT"],
+            "error": f"{type(exc).__name__}: {exc}",
+            "checks": {},
+            "summary": f"{claim_id or '(no claim_id)'}: FLAGGED [INVALID_INPUT] — review required.",
+        }
 
 
 def format_claim_audit(report: Dict[str, Any]) -> str:

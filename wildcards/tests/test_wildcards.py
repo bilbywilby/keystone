@@ -624,6 +624,27 @@ class TestWildcards(unittest.TestCase):
             self.assertFalse(ok)
             self.assertIn("prev_hash mismatch", reason)
 
+            # malformed tail fails closed on append
+            bad = Path(td) / "bad.jsonl"
+            bad.write_text('{"no_hash":true}\n', encoding="utf-8")
+            with self.assertRaises(ValueError):
+                hash_chain.append_chained_jsonl(bad, [{"x": 1}])
+            ok, reason = hash_chain.verify_chain_lines(["not json"])
+            self.assertFalse(ok)
+            self.assertIn("invalid json", reason)
+
+    def test_46_safe_audit_claim_fail_closed(self):
+        bad = claim_audit.safe_audit_claim("not-a-dict")
+        self.assertFalse(bad["ok"])
+        self.assertEqual(bad["flags"], ["INVALID_INPUT"])
+        self.assertIn("INVALID_INPUT", bad["summary"])
+        self.assertTrue(bad["review_required"])
+
+        bad2 = claim_audit.safe_audit_claim({"claim_id": "X", "allowed_amount": "NaN", "paid_amount": "0"})
+        self.assertFalse(bad2["ok"])
+        self.assertEqual(bad2["claim_id"], "X")
+        self.assertIn("INVALID_INPUT", bad2["flags"])
+
 
 if __name__ == "__main__":
     unittest.main()
