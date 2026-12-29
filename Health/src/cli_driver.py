@@ -139,6 +139,8 @@ def audit_claim_file(
     ledger_path: Path | None = None,
     quarantine_path: Path | None = None,
     verified_mode: bool = False,
+    batch_format: str = "auto",
+    max_records: int = 10000,
 ) -> int:
     """Audit a single claim JSON file and print the markdown report.
 
@@ -156,10 +158,11 @@ def audit_claim_file(
             from wildcards.hash_chain import append_chained_jsonl
             from wildcards.batch_intake import normalize_batch
             raw_bytes = read_bounded(claim_path)
-            items = normalize_batch(raw_bytes)
+            norm = normalize_batch(raw_bytes, batch_format=batch_format, max_records=max_records)
+            items = norm["items"]
             qpath = quarantine_path or (claim_path.parent / "quarantine.jsonl")
             # Single-object legacy behavior preserved
-            if len(items) == 1 and items[0].get("ok") and items[0].get("offset") == 0 and isinstance(items[0].get("claim"), dict):
+            if (not norm.get("batch")) and len(items) == 1 and items[0].get("ok") and isinstance(items[0].get("claim"), dict):
                 raw_obj = items[0]["claim"]
                 ok, reason = validate_claim_schema(raw_obj)
                 if not ok:
@@ -180,39 +183,46 @@ def audit_claim_file(
                 print(json.dumps(envelope, sort_keys=True, ensure_ascii=False))
                 return 0 if result.get("ok") else 2
 
-            # Batch/NDJSON mode
-            results = []
-            any_error = False
+            # Batch/NDJSON/legacy-wrapper mode
+            input_sha256 = __import__("hashlib").sha256(raw_bytes).hexdigest()
+            # batch-level hard fail (e.g. empty/unsupported top-level/invalid container)
+            if norm.get("error") and not any(i.get("ok") for i in items):
+                quarantine_record(qpath, reason_code=str(norm.get("error")), raw_bytes=raw_bytes)
+                envelope = {"ok": False, "mode": "strict_batch_audit", "total_records": len(items), "accepted_count": 0, "quarantined_count": len(items), "accepted": [], "quarantined": [{"record_index": i.get("index"), "source_locator": i.get("source_locator"), "raw_sha256": i.get("raw_sha256"), "reason_code": i.get("error")} for i in items], "input_sha256": input_sha256, "quarantine_path": str(qpath)}
+                print(json.dumps(envelope, sort_keys=True, ensure_ascii=False))
+                return 2
+
+            accepted = []
+            quarantined = []
             for item in items:
                 idx = item.get("index")
+                locator = item.get("source_locator")
                 if not item.get("ok"):
-                    any_error = True
-                    quarantine_record(qpath, reason_code=str(item.get("error") or "INVALID_INPUT"), raw_bytes=json.dumps(item, sort_keys=True, ensure_ascii=False).encode("utf-8"))
-                    results.append({"index": idx, "ok": False, "reason_code": item.get("error"), "raw_sha256": item.get("raw_sha256"), "offset": item.get("offset")})
+                    quarantine_record(qpath, reason_code=str(item.get("error") or "INVALID_INPUT"), raw_bytes=raw_bytes[:0] if item.get("error")=="RECORD_LIMIT_EXCEEDED" else json.dumps({"index":idx,"locator":locator,"error":item.get("error")}, sort_keys=True).encode("utf-8"))
+                    quarantined.append({"record_index": idx, "source_locator": locator, "raw_sha256": item.get("raw_sha256"), "reason_code": item.get("error")})
                     continue
                 raw_obj = item["claim"]
                 ok, reason = validate_claim_schema(raw_obj)
                 if not ok:
-                    any_error = True
                     quarantine_record(qpath, reason_code="INVALID_SCHEMA", raw_bytes=json.dumps(raw_obj, sort_keys=True, ensure_ascii=False).encode("utf-8"))
-                    results.append({"index": idx, "ok": False, "reason_code": "INVALID_SCHEMA", "reason": reason, "raw_sha256": item.get("raw_sha256"), "offset": item.get("offset")})
+                    quarantined.append({"record_index": idx, "source_locator": locator, "raw_sha256": item.get("raw_sha256"), "reason_code": "INVALID_SCHEMA", "detail": reason})
                     continue
                 claim = sanitize_payload(raw_obj)
                 result = safe_audit_claim(claim)
                 if verified_mode and "UNVERIFIED" in json.dumps(result, sort_keys=True, ensure_ascii=False):
-                    any_error = True
-                    results.append({"index": idx, "ok": False, "reason_code": "UNVERIFIED_PROVENANCE", "audit_envelope": result, "raw_sha256": item.get("raw_sha256"), "offset": item.get("offset")})
+                    quarantined.append({"record_index": idx, "source_locator": locator, "raw_sha256": item.get("raw_sha256"), "reason_code": "UNVERIFIED_PROVENANCE"})
+                    accepted.append({"record_index": idx, "source_locator": locator, "raw_sha256": item.get("raw_sha256"), "audit_envelope": result, "accepted": False})
                     continue
-                if ledger_path is not None:
-                    append_chained_jsonl(ledger_path, [{"event": "strict_claim_audit", "source": str(claim_path), "index": idx, "audit": result}])
-                if not result.get("ok"):
-                    any_error = True
-                results.append({"index": idx, "ok": result.get("ok"), "audit_envelope": result, "raw_sha256": item.get("raw_sha256"), "offset": item.get("offset")})
-            envelope = {"ok": not any_error, "batch": True, "count": len(results), "results": results, "quarantine_path": str(qpath)}
+                accepted.append({"record_index": idx, "source_locator": locator, "raw_sha256": item.get("raw_sha256"), "audit_envelope": result, "accepted": True})
+            # append valid accepted envelopes only
+            valid_envelopes = [a["audit_envelope"] for a in accepted if a.get("accepted")]
+            if ledger_path is not None and valid_envelopes:
+                append_chained_jsonl(ledger_path, [{"event":"strict_claim_audit","source":str(claim_path),"record_index":a["record_index"],"audit":a["audit_envelope"]} for a in accepted if a.get("accepted")])
+            envelope = {"ok": len(quarantined) == 0 and len(accepted) > 0, "mode": "strict_batch_audit", "total_records": len(items), "accepted_count": len([a for a in accepted if a.get("accepted")]), "quarantined_count": len(quarantined), "accepted": accepted, "quarantined": quarantined, "input_sha256": input_sha256, "quarantine_path": str(qpath)}
             if ledger_path is not None:
                 envelope["ledger_path"] = str(ledger_path)
             print(json.dumps(envelope, sort_keys=True, ensure_ascii=False))
-            return 0 if not any_error else 2
+            return 0 if (len(quarantined) == 0 and len(accepted) > 0) else 2
         except Exception as exc:
             envelope = {"ok": False, "reason_code": "STRICT_AUDIT_ERROR", "reason": str(exc)}
             print(json.dumps(envelope, sort_keys=True, ensure_ascii=False))
@@ -495,6 +505,8 @@ def main(argv: List[str] | None = None) -> int:
     ledger_path: Path | None = None
     quarantine_path: Path | None = None
     verified_mode = False
+    batch_format = "auto"
+    max_records = 10000
 
     i = 0
     while i < len(argv):
@@ -513,6 +525,12 @@ def main(argv: List[str] | None = None) -> int:
         elif argv[i] == "--verified-mode":
             verified_mode = True
             i += 1
+        elif argv[i] == "--batch-format" and i + 1 < len(argv):
+            batch_format = argv[i + 1]
+            i += 2
+        elif argv[i] == "--max-records" and i + 1 < len(argv):
+            max_records = int(argv[i + 1])
+            i += 2
         else:
             target_path = argv[i]
             i += 1
@@ -549,6 +567,8 @@ def main(argv: List[str] | None = None) -> int:
             ledger_path=ledger_path,
             quarantine_path=quarantine_path,
             verified_mode=verified_mode,
+            batch_format=batch_format,
+            max_records=max_records,
         )
 
 
