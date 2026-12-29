@@ -131,11 +131,50 @@ def _ensure_single_claim(raw: Any) -> Dict[str, Any]:
     raise TypeError(f"Expected JSON object or array, got {type(raw).__name__}")
 
 
-def audit_claim_file(claim_path: Path, benchmark_path: Path | None = None) -> int:
+def audit_claim_file(
+    claim_path: Path,
+    benchmark_path: Path | None = None,
+    *,
+    strict_audit: bool = False,
+    ledger_path: Path | None = None,
+    quarantine_path: Path | None = None,
+) -> int:
     """Audit a single claim JSON file and print the markdown report.
 
     Returns 0 on success, 1 on error.
     """
+    # Additive strict-audit boundary: bounded/validated/sanitized envelope + optional ledger.
+    if strict_audit:
+        try:
+            # Ensure repo root is importable when running from Health/.
+            _repo_root = Path(__file__).resolve().parents[2]
+            if str(_repo_root) not in sys.path:
+                sys.path.insert(0, str(_repo_root))
+            from wildcards.intake_bounds import read_bounded, validate_claim_schema, sanitize_payload, quarantine_record
+            from wildcards.claim_audit import safe_audit_claim
+            from wildcards.hash_chain import append_chained_jsonl
+            raw_bytes = read_bounded(claim_path)
+            raw_obj = json.loads(raw_bytes.decode("utf-8"))
+            ok, reason = validate_claim_schema(raw_obj)
+            if not ok:
+                qpath = quarantine_path or (claim_path.parent / "quarantine.jsonl")
+                quarantine_record(qpath, reason_code="INVALID_SCHEMA", raw_bytes=raw_bytes)
+                envelope = {"ok": False, "reason_code": "INVALID_SCHEMA", "reason": reason, "quarantine_path": str(qpath)}
+                print(json.dumps(envelope, sort_keys=True, ensure_ascii=False))
+                return 2
+            claim = sanitize_payload(raw_obj)
+            result = safe_audit_claim(claim)
+            envelope = {"ok": True, "audit_envelope": result}
+            if ledger_path is not None:
+                append_chained_jsonl(ledger_path, [{"event": "strict_claim_audit", "source": str(claim_path), "audit": result}])
+                envelope["ledger_path"] = str(ledger_path)
+            print(json.dumps(envelope, sort_keys=True, ensure_ascii=False))
+            return 0 if result.get("ok") else 2
+        except Exception as exc:
+            envelope = {"ok": False, "reason_code": "STRICT_AUDIT_ERROR", "reason": str(exc)}
+            print(json.dumps(envelope, sort_keys=True, ensure_ascii=False))
+            return 1
+
     # Load claim
     try:
         raw = json.loads(claim_path.read_text(encoding="utf-8"))
@@ -409,20 +448,32 @@ def main(argv: List[str] | None = None) -> int:
     # Parse simple args: either a path or --bench <path> followed by a path
     custom_benchmark_path: Path | None = None
     target_path: str = ""
+    strict_audit = False
+    ledger_path: Path | None = None
+    quarantine_path: Path | None = None
 
     i = 0
     while i < len(argv):
         if argv[i] == "--benchmark" and i + 1 < len(argv):
             custom_benchmark_path = Path(argv[i + 1])
             i += 2
+        elif argv[i] == "--strict-audit":
+            strict_audit = True
+            i += 1
+        elif argv[i] == "--ledger-path" and i + 1 < len(argv):
+            ledger_path = Path(argv[i + 1])
+            i += 2
+        elif argv[i] == "--quarantine-path" and i + 1 < len(argv):
+            quarantine_path = Path(argv[i + 1])
+            i += 2
         else:
             target_path = argv[i]
             i += 1
-            break  # take the first non-benchmark arg as the target
+            # do not break; allow flags after target? keep simple
 
     if not target_path:
         print("Error: no target path specified.", file=sys.stderr)
-        print("Usage: python -m src.cli_driver <claim_json_path|directory_path> [--benchmark <bench_json_path>]")
+        print("Usage: python -m src.cli_driver <claim_json_path|directory_path> [--benchmark <bench_json_path>] [--strict-audit]")
         return 1
 
     target = Path(target_path)
@@ -434,14 +485,23 @@ def main(argv: List[str] | None = None) -> int:
     # For single-file mode, pass None so audit_claim_file uses defaults.
     # For directory mode, pass the loaded benchmark (or None for defaults).
     if target.is_dir():
+        if strict_audit:
+            print("Error: --strict-audit currently supports single claim files only.", file=sys.stderr)
+            return 1
         if custom_benchmark_path is not None:
             benchmark = load_benchmark(custom_benchmark_path)
         else:
             benchmark = load_benchmark()  # uses DEFAULT_BENCHMARK_PATH
         return audit_claims_directory(target, benchmark)
     else:
-        # Single file: always use default benchmark
-        return audit_claim_file(target, None)
+        # Single file: always use default benchmark unless strict audit mode requested
+        return audit_claim_file(
+            target,
+            None,
+            strict_audit=strict_audit,
+            ledger_path=ledger_path,
+            quarantine_path=quarantine_path,
+        )
 
 
 if __name__ == "__main__":
