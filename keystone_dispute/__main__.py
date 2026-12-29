@@ -22,6 +22,7 @@ from .ledger import (
     verify_chain,
     canon,
 )
+from .vendor_state import VendorTransitionError, validate_vendor_transition
 
 
 def _now_utc() -> str:
@@ -156,9 +157,54 @@ def cmd_verify(args: argparse.Namespace) -> int:
     return 0 if result["ok"] else 2
 
 
+
+def cmd_code_overlay(args: argparse.Namespace) -> int:
+    path = Path(args.ledger)
+    events = read_jsonl(path) if path.exists() else []
+    prev = str(events[-1].get("event_hash")) if events else GENESIS
+    case_id = args.case_id or (events[-1].get("case_id") if events else "case_unknown")
+    subject = str(events[-1].get("subject_hmac_sha256") if events else "")
+    ev = {
+        "event_id": args.event_id or f"evt_overlay_{len(events)+1:04d}",
+        "ts_utc": _now_utc(),
+        "case_id": case_id,
+        "subject_hmac_sha256": subject,
+        "event_type": "CODE_OVERLAY",
+        "line_id": args.line_id,
+        "code_system": args.code_system,
+        "code": args.code,
+        "modifiers": [m.strip() for m in (args.modifiers or "").split(",") if m.strip()],
+        "overlay_reason": args.reason,
+        "citation": args.citation or "",
+    }
+    if args.sla_days is not None:
+        ev["sla_days"] = int(args.sla_days)
+    if args.hold_until:
+        ev["dispute_hold_until"] = args.hold_until
+    chained = chain_events([ev], prev_hash=prev)
+    append_jsonl(path, chained)
+    print(json.dumps({"ok": True, "event_type": "CODE_OVERLAY", "event_hash": chained[0]["event_hash"]}, sort_keys=True))
+    return 0
 def cmd_record_reply(args: argparse.Namespace) -> int:
     path = Path(args.ledger)
     events = read_jsonl(path) if path.exists() else []
+    proof_sha256 = args.proof_sha256
+    if args.proof_file:
+        proof_sha256 = __import__("hashlib").sha256(Path(args.proof_file).read_bytes()).hexdigest()
+    try:
+        tr = validate_vendor_transition(
+            events,
+            args.status,
+            line_id=args.line_id,
+            disposition=args.disposition,
+            settled_cents=args.settled_cents,
+            counter_offer_cents=args.counter_offer_cents,
+            proof_sha256=proof_sha256,
+            allow_reopen=args.allow_reopen,
+        )
+    except VendorTransitionError as e:
+        print(json.dumps({"ok": False, "error": {"type": "VendorTransitionError", "message": str(e)}}, sort_keys=True))
+        return 2
     prev = str(events[-1].get("event_hash")) if events else GENESIS
     case_id = args.case_id or (events[-1].get("case_id") if events else "case_unknown")
     subject = str(events[-1].get("subject_hmac_sha256") if events else "")
@@ -168,14 +214,22 @@ def cmd_record_reply(args: argparse.Namespace) -> int:
         "case_id": case_id,
         "subject_hmac_sha256": subject,
         "event_type": args.status,
+        "line_id": args.line_id,
+        "from_state": tr.from_state,
+        "to_state": tr.to_state,
+        "disposition": tr.disposition,
     }
-    if args.proof_file:
-        ev["proof_sha256"] = __import__('hashlib').sha256(Path(args.proof_file).read_bytes()).hexdigest()
+    if proof_sha256:
+        ev["proof_sha256"] = proof_sha256
     if args.note:
         ev["note"] = args.note
+    if args.counter_offer_cents is not None:
+        ev["counter_offer_cents"] = int(args.counter_offer_cents)
+    if args.settled_cents is not None:
+        ev["settled_cents"] = int(args.settled_cents)
     chained = chain_events([ev], prev_hash=prev)
     append_jsonl(path, chained)
-    print(json.dumps({"ok": True, "event_type": args.status, "event_hash": chained[0]["event_hash"]}, sort_keys=True))
+    print(json.dumps({"ok": True, "event_type": args.status, "event_hash": chained[0]["event_hash"], "from_state": tr.from_state, "to_state": tr.to_state}, sort_keys=True))
     return 0
 
 
@@ -229,9 +283,29 @@ def main(argv: list[str] | None = None) -> int:
     rec.add_argument("--case-id")
     rec.add_argument("--status", required=True, choices=["DISPUTE_SENT", "VENDOR_REPLY", "SETTLEMENT_CLOSED"])
     rec.add_argument("--proof-file")
+    rec.add_argument("--proof-sha256")
     rec.add_argument("--note")
     rec.add_argument("--event-id")
+    rec.add_argument("--line-id")
+    rec.add_argument("--disposition")
+    rec.add_argument("--counter-offer-cents", type=int)
+    rec.add_argument("--settled-cents", type=int)
+    rec.add_argument("--allow-reopen", action="store_true")
     rec.set_defaults(func=cmd_record_reply)
+
+    ov = sub.add_parser("code-overlay")
+    ov.add_argument("--ledger", required=True)
+    ov.add_argument("--case-id")
+    ov.add_argument("--line-id", required=True)
+    ov.add_argument("--code-system", default="CPT")
+    ov.add_argument("--code", required=True)
+    ov.add_argument("--modifiers", default="")
+    ov.add_argument("--reason", required=True)
+    ov.add_argument("--citation")
+    ov.add_argument("--sla-days", type=int)
+    ov.add_argument("--hold-until")
+    ov.add_argument("--event-id")
+    ov.set_defaults(func=cmd_code_overlay)
 
     summ = sub.add_parser("summary")
     summ.add_argument("--ledger", required=True)
