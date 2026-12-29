@@ -64,7 +64,10 @@ def validate_claim_schema(claim: Any, *, max_depth: int = MAX_NESTING_DEPTH) -> 
     """Validate minimal claim shape and typing. Returns (ok, reason)."""
     if not isinstance(claim, dict):
         return False, "claim must be a JSON object"
-    d = _depth(claim, 0)
+    try:
+        d = _depth(claim, 0)
+    except ValueError as exc:
+        return False, str(exc)
     if d > max_depth:
         return False, f"nesting depth {d} exceeds max {max_depth}"
     # explicit cent typing
