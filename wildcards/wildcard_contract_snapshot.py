@@ -15,10 +15,11 @@ DEFAULT_ACTIONS = [
     'packet_preflight','dispute_packet_build','pii_safe_export','deadline_evidence_binder','fee_pack_impact','ocr_handoff_queue','appeal_language_lint','pattern_risk_alerts','evidence_audit_trail','case_replay_pack',
     'fixture_rule_drift_matrix','preflight_policy','redaction_proof_verify','evidence_completeness_scorecard','oon_dispute_explainer','tolling_scenario_simulator','fee_pack_regression_guard','bilingual_appeal_pack','audit_trail_timeline_merge','wildcard_contract_snapshot'
 ]
+DEFAULT_FIXTURE_PATHS = ['wildcards/fixtures/wc_golden_vectors.json', 'wildcards/tests/fixtures/pa_nsa_vectors.json']
 
 def build_contract_snapshot(repo_root: Path, actions: List[str] | None = None, fixture_paths: List[str] | None = None) -> Dict[str, Any]:
     root = Path(repo_root)
-    fixture_paths = fixture_paths or ['wildcards/fixtures/wc_golden_vectors.json', 'wildcards/tests/fixtures/pa_nsa_vectors.json']
+    fixture_paths = fixture_paths or list(DEFAULT_FIXTURE_PATHS)
     actions = actions or DEFAULT_ACTIONS
     fixtures = []
     for rel in sorted(set(fixture_paths)):
