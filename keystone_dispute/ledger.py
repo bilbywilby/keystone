@@ -5,10 +5,16 @@ import hmac
 import json
 import os
 import tempfile
-from dataclasses import dataclass
+from contextlib import contextmanager
 from decimal import Decimal, ROUND_HALF_UP
 from pathlib import Path
-from typing import Any, Dict, Iterable, List, Optional, Tuple
+from typing import Any, Dict, Iterable, Iterator, List, Optional, Tuple
+
+try:
+    import fcntl
+except Exception:  # pragma: no cover
+    fcntl = None
+
 
 GENESIS = "GENESIS"
 
@@ -252,3 +258,57 @@ def verify_manifest_sha256(manifest_path: Path, base_dir: Path | None = None) ->
         if actual != digest:
             errors.append(f"manifest digest mismatch: {rel_path}")
     return (len(errors) == 0, errors)
+
+
+def append_chained_event(ledger_path: Path, event_without_hash: Dict[str, Any], *, verify_existing: bool = True) -> Dict[str, Any]:
+    """Append a new hash-chained event atomically without mutating prior lines."""
+    ledger_path = Path(ledger_path)
+    _refuse_symlink(ledger_path)
+    existing_lines: List[str] = []
+    prev_hash = GENESIS
+    if ledger_path.exists():
+        if verify_existing:
+            existing = read_jsonl(ledger_path)
+            ok, errors = verify_chain(existing)
+            if not ok:
+                raise ValueError("existing ledger chain invalid: " + "; ".join(errors))
+            if existing:
+                prev_hash = str(existing[-1].get("event_hash") or GENESIS)
+        with ledger_path.open("r", encoding="utf-8") as handle:
+            existing_lines = [ln.rstrip("\n") for ln in handle if ln.strip()]
+            if not verify_existing and existing_lines:
+                last = json.loads(existing_lines[-1])
+                prev_hash = str(last.get("event_hash") or GENESIS)
+    record = dict(event_without_hash)
+    record["prev_event_hash"] = prev_hash
+    record["event_hash"] = event_hash(record)
+    serialized = canon(record)
+    payload = ("\n".join([*existing_lines, serialized]) + "\n").encode("utf-8")
+    atomic_write_bytes(ledger_path, payload, mode=0o600)
+    return record
+
+
+@contextmanager
+def ledger_flock(ledger_path: Path) -> Iterator[None]:
+    if fcntl is None:
+        raise RuntimeError("fcntl not available for ledger locking")
+    ledger_path = Path(ledger_path)
+    _refuse_symlink(ledger_path)
+    lock_path = ledger_path.parent / f".{ledger_path.name}.lock"
+    _refuse_symlink(lock_path)
+    lock_path.parent.mkdir(parents=True, exist_ok=True)
+    fd = os.open(str(lock_path), os.O_CREAT | os.O_RDWR, 0o600)
+    try:
+        os.fchmod(fd, 0o600)
+        fcntl.flock(fd, fcntl.LOCK_EX)
+        try:
+            yield
+        finally:
+            fcntl.flock(fd, fcntl.LOCK_UN)
+    finally:
+        os.close(fd)
+
+
+def append_chained_event_locked(ledger_path: Path, event_without_hash: Dict[str, Any], *, verify_existing: bool = True) -> Dict[str, Any]:
+    with ledger_flock(ledger_path):
+        return append_chained_event(ledger_path, event_without_hash, verify_existing=verify_existing)
