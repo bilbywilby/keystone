@@ -5,15 +5,18 @@ from pathlib import Path
 
 from wildcards import (
     alert_aggregator,
+    atomic_io,
     bundle_attest,
     bundle_chain,
     claim_index,
     dispute_compiler,
     drift_sentinel,
     evidence_chain,
+    outlier_consensus,
     outbox,
     pii_guard,
     pricing_explain,
+    rationale_guard,
     repro_check,
     rule_pack_history,
     sol_clock_trap,
@@ -258,6 +261,129 @@ class TestWildcards(unittest.TestCase):
     def test_33_triage_priority_card_empty(self):
         card = triage_view.priority_card([])
         self.assertEqual(card["headline"], "No signals detected.")
+
+    def test_34_rationale_guard_dark_patterns(self):
+        vague = rationale_guard.audit_rationale({
+            "denial_reason": "OTHER",
+            "allowed_amount": "100.00",
+            "paid_amount": "0.00",
+            "denial_code": "CO-50",
+        })
+        self.assertFalse(vague["ok"])
+        self.assertIn("VAGUE_RATIONALE", vague["flags"])
+        self.assertEqual(vague["rationale_status"], "VAGUE_PLACEHOLDER")
+        self.assertNotIn("PA_ZERO_PAYMENT", vague["flags"])
+
+        missing = rationale_guard.audit_rationale({"denial_reason": " ", "allowed_amount": 0, "paid_amount": 0})
+        self.assertEqual(missing["flags"], ["MISSING_RATIONALE"])
+        short = rationale_guard.audit_rationale({"denial_reason": "nope", "allowed_amount": 0, "paid_amount": 0})
+        self.assertEqual(short["flags"], ["SHORT_RATIONALE"])
+
+        good = rationale_guard.audit_rationale({
+            "denial_reason": "Service not covered under plan exclusions.",
+            "allowed_amount": "250.00",
+            "paid_amount": "0.00",
+            "denial_code": "CO-50",
+        })
+        self.assertTrue(good["ok"])
+        self.assertEqual(good["flags"], [])
+
+        zero = rationale_guard.audit_rationale({
+            "denial_reason": "Missing prior authorization documentation",
+            "allowed_amount": "250.00",
+            "paid_amount": "0.00",
+            "denial_code": "   ",
+        })
+        self.assertIn("PA_ZERO_PAYMENT", zero["flags"])
+        self.assertFalse(zero["ok"])
+
+        with self.assertRaises(ValueError):
+            rationale_guard.audit_rationale({"allowed_amount": True, "paid_amount": 0})
+        with self.assertRaises(ValueError):
+            rationale_guard.audit_rationale({"allowed_amount": "-1", "paid_amount": 0})
+        with self.assertRaises(ValueError):
+            rationale_guard.audit_rationale("not-a-dict")
+
+    def test_35_outlier_consensus_requires_two_votes(self):
+        peers = ["100.00", "102.00", "104.00", "106.00", "108.00"]
+        normal = outlier_consensus.consensus_vote("105.00", peers)
+        self.assertFalse(normal["flagged"])
+        self.assertLess(normal["votes"], 2)
+
+        extreme = outlier_consensus.consensus_vote("9999.00", peers)
+        self.assertTrue(extreme["flagged"])
+        self.assertGreaterEqual(extreme["votes"], 2)
+
+        empty = outlier_consensus.consensus_vote("10", [])
+        self.assertFalse(empty["flagged"])
+        self.assertEqual(empty["votes"], 0)
+
+        flat = outlier_consensus.consensus_vote("5", ["5", "5", "5"])
+        self.assertFalse(flat["flagged"])
+        odd = outlier_consensus.consensus_vote("9", ["5", "5", "5"])
+        self.assertTrue(odd["flagged"])
+
+        batch = outlier_consensus.batch_consensus(["100.00", "102.00", "104.00", "106.00", "99999.00"])
+        self.assertEqual(batch["flagged_indices"], [4])
+        with self.assertRaises(ValueError):
+            outlier_consensus.consensus_vote("nan", [])
+
+    def test_36_atomic_io_canonical_and_mode(self):
+        import os
+        import stat
+        import tempfile
+        with tempfile.TemporaryDirectory() as td:
+            target = Path(td) / "nested" / "out.json"
+            atomic_io.atomic_write_json(target, {"b": 1, "a": [2, 3]})
+            self.assertEqual(target.read_text(encoding="utf-8"), '{"a":[2,3],"b":1}\n')
+            self.assertEqual(atomic_io.read_json(target), {"a": [2, 3], "b": 1})
+            mode = stat.S_IMODE(target.stat().st_mode)
+            self.assertEqual(mode, 0o600)
+            self.assertEqual([p.name for p in target.parent.iterdir()], ["out.json"])
+
+            atomic_io.atomic_write_text(target, "replaced\n", mode=0o640)
+            self.assertEqual(target.read_text(encoding="utf-8"), "replaced\n")
+            self.assertEqual(stat.S_IMODE(target.stat().st_mode), 0o640)
+
+            bad_target = Path(td) / "adir"
+            bad_target.mkdir()
+            with self.assertRaises(OSError):
+                atomic_io.atomic_write_text(bad_target, "x")
+            leftovers = [p.name for p in Path(td).iterdir() if p.name.endswith(".tmp")]
+            self.assertEqual(leftovers, [])
+
+    def test_37_pii_sensitive_field_pseudonymization(self):
+        record = {
+            "patient_name": "Jane Q Public",
+            "DOB": "1980-01-02",
+            "member_id": "MEM-998877",
+            "mrn": "MRN-4455",
+            "address": "123 Main St, Harrisburg PA",
+            "note": "routine follow-up",
+        }
+        clean, q = pii_guard.redact_record(record, b"salt-a")
+        self.assertTrue(q)
+        for key in ("patient_name", "DOB", "member_id", "mrn", "address"):
+            self.assertTrue(clean[key].startswith("hmac:k1:"), key)
+        self.assertNotIn("Jane", json.dumps(clean))
+        self.assertEqual(clean["note"], "routine follow-up")
+        again, _ = pii_guard.redact_record(record, b"salt-a")
+        self.assertEqual(clean, again)
+        other, _ = pii_guard.redact_record(record, b"salt-b")
+        self.assertNotEqual(clean["patient_name"], other["patient_name"])
+
+        nested, qn = pii_guard.redact_record_nested({"patient": {"member_id": "M-1", "items": [1, 2]}}, b"s")
+        self.assertTrue(qn)
+        self.assertTrue(nested["patient"]["member_id"].startswith("hmac:k1:"))
+        self.assertEqual(nested["patient"]["items"], [1, 2])
+        self.assertTrue(pii_guard.is_sensitive_key("Patient Name"))
+        self.assertFalse(pii_guard.is_sensitive_key("provider_name"))
+
+    def test_38_drift_sentinel_invalid_ranges(self):
+        with self.assertRaises(ValueError):
+            drift_sentinel.evaluate_rule_pack("1.0", "2026-06-01", "2026-01-01", date(2026, 7, 1))
+        with self.assertRaises(ValueError):
+            drift_sentinel.evaluate_rule_pack("1.0", "not-a-date", None, date(2026, 7, 1))
 
 
 if __name__ == "__main__":
