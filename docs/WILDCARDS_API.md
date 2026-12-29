@@ -76,6 +76,7 @@ make wc-api ACTION=wc10_replay
 | `counter_offer_matrix` | Deterministic offer ladder from billed/posted/median/benchmark cents (informational). |
 | `coding_overlay_check` | Local sanity checks for duplicate lines, missing codes, modifier-review hints (informational). |
 | `dispute_preflight_gate` | Fail-closed preflight combining benchmark provenance + disclosure checks before compile. |
+| `direct_pay_audit_pack` | One-call direct-pay audit: benchmark + coding sanity + preflight + next steps (informational). |
 
 ## Bridge actions (existing Keystone modules)
 `bridge_pii_redact`, `bridge_sol_clock`, `bridge_timeline`, `bridge_cost_variance`, `bridge_deadline_copilot`, `bridge_evidence_integrity`, `bridge_evidence_chain`.

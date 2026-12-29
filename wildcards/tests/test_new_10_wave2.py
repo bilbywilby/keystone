@@ -163,6 +163,12 @@ class New10Wave2Tests(unittest.TestCase):
         g = dispatch('dispute_preflight_gate', {'lines':[{'line_id':'1','billed_cents':15000,'benchmark_cents':10000}],'benchmark_source':'posted','benchmark_date':'2026-01-01','text':'ok','cohort_size':20,'min_k':11})['result']
         self.assertTrue(g['ready_to_compile'])
 
+    def test_direct_pay_audit_pack(self):
+        r = dispatch('direct_pay_audit_pack', {'claim_id':'C1','lines':[{'line_id':'1','code':'99213','date_of_service':'2026-01-01','units':1,'billed_cents':15000,'benchmark_cents':10000}],'benchmark_source':'posted','benchmark_date':'2026-01-01','text':'ok','cohort_size':20,'min_k':11,'lang':'en'})['result']
+        self.assertTrue(r['ok'])
+        self.assertIn('benchmark', r)
+        self.assertIn('coding_overlay', r)
+
     def test_dispute_letter_compose_statute_warning(self):
         lines = ['{"term_id":"VOB-1","claim_id":"CLM-7","status":"UNVERIFIED_CONTRACT_TERM","amount_cents":7500,"citation":""}']
         out = dispatch('dispute_letter_compose', {'claim_id':'CLM-7','billed_cents':30000,'lines':lines,'statute_window':{'statute_id':'PA_APPEAL_180D','effective_from':'2020-01-01','effective_to':None,'sol_days':180,'date_of_service':'2025-01-01','anchor_date':'2025-01-01','evaluation_date':'2026-12-29'}})['result']
