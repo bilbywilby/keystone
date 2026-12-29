@@ -26,6 +26,7 @@ from .wc08_vault_sync import build_hash_chain, verify_hash_chain
 from .wc09_gatekeeper import lint_report_text
 from .wc10_replay_harness import run_golden_replay
 from . import cost_variance, deadline_copilot, evidence_chain, evidence_integrity, pii_redaction_studio, sol_clock_trap, timeline_rail
+from . import appeal_language_lint, case_replay_pack, deadline_evidence_binder, evidence_audit_trail, fee_pack_impact, golden_drift_sentinel, ocr_handoff_queue, packet_preflight, pattern_risk_alerts, pii_safe_export
 
 
 def _as_date(value: object, field: str) -> date:
@@ -108,6 +109,39 @@ def dispatch(action: str, payload: Dict[str, Any] | None = None) -> Dict[str, An
         if p.get("mode") == "verify":
             return {"action": action, "result": {"ok": evidence_chain.verify_evidence_chain(dict(p.get("receipt") or {}), salt_b)}}
         return {"action": action, "result": evidence_chain.chain_evidence(list(p.get("items") or []), salt_b)}
+
+    # New integrated wildcard improvements
+    if action == "golden_drift_sentinel":
+        return {"action": action, "result": golden_drift_sentinel.evaluate_vectors(list(p.get("vectors") or []))}
+    if action == "packet_preflight":
+        return {"action": action, "result": packet_preflight.preflight_packet(p)}
+    if action == "pii_safe_export":
+        salt = p.get("salt", "")
+        salt_b = salt.encode("utf-8") if isinstance(salt, str) else bytes(salt)
+        return {"action": action, "result": pii_safe_export.build_safe_export(str(p.get("case_id_hash") or "case"), dict(p.get("record") or {}), salt_b, Path(str(p["out_dir"])))}
+    if action == "deadline_evidence_binder":
+        return {"action": action, "result": deadline_evidence_binder.bind_deadlines(str(p.get("claim_id_hash") or "UNKNOWN"), str(p.get("as_of") or ""), dict(p.get("anchors") or {}), evidence_present=list(p.get("evidence_present") or []), urgent_days=int(p.get("urgent_days", 30)))}
+    if action == "fee_pack_impact":
+        return {"action": action, "result": fee_pack_impact.compute_fee_pack_impact(list(p.get("lines") or []), list(p.get("previous") or []), list(p.get("current") or []))}
+    if action == "ocr_handoff_queue":
+        salt = p.get("salt", "")
+        salt_b = salt.encode("utf-8") if isinstance(salt, str) else bytes(salt)
+        return {"action": action, "result": ocr_handoff_queue.build_handoff_queue(list(p.get("items") or []), salt_b)}
+    if action == "appeal_language_lint":
+        return {"action": action, "result": appeal_language_lint.lint_appeal_text(str(p.get("text") or ""), rule_ids=list(p.get("rule_ids") or []), cohort_size=int(p.get("cohort_size", 5)))}
+    if action == "pattern_risk_alerts":
+        return {"action": action, "result": pattern_risk_alerts.build_risk_alerts(list(p.get("records") or []), min_flag_count=int(p.get("min_flag_count", 2)), min_high_severity=int(p.get("min_high_severity", 1)))}
+    if action == "evidence_audit_trail":
+        salt = p.get("salt", "")
+        salt_b = salt.encode("utf-8") if isinstance(salt, str) else bytes(salt)
+        mode = p.get("mode", "append_checkpoint")
+        if mode == "receipt":
+            return {"action": action, "result": evidence_audit_trail.build_receipt(list(p.get("items") or []), salt_b)}
+        if mode == "verify_receipt":
+            return {"action": action, "result": evidence_audit_trail.verify_receipt(dict(p.get("receipt") or {}), salt_b)}
+        return {"action": action, "result": evidence_audit_trail.append_checkpoint(list(p.get("entries") or []), prev_hash=str(p.get("prev_hash", "GENESIS")))}
+    if action == "case_replay_pack":
+        return {"action": action, "result": case_replay_pack.build_case_replay_pack(Path(str(p["out_dir"])), vectors=list(p.get("vectors") or []), salt=(p.get("salt","0123456789abcdef").encode("utf-8") if isinstance(p.get("salt","0123456789abcdef"), str) else b"0123456789abcdef"))}
     raise ValueError(f"unknown action: {action}")
 
 
