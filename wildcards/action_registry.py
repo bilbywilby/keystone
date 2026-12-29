@@ -220,4 +220,8 @@ ACTION_METADATA: Dict[str, Dict[str, Dict[str, Any]]] = {
         "en": {"label":"Packet Export Gate","summary":"Fail-closed pre-export gate combining packet compilation and disclosure checks.","talkback":"Packet Export Gate. Fail-closed pre-export gate combining packet compilation and disclosure checks.","category":"validation","statute_refs":["HIPAA Privacy Rule","45 C.F.R. Part 149"],"requires_cents":False,"unverified_term_policy":"reject"},
         "es": {"label":"Puerta de exportación de paquete","summary":"Puerta previa a exportación que combina compilación de paquete y controles de divulgación.","talkback":"Puerta de exportación de paquete. Puerta previa a exportación que combina compilación de paquete y controles de divulgación.","category":"validation","statute_refs":["HIPAA Privacy Rule","45 C.F.R. Part 149"],"requires_cents":False,"unverified_term_policy":"reject"},
     },
+    "provenance_completeness_gate": {
+        "en": {"label":"Provenance Completeness Gate","summary":"Fail-closed check that unverified contract terms have reason keys and valid provenance.","talkback":"Provenance Completeness Gate. Fail-closed check that unverified contract terms have reason keys and valid provenance.","category":"validation","statute_refs":[],"requires_cents":False,"unverified_term_policy":"reject"},
+        "es": {"label":"Puerta de completitud de procedencia","summary":"Verificación fail-closed de que términos no verificados tengan reason_key y procedencia válida.","talkback":"Puerta de completitud de procedencia. Verificación fail-closed de que términos no verificados tengan reason key y procedencia válida.","category":"validation","statute_refs":[],"requires_cents":False,"unverified_term_policy":"reject"},
+    },
 }

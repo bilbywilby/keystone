@@ -80,6 +80,12 @@ class New10Wave2Tests(unittest.TestCase):
         bad = dispatch('packet_export_gate', {'case_id_hash':'h','lang':'en','facts':['email test@example.com'],'citations':[],'exhibits':[{'id':'e1'}],'text':'test@example.com','cohort_size':2})['result']
         self.assertFalse(bad['ok'])
 
+    def test_provenance_completeness_gate(self):
+        bad = dispatch('provenance_completeness_gate', {'entries':[{'code':'UNVERIFIED_CONTRACT_TERM','field':'citations','reason_key':'wc.missing_citations'}]})['result']
+        self.assertFalse(bad['ok'])
+        good = dispatch('provenance_completeness_gate', {'entries':[{'code':'UNVERIFIED_CONTRACT_TERM','field':'citations','reason_key':'wc.missing_citations','provenance':{'artifact_sha256':'a'*64,'extraction_mode':'manual_entry','source_locator':'page:1'}}]})['result']
+        self.assertTrue(good['ok'])
+
 
 if __name__ == '__main__':
     unittest.main()
