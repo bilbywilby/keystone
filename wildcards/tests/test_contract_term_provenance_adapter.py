@@ -7,6 +7,10 @@ VALID_SHA = "a" * 64
 
 
 class ContractTermProvenanceAdapterTests(unittest.TestCase):
+    def test_normalize_provenance_exported(self) -> None:
+        import wildcards.contract_term_provenance as m
+        self.assertIn("normalize_provenance", getattr(m, "__all__", ()))
+
     def test_omitted_provenance_preserves_legacy_entry_shape(self) -> None:
         entry = _build_unverified_contract_term_entry({"term_key": "out_of_network_cap"})
         self.assertEqual(entry["code"], "UNVERIFIED_CONTRACT_TERM")

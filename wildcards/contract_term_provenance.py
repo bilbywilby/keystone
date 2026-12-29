@@ -96,3 +96,5 @@ def normalize_provenance(raw: dict[str, Any] | None, *, term_key: str = "") -> d
         scoped = {"term_key": str(term_key), **out}
         out["attestation_sha256"] = hashlib.sha256(json.dumps(scoped, sort_keys=True, separators=(",",":"), ensure_ascii=True).encode("utf-8")).hexdigest()
     return out
+
+__all__ = ["ProvenanceAttestation", "attach_provenance", "provenance_digest", "normalize_provenance"]
