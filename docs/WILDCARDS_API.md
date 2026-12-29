@@ -87,6 +87,7 @@ python3 -m wildcards.wc_api --list-actions --describe --lang es
 - `python3 scripts/build_wc_proof_bundle.py --no-snapshot` — deterministic manifest/snapshot proof bundle
 - `python3 scripts/wc_mutation_smoke.py --seed 1337 --cases-per-action 8` — deterministic mutation smoke (no unhandled exceptions / bad shapes)
 - `sh scripts/wc_repro_check.sh` — single-command reproducibility/gate smoke (contract, stdlib purity, wc_api tests, proof bundle)
+- `python3 scripts/compose_dispute_letter.py --ledger <file.jsonl> --out-letter <letter.txt> --out-receipt <receipt.json> --claim-id ... --billed-cents ...` — fail-closed bilingual VoB dispute letter composer
 - `sh scripts/wc_replay_check.sh` — replay + API smokes (optional `WC_LEDGER_DIR` appends ledger)
 Default `--list-actions` output is backward-compatible (`ok`, `actions`, `action_count`). `--describe` adds `schema_version`, `lang`, and `descriptions`.
 

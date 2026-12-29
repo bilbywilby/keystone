@@ -161,6 +161,8 @@ class New10Wave2Tests(unittest.TestCase):
         self.assertTrue(out['statute_eval']['expired'])
         self.assertIn('EXPIRED_WINDOW', out['letter_text_en'])
         self.assertIn('EXPIRED_WINDOW', out['letter_text_es'])
+        self.assertEqual(out['receipt']['locales'], ['en','es'])
+        self.assertEqual(out['receipt']['ledger_sha256'], out['ledger_sha256'])
 
 
 if __name__ == '__main__':

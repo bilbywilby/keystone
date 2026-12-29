@@ -176,9 +176,23 @@ def compose_dispute_letter(
         pass
     letter_text = f"=== ENGLISH / INGLES ===\n{letter_en}\n=== SPANISH / ESPANOL ===\n{letter_es}"
 
-    return {
+    receipt = {
         "claim_id": claim_id,
         "status": "BLOCKED_UNVERIFIED_TERMS" if blocked else "READY_FOR_DISPUTE",
+        "locales": ["en", "es"],
+        "ledger_sha256": ledger_sha256,
+        "billed_cents": billed_cents,
+        "verified_total_cents": verified_total_cents,
+        "unverified_total_cents": unverified_total_cents,
+        "final_demand_cents": final_demand_cents,
+        "unverified_term_ids": unverified_ids,
+        "blocked": blocked,
+        "issue_count": len(issues),
+        "statute_eval": statute_eval,
+    }
+    return {
+        "claim_id": claim_id,
+        "status": receipt["status"],
         "blocked": blocked,
         "ledger_sha256": ledger_sha256,
         "verified_total_cents": verified_total_cents,
@@ -191,11 +205,15 @@ def compose_dispute_letter(
         "letter_text_en": letter_en,
         "letter_text_es": letter_es,
         "letter_text": letter_text,
+        "receipt": receipt,
     }
 
 
-def compose_from_jsonl(ledger_path: Path, output_letter_path: Path, *, claim_id: str, billed_cents: int = 0, strict_raise: bool = False, statute_window: Optional[Dict[str, Any]] = None, strict_statute_raise: bool = False) -> Dict[str, Any]:
+def compose_from_jsonl(ledger_path: Path, output_letter_path: Path, *, claim_id: str, billed_cents: int = 0, strict_raise: bool = False, statute_window: Optional[Dict[str, Any]] = None, strict_statute_raise: bool = False, output_receipt_path: Path | None = None) -> Dict[str, Any]:
     with Path(ledger_path).open("r", encoding="utf-8") as fh:
         result = compose_dispute_letter(claim_id, fh, billed_cents=billed_cents, strict_raise=strict_raise, statute_window=statute_window, strict_statute_raise=strict_statute_raise)
     atomic_write_bytes(Path(output_letter_path), result["letter_text"].encode("utf-8"), mode=0o600)
+    if output_receipt_path is not None:
+        receipt_line = json.dumps(result["receipt"], sort_keys=True, separators=(",", ":"), ensure_ascii=False) + "\n"
+        atomic_write_bytes(Path(output_receipt_path), receipt_line.encode("utf-8"), mode=0o600)
     return result
