@@ -10,8 +10,16 @@ def _sha256_text(s: str) -> str:
     return hashlib.sha256(s.encode('utf-8')).hexdigest()
 
 
-def build_contract_snapshot(repo_root: Path, actions: List[str], fixture_paths: List[str]) -> Dict[str, Any]:
+DEFAULT_ACTIONS = [
+    'wc01_fee_diff','wc02_reconcile','wc03_clock','wc04_ocr_quarantine','wc05_scrub','wc06_oon','wc07_fap','wc08_chain_build','wc08_chain_verify','wc09_gatekeeper','wc10_replay',
+    'packet_preflight','dispute_packet_build','pii_safe_export','deadline_evidence_binder','fee_pack_impact','ocr_handoff_queue','appeal_language_lint','pattern_risk_alerts','evidence_audit_trail','case_replay_pack',
+    'fixture_rule_drift_matrix','preflight_policy','redaction_proof_verify','evidence_completeness_scorecard','oon_dispute_explainer','tolling_scenario_simulator','fee_pack_regression_guard','bilingual_appeal_pack','audit_trail_timeline_merge','wildcard_contract_snapshot'
+]
+
+def build_contract_snapshot(repo_root: Path, actions: List[str] | None = None, fixture_paths: List[str] | None = None) -> Dict[str, Any]:
     root = Path(repo_root)
+    fixture_paths = fixture_paths or ['wildcards/fixtures/wc_golden_vectors.json', 'wildcards/tests/fixtures/pa_nsa_vectors.json']
+    actions = actions or DEFAULT_ACTIONS
     fixtures = []
     for rel in sorted(set(fixture_paths)):
         p = root / rel
@@ -19,7 +27,7 @@ def build_contract_snapshot(repo_root: Path, actions: List[str], fixture_paths: 
         fixtures.append({'path': rel, 'sha256': hashlib.sha256(data).hexdigest(), 'bytes': len(data)})
     replay = run_golden_replay()
     snap = {
-        'schema_version':'1.0',
+        'schema_version':'1.1',
         'actions': sorted(set(actions)),
         'fixtures': fixtures,
         'replay_ok': all(replay.values()),

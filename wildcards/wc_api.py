@@ -175,7 +175,7 @@ def dispatch(action: str, payload: Dict[str, Any] | None = None) -> Dict[str, An
     if action == "audit_trail_timeline_merge":
         return {"action": action, "result": audit_trail_timeline_merge.merge_timeline(dict(p.get("claim") or {}), evidence_entries=list(p.get("evidence_entries") or []))}
     if action == "wildcard_contract_snapshot":
-        return {"action": action, "result": wildcard_contract_snapshot.build_contract_snapshot(Path(str(p.get("repo_root") or ".")), list(p.get("actions") or []), list(p.get("fixture_paths") or []))}
+        return {"action": action, "result": wildcard_contract_snapshot.build_contract_snapshot(Path(str(p.get("repo_root") or ".")), list(p.get("actions")) if p.get("actions") is not None else None, list(p.get("fixture_paths")) if p.get("fixture_paths") is not None else None)}
     raise ValueError(f"unknown action: {action}")
 
 
