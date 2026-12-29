@@ -12,6 +12,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from wildcards.selective_disclosure import BundleValidationError, load_selective_disclosure_bundle  # noqa: E402
+from wildcards.cross_doc_vault import verify_cross_doc_linkage  # noqa: E402
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -19,6 +20,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("bundle")
     p.add_argument("--max-bytes", type=int, default=4 * 1024 * 1024)
     p.add_argument("--require-consistency-proof", action="store_true")
+    p.add_argument("--require-linkage", action="store_true", help="Require DISCREPANCY_LINK cross-document hash/field/delta binding checks")
     args = p.parse_args(argv)
     try:
         v = load_selective_disclosure_bundle(
@@ -32,7 +34,17 @@ def main(argv: list[str] | None = None) -> int:
     except Exception as exc:
         print(json.dumps({"ok": False, "error": f"{type(exc).__name__}: {exc}"}, sort_keys=True))
         return 1
-    print(json.dumps({"ok": True, "vault_id": v.vault_id, "tree_size": v.tree_size, "checkpoint_seq": v.checkpoint_seq, "merkle_root": v.merkle_root.hex(), "disclosures": len(v.disclosures)}, sort_keys=True))
+    out = {"ok": True, "vault_id": v.vault_id, "tree_size": v.tree_size, "checkpoint_seq": v.checkpoint_seq, "merkle_root": v.merkle_root.hex(), "disclosures": len(v.disclosures)}
+    if args.require_linkage:
+        # reconstruct raw bundle for linkage check
+        raw = json.loads(Path(args.bundle).read_text(encoding="utf-8"))
+        linkage = verify_cross_doc_linkage(raw)
+        out["linkage"] = linkage
+        if not linkage.get("ok"):
+            out["ok"] = False
+            print(json.dumps(out, sort_keys=True))
+            return 2
+    print(json.dumps(out, sort_keys=True))
     return 0
 
 
