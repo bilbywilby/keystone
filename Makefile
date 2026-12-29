@@ -1,4 +1,4 @@
-.PHONY: test health demo scenarios triage case diff gates intake intake-pipe cob drift help wc-replay wc-api wc-snapshot wc-contract-check wc-ledger-verify wc-shadow-check wc-proof-bundle wc-mutation-smoke wc-repro-check dispute-smoke
+.PHONY: test health demo scenarios triage case diff gates intake intake-pipe cob drift help wc-replay wc-api wc-snapshot wc-contract-check wc-ledger-verify wc-shadow-check wc-proof-bundle wc-mutation-smoke wc-repro-check dispute-smoke direct-pay-audit
 
 help:
 	@echo "Targets: test | health | demo | scenarios | triage | case | diff | gates | intake | intake-pipe | cob | drift"
@@ -70,3 +70,7 @@ drift:
 
 dispute-smoke:
 	PYTHONDONTWRITEBYTECODE=1 python3 -m unittest tests.test_keystone_dispute_cli tests.test_keystone_dispute_ledger tests.test_keystone_dispute_concurrency tests.test_keystone_dispute_vendor_fsm tests.test_keystone_dispute_code_overlay tests.test_keystone_dispute_hold_sla -v
+
+direct-pay-audit:
+	@if [ -z "$(INPUT)" ]; then echo "Usage: make direct-pay-audit INPUT=bill.json [OUTPUT=audit.json]"; exit 2; fi
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/direct_pay_audit.py --input "$(INPUT)" $(if $(OUTPUT),--output "$(OUTPUT)",)

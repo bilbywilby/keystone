@@ -11,6 +11,7 @@
 | 5 | PII-safe sharing/export | `disclosure_preflight` / `telemetry_export_gate` | PII or small-cohort disclosure risk | Redact/mask PII and meet cohort threshold before sharing |
 | 6 | Direct-pay bill vs posted/state benchmark | `direct_pay_benchmark` | Billed lines above benchmark threshold (e.g. +10%) | Verify benchmark source/date; use flagged lines in dispute packet |
 | 7 | Direct-pay vs OON/NSA compare | `direct_pay_vs_oon_diff` | Side-by-side cash benchmark vs OON/NSA exposure | Verify benchmark + EOB/plan terms before choosing path |
+| 8 | One-call direct-pay audit pack | `direct_pay_audit_pack` | Benchmark + coding sanity + disclosure preflight + next steps | Fix missing source/disclosure; then compile dispute packet |
 
 ## 1) EOB math does not add up (claim vs. EOB)
 **Action:** `contradiction_detector` (or `reconciliation_graph`)
@@ -77,3 +78,12 @@ python3 -m wildcards.wc_api --action direct_pay_vs_oon_diff --input - <<'JSON'
 JSON
 ```
 **Look for:** side-by-side `direct_pay_benchmark` + `oon_exposure`, `offer_tiers_cents`, and verification issues (`UNVERIFIED_BENCHMARK_SOURCE`, `OON_TERMS_REQUIRE_VERIFICATION`). Informational only.
+
+## 8) One-call direct-pay audit pack (no-insurer scenario)
+**Action:** `direct_pay_audit_pack` (or `scripts/direct_pay_audit.py`)
+```bash
+python3 -m wildcards.wc_api --action direct_pay_audit_pack --input - <<'JSON'
+{"claim_id":"CLM-DP-1","threshold_pct":10,"benchmark_source":"hospital_posted_price","benchmark_date":"2026-01-01","text":"no PII here","cohort_size":20,"min_k":11,"lang":"en","lines":[{"line_id":"1","code":"99213","date_of_service":"2026-01-01","units":1,"billed_cents":15000,"benchmark_cents":10000}]}
+JSON
+```
+**Look for:** `ok/ready_to_compile`, benchmark over-threshold lines, coding sanity issues, disclosure/preflight status, and plain-language next steps. Informational only.
