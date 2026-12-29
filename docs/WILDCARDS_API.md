@@ -97,6 +97,7 @@ python3 -m wildcards.wc_api --list-actions --describe --lang es
 - `sh scripts/wc_repro_check.sh` — single-command reproducibility/gate smoke (contract, stdlib purity, wc_api tests, proof bundle)
 - `python3 scripts/compose_dispute_letter.py --ledger <file.jsonl> --out-letter <letter.txt> --out-receipt <receipt.json> --claim-id ... --billed-cents ...` — fail-closed bilingual VoB dispute letter composer
 - `python3 scripts/wc_pack_diff.py --old old.json --new new.json --key-field code --amount-field rate_cents` — deterministic fee/rate pack diff oracle
+- `python3 scripts/direct_pay_audit.py --input bill.json [--output audit.json]` — one-call direct-pay audit (benchmark + coding sanity + preflight + next steps; informational)
 - `sh scripts/wc_replay_check.sh` — replay + API smokes (optional `WC_LEDGER_DIR` appends ledger)
 Default `--list-actions` output is backward-compatible (`ok`, `actions`, `action_count`). `--describe` adds `schema_version`, `lang`, and `descriptions`.
 
