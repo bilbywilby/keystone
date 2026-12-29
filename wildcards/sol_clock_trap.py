@@ -16,6 +16,12 @@ def _parse_date(value: Any) -> date:
         raise ValueError(f"invalid ISO date: {value!r}") from exc
 
 
+def appeal_family(record: dict) -> str:
+    """Return "PA" for PA-family appeals (PA, PA_*, default) and "MEDICARE" otherwise."""
+    kind = str(record.get("appeal_kind") or "PA")
+    return "PA" if kind.startswith("PA") else "MEDICARE"
+
+
 def clock_anchor(record: dict) -> dict:
     """Evaluate the deadline clock anchor for one appeal record.
 
@@ -27,10 +33,9 @@ def clock_anchor(record: dict) -> dict:
     Raises ValueError on invalid/missing required dates (fail-closed).
     """
     claim_id = record.get("claim_id", "")
-    appeal_kind = str(record.get("appeal_kind") or "PA")
     notice_raw = record.get("notice_date")
     receipt_raw = record.get("receipt_date")
-    if appeal_kind.startswith("PA"):
+    if appeal_family(record) == "PA":
         if notice_raw is None:
             raise ValueError(f"claim {claim_id!r}: PA appeal requires notice_date")
         anchor = _parse_date(notice_raw)

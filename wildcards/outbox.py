@@ -26,6 +26,13 @@ class OfflineOutbox:
                     "existing_sha256": self._seen[idempotency_key],
                     "incoming_sha256": digest,
                 })
+            else:
+                self.dead_letters.append({
+                    "idempotency_key": idempotency_key,
+                    "reason": "DUPLICATE",
+                    "existing_sha256": digest,
+                    "incoming_sha256": digest,
+                })
             return False
         self._seen[idempotency_key] = digest
         self.entries.append({"idempotency_key": idempotency_key, "sha256": digest, "payload": payload})

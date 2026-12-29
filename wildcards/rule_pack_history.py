@@ -21,8 +21,12 @@ def covering_pack(service_date: date, packs: List[dict]) -> Optional[dict]:
 
     Raises ValueError if more than one pack covers the date (ambiguous).
     """
+    if not isinstance(service_date, date):
+        raise ValueError(f"service_date must be a date, got {type(service_date)!r}")
     matches: List[dict] = []
     for p in packs:
+        if not isinstance(p, dict) or "effective_date" not in p:
+            raise ValueError(f"rule pack missing effective_date: {p!r}")
         eff = _parse_date(p["effective_date"])
         sun_raw = p.get("sunset_date")
         if eff > service_date:

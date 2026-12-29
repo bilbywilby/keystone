@@ -10,7 +10,7 @@ import hashlib
 import json
 from datetime import date
 from pathlib import Path
-from typing import Any
+from typing import Any, List, Tuple
 
 # Keys use non-breaking hyphen U+2011 to match common payer text; ASCII '-' is normalized.
 CARC_MAP = {
@@ -182,22 +182,34 @@ def explain_denial(carc: str | None, rarc: str | None) -> dict[str, Any]:
     }
 
 
-def to_ics(deadline_key: str, due_date: str) -> str:
-    """Render a one-event iCalendar (VEVENT) for a statutory deadline key."""
+def _event_lines(deadline_key: str, due_date: str) -> List[str]:
     d = date.fromisoformat(due_date)
     stamp = d.strftime("%Y%m%dT%H%M%SZ")
     uid = hashlib.sha256(f"{deadline_key}|{due_date}".encode("utf-8")).hexdigest()
-    lines = [
-        "BEGIN:VCALENDAR",
-        "VERSION:2.0",
-        "PRODID:-//Keystone Health//wildcards//EN",
+    return [
         "BEGIN:VEVENT",
         f"UID:{uid}",
         f"SUMMARY:{deadline_key}",
         f"DESCRIPTION:{deadline_key} appeal deadline",
         f"DTSTART:{stamp}",
-        "DTEND:" + stamp,
+        f"DTEND:{stamp}",
         "END:VEVENT",
-        "END:VCALENDAR",
     ]
+
+
+def to_ics_events(events: List[Tuple[str, str]]) -> str:
+    """Render a multi-event iCalendar (VEVENTs) from (deadline_key, due_date) pairs."""
+    lines = [
+        "BEGIN:VCALENDAR",
+        "VERSION:2.0",
+        "PRODID:-//Keystone Health//wildcards//EN",
+    ]
+    for deadline_key, due_date in events:
+        lines.extend(_event_lines(deadline_key, due_date))
+    lines.append("END:VCALENDAR")
     return "\r\n".join(lines) + "\r\n"
+
+
+def to_ics(deadline_key: str, due_date: str) -> str:
+    """Render a one-event iCalendar (VEVENT) for a statutory deadline key."""
+    return to_ics_events([(deadline_key, due_date)])

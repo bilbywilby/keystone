@@ -4,10 +4,13 @@ from datetime import date
 from pathlib import Path
 
 from wildcards import (
+    alert_aggregator,
     bundle_attest,
     bundle_chain,
+    claim_index,
     dispute_compiler,
     drift_sentinel,
+    evidence_chain,
     outbox,
     pii_guard,
     pricing_explain,
@@ -131,8 +134,10 @@ class TestWildcards(unittest.TestCase):
         ob = outbox.OfflineOutbox()
         self.assertTrue(ob.append("k1", {"v": 1}))
         self.assertFalse(ob.append("k1", {"v": 2}))
-        self.assertEqual(len(ob.dead_letters), 1)
+        self.assertFalse(ob.append("k1", {"v": 1}))
+        self.assertEqual(len(ob.dead_letters), 2)
         self.assertEqual(ob.dead_letters[0]["reason"], "CONFLICT")
+        self.assertEqual(ob.dead_letters[1]["reason"], "DUPLICATE")
         self.assertEqual(ob.dead_letters[0]["idempotency_key"], "k1")
 
     def test_20_statute_graph_ics_export(self):
@@ -159,6 +164,101 @@ class TestWildcards(unittest.TestCase):
         card = triage_view.priority_card(signals)
         self.assertIn("Bundle ready", card["headline"])
         self.assertEqual(card["signals"][0]["label"], "Bundle ready")
+
+    def test_23_claim_index_duplicates_and_conflicts(self):
+        rec1 = {"claim_id": "C1", "v": 1}
+        rec2 = {"claim_id": "C1", "v": 1}
+        rec3 = {"claim_id": "C1", "v": 2}
+        res = claim_index.index_claims([rec1, rec2, rec3])
+        self.assertEqual(len(res["by_id"]), 1)
+        reasons = [d["reason"] for d in res["duplicates"]]
+        self.assertIn("DUPLICATE", reasons)
+        self.assertIn("CONFLICT", reasons)
+        self.assertFalse(res["ok"])
+        with self.assertRaises(ValueError):
+            claim_index.index_claims([{"v": 1}])
+        with self.assertRaises(ValueError):
+            claim_index.index_claims(["nope"])
+
+    def test_24_evidence_chain_roundtrip(self):
+        items = [{"claim_id": "C1", "kind": "eob", "sha256": "a" * 64}]
+        receipt = evidence_chain.chain_evidence(items, b"k")
+        self.assertTrue(evidence_chain.verify_evidence_chain(receipt, b"k"))
+        self.assertFalse(evidence_chain.verify_evidence_chain(receipt, b"wrong"))
+        with self.assertRaises(ValueError):
+            evidence_chain.chain_evidence([{"claim_id": "C1"}], b"k")
+
+    def test_25_alert_aggregator_combine(self):
+        divs = [{"claim_id": "C3", "drift": True, "reason": "gap 10"}]
+        dls = [{"idempotency_key": "k1", "reason": "CONFLICT"}]
+        alerts = alert_aggregator.combine(divs, dls, ["u1"], True)
+        self.assertEqual([a["priority"] for a in alerts], [5, 4, 2, 1])
+        self.assertEqual(alerts[0]["label"], "Clock drift: C3")
+
+    def test_26_sol_clock_trap_failures(self):
+        with self.assertRaises(ValueError):
+            sol_clock_trap.clock_anchor({"claim_id": "C1", "appeal_kind": "PA"})
+        with self.assertRaises(ValueError):
+            sol_clock_trap.clock_anchor({"claim_id": "C1", "appeal_kind": "PA", "notice_date": "not-a-date"})
+        self.assertEqual(sol_clock_trap.appeal_family({"appeal_kind": "PA_MA"}), "PA")
+        self.assertEqual(sol_clock_trap.appeal_family({"appeal_kind": "MEDICARE"}), "MEDICARE")
+        self.assertEqual(sol_clock_trap.appeal_family({}), "PA")
+
+    def test_27_rule_pack_history_validation(self):
+        with self.assertRaises(ValueError):
+            rule_pack_history.covering_pack("2026-01-01", [])
+        with self.assertRaises(ValueError):
+            rule_pack_history.covering_pack(date(2026, 1, 1), [{"schema_version": "1"}])
+        packs = [
+            {"schema_version": "1.0", "effective_date": "2026-01-01", "sunset_date": "2026-06-30"},
+            {"schema_version": "2.0", "effective_date": "2026-03-01", "sunset_date": None},
+        ]
+        with self.assertRaises(ValueError):
+            rule_pack_history.covering_pack(date(2026, 4, 1), packs)
+
+    def test_28_bundle_chain_wrong_key_and_empty(self):
+        receipt = bundle_chain.chain_manifest({}, b"k")
+        self.assertTrue(bundle_chain.verify_chain(receipt, b"k"))
+        entries = {"a.txt": "a" * 64}
+        r = bundle_chain.chain_manifest(entries, b"k")
+        self.assertFalse(bundle_chain.verify_chain(r, b"wrong"))
+
+    def test_29_pii_nested_list(self):
+        val = {"items": [{"note": "SSN 123-45-6789"}]}
+        clean, q = pii_guard.redact_value(val, b"salt")
+        self.assertTrue(q)
+        self.assertNotIn("123-45-6789", clean["items"][0]["note"])
+        clean2, q2 = pii_guard.redact_value({"a": [1, 2]}, b"salt")
+        self.assertFalse(q2)
+        self.assertEqual(clean2, {"a": [1, 2]})
+
+    def test_30_pricing_cross_batch_single_and_empty(self):
+        res = pricing_explain.cross_batch_drift([["150.00", "152.00"]])
+        self.assertFalse(res["drifted"])
+        res2 = pricing_explain.cross_batch_drift([[], []])
+        self.assertFalse(res2["drifted"])
+        self.assertIsNone(res2["sets"][0])
+
+    def test_31_repro_check_dynamic_import_edges(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as td:
+            d = Path(td)
+            self.assertEqual(repro_check.dynamic_import_violations(d), [])
+            bad = d / "bad.py"
+            bad.write_text("def broken(:\n", encoding="utf-8")
+            v = repro_check.dynamic_import_violations(d)
+            self.assertEqual(v, [f"{bad.name}: unparseable"])
+
+    def test_32_statute_graph_ics_events_and_invalid(self):
+        ics = statute_graph.to_ics_events([("k1", "2027-01-15"), ("k2", "2027-02-01")])
+        self.assertEqual(ics.count("BEGIN:VEVENT"), 2)
+        with self.assertRaises(ValueError):
+            statute_graph.to_ics("k", "not-a-date")
+
+    def test_33_triage_priority_card_empty(self):
+        card = triage_view.priority_card([])
+        self.assertEqual(card["headline"], "No signals detected.")
+
 
 if __name__ == "__main__":
     unittest.main()
