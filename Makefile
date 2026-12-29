@@ -5,6 +5,7 @@ help:
 
 test:
 	PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -p 'test_*.py'
+	PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s wildcards/tests -p 'test_*.py'
 
 health:
 	sh scripts/verify_repo_health.sh

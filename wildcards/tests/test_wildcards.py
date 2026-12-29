@@ -8,6 +8,7 @@ from wildcards import (
     atomic_io,
     bundle_attest,
     bundle_chain,
+    claim_audit,
     claim_index,
     disclosure_check,
     dispute_compiler,
@@ -547,6 +548,45 @@ class TestWildcards(unittest.TestCase):
             # deterministic
             jsonl_ledger.write_jsonl_ledger(out, entries)
             self.assertEqual(out.read_text(encoding="utf-8").splitlines().__len__(), 2)
+
+    def test_44_claim_audit_composes_guards(self):
+        report = claim_audit.audit_claim({
+            "claim_id": "CLM-100",
+            "denial_reason": "OTHER",
+            "denial_code": "",
+            "allowed_amount": "100.00",
+            "paid_amount": "0.00",
+            "emergency": True,
+            "in_network": False,
+            "billed_cents": 450000,
+            "qualifying_payment_amount_cents": 180000,
+            "patient_balance_billing_cents": 270000,
+            "allowed_cents": 100000,
+            "deductible_cents": 20000,
+            "coinsurance_cents": 28000,
+            "copay_cents": 0,
+            "policy_coinsurance_cap_bps": 2000,
+            "present_disclosures": ["NETWORK_STATUS"],
+        })
+        self.assertFalse(report["ok"])
+        self.assertTrue(report["review_required"])
+        self.assertIn("VAGUE_RATIONALE", report["flags"])
+        self.assertIn("PA_ZERO_PAYMENT", report["flags"])
+        self.assertIn("NSA_45_CFR_149_BALANCE_BILLING_RISK", report["flags"])
+        self.assertIn("OUTPATIENT_COINSURANCE_CAP_EXCEEDED", report["flags"])
+        self.assertIn("MISSING_DISCLOSURES", report["flags"])
+        self.assertIn("FLAGGED", report["summary"])
+        self.assertIn("CLM-100", report["summary"])
+
+        clean = claim_audit.audit_claim({
+            "claim_id": "CLM-OK",
+            "denial_reason": "Prior authorization missing per plan terms",
+            "denial_code": "CO-197",
+            "allowed_amount": "0",
+            "paid_amount": "0",
+        })
+        self.assertTrue(clean["ok"])
+        self.assertEqual(clean["flags"], [])
 
 
 if __name__ == "__main__":
