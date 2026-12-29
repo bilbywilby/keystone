@@ -69,4 +69,4 @@ drift:
 	sh scripts/check_fold_drift_defaults.sh
 
 dispute-smoke:
-	PYTHONDONTWRITEBYTECODE=1 python3 -m unittest tests.test_keystone_dispute_cli tests.test_keystone_dispute_ledger tests.test_keystone_dispute_concurrency -v
+	PYTHONDONTWRITEBYTECODE=1 python3 -m unittest tests.test_keystone_dispute_cli tests.test_keystone_dispute_ledger tests.test_keystone_dispute_concurrency tests.test_keystone_dispute_vendor_fsm tests.test_keystone_dispute_code_overlay -v

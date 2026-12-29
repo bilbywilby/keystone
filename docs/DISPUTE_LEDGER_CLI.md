@@ -48,3 +48,9 @@ python3 -m keystone_dispute summary --ledger dispute_ledger.jsonl --format json
 - `record-reply` supports `DISPUTE_SENT|VENDOR_REPLY|SETTLEMENT_CLOSED`.
 - Raw PHI identifiers must not be placed in ledger events; `subject_id` is HMAC-scrubbed using the local salt file.
 - Tests: `make dispute-smoke`.
+
+
+## Code overlay / vendor FSM
+- `code-overlay` appends a chained `CODE_OVERLAY` event (`--line-id --code --reason --citation --sla-days --hold-until`).
+- `record-reply` enforces fail-closed transitions per line (`--line-id --disposition --counter-offer-cents --settled-cents --proof-sha256`).
+  - `SETTLEMENT_CLOSED` requires `--settled-cents` and a 64-hex proof sha256 (`--proof-sha256` or `--proof-file`).
