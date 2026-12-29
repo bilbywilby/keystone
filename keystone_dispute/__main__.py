@@ -153,6 +153,22 @@ def cmd_compile(args: argparse.Namespace) -> int:
         {"id":"DC-LEGAL-TONE","status":"PASS","note":"neutral audit language template"},
         {"id":"DC-MANIFEST","status":"PENDING_SELF_HASH"}
     ]}
+    # fail-closed basic PII scan on generated text artifacts
+    pii_patterns = [r"\b\d{3}-\d{2}-\d{4}\b", r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b", r"\b(?:\+?1[-.\s]?)?\(?\d{3}\)?[-.\s]?\d{3}[-.\s]?\d{4}\b"]
+    scan_text = "\n".join([json.dumps(packet, sort_keys=True), "\n".join(md)])
+    pii_hits = []
+    for pat in pii_patterns:
+        import re as _re
+        m = _re.search(pat, scan_text)
+        if m:
+            pii_hits.append(pat)
+    disclosure["checks"][0]["status"] = "FAIL" if pii_hits else "PASS"
+    disclosure["checks"][0]["findings"] = len(pii_hits)
+    if pii_hits:
+        disclosure["verdict"] = "FAIL"
+        atomic_write_text(out_dir / "disclosure_report.json", json.dumps(disclosure, sort_keys=True, indent=2, ensure_ascii=False) + "\n")
+        print(json.dumps({"ok": False, "error": {"type": "DisclosureError", "message": "PII pattern detected in compiled packet"}}, sort_keys=True))
+        return 2
     atomic_write_text(out_dir / "disclosure_report.json", json.dumps(disclosure, sort_keys=True, indent=2, ensure_ascii=False) + "\n")
     # manifest over bundle files (excluding manifest itself)
     names = ["benchmark_deltas.jsonl","citations.json","disclosure_report.json","packet.json","packet.md","packet_meta.json"]
