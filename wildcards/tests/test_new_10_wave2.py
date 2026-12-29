@@ -86,6 +86,20 @@ class New10Wave2Tests(unittest.TestCase):
         good = dispatch('provenance_completeness_gate', {'entries':[{'code':'UNVERIFIED_CONTRACT_TERM','field':'citations','reason_key':'wc.missing_citations','provenance':{'artifact_sha256':'a'*64,'extraction_mode':'manual_entry','source_locator':'page:1'}}]})['result']
         self.assertTrue(good['ok'])
 
+    def test_telemetry_export_gate_requires_cohort(self):
+        bad = dispatch('telemetry_export_gate', {'text':'safe summary'})['result']
+        self.assertFalse(bad['ok'])
+        ok = dispatch('telemetry_export_gate', {'text':'safe summary', 'cohort_size':20})['result']
+        self.assertTrue(ok['ok'])
+
+    def test_rule_effective_window(self):
+        ok = dispatch('rule_effective_window', {'as_of':'2026-01-01','effective_start':'2025-01-01','effective_end':'2026-12-31','rule_id':'R1'})['result']
+        self.assertTrue(ok['ok'])
+        self.assertEqual(ok['status'], 'IN_WINDOW')
+        bad = dispatch('rule_effective_window', {'as_of':'2024-12-31','effective_start':'2025-01-01','rule_id':'R1'})['result']
+        self.assertFalse(bad['ok'])
+        self.assertEqual(bad['status'], 'BEFORE_EFFECTIVE')
+
 
 if __name__ == '__main__':
     unittest.main()

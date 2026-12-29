@@ -63,6 +63,8 @@ make wc-api ACTION=wc10_replay
 | `contradiction_detector` | Claim/EOB contradiction and conservation mismatch detector. |
 | `packet_export_gate` | Fail-closed packet export gate (disclosure + exhibit digest checks). |
 | `provenance_completeness_gate` | Fail-closed check for reason_key/provenance completeness on unverified terms. |
+| `telemetry_export_gate` | Fail-closed public telemetry export gate (requires cohort size + disclosure safety). |
+| `rule_effective_window` | Deterministic rule/citation effective-date window check. |
 
 ## Bridge actions (existing Keystone modules)
 `bridge_pii_redact`, `bridge_sol_clock`, `bridge_timeline`, `bridge_cost_variance`, `bridge_deadline_copilot`, `bridge_evidence_integrity`, `bridge_evidence_chain`.

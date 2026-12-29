@@ -224,4 +224,12 @@ ACTION_METADATA: Dict[str, Dict[str, Dict[str, Any]]] = {
         "en": {"label":"Provenance Completeness Gate","summary":"Fail-closed check that unverified contract terms have reason keys and valid provenance.","talkback":"Provenance Completeness Gate. Fail-closed check that unverified contract terms have reason keys and valid provenance.","category":"validation","statute_refs":[],"requires_cents":False,"unverified_term_policy":"reject"},
         "es": {"label":"Puerta de completitud de procedencia","summary":"Verificación fail-closed de que términos no verificados tengan reason_key y procedencia válida.","talkback":"Puerta de completitud de procedencia. Verificación fail-closed de que términos no verificados tengan reason key y procedencia válida.","category":"validation","statute_refs":[],"requires_cents":False,"unverified_term_policy":"reject"},
     },
+    "telemetry_export_gate": {
+        "en": {"label":"Telemetry Export Gate","summary":"Fail-closed public export gate requiring cohort size and disclosure safety.","talkback":"Telemetry Export Gate. Fail-closed public export gate requiring cohort size and disclosure safety.","category":"validation","statute_refs":["HIPAA Privacy Rule"],"requires_cents":False,"unverified_term_policy":"reject"},
+        "es": {"label":"Puerta de exportación de telemetría","summary":"Puerta fail-closed para exportación pública que exige tamaño de cohorte y seguridad de divulgación.","talkback":"Puerta de exportación de telemetría. Puerta fail-closed para exportación pública que exige tamaño de cohorte y seguridad de divulgación.","category":"validation","statute_refs":["HIPAA Privacy Rule"],"requires_cents":False,"unverified_term_policy":"reject"},
+    },
+    "rule_effective_window": {
+        "en": {"label":"Rule Effective Window","summary":"Checks whether a rule/citation applies on a given as-of date.","talkback":"Rule Effective Window. Checks whether a rule or citation applies on a given as-of date.","category":"audit","statute_refs":[],"requires_cents":False,"unverified_term_policy":"flag_as_unverified"},
+        "es": {"label":"Ventana de vigencia de regla","summary":"Verifica si una regla/cita aplica en una fecha determinada.","talkback":"Ventana de vigencia de regla. Verifica si una regla o cita aplica en una fecha determinada.","category":"audit","statute_refs":[],"requires_cents":False,"unverified_term_policy":"flag_as_unverified"},
+    },
 }
