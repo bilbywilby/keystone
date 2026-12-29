@@ -45,6 +45,16 @@ class New10Wave2Tests(unittest.TestCase):
         self.assertTrue(out['ok'])
         self.assertGreater(out['checked'], 0)
 
+    def test_release_bundle_gate_rejects_malformed_manifest(self):
+        import tempfile, os
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as td:
+            p = Path(td)/'MANIFEST.sha256'
+            p.write_text('not-a-valid-line\n', encoding='utf-8')
+            out = dispatch('release_bundle_gate', {'root':td,'manifest_path':str(p)})['result']
+            self.assertFalse(out['ok'])
+            self.assertTrue(any(i['code']=='MALFORMED_LINE' for i in out['issues']))
+
     def test_reading_mode(self):
         out = dispatch('reading_mode', {'text':'This is a long sentence that should be wrapped into shorter lines for readability.', 'lang':'en', 'max_line_chars':30})['result']
         self.assertTrue(out['line_count'] >= 2)

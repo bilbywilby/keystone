@@ -140,8 +140,10 @@ def _verify_describe_contract() -> None:
 def _verify_contract_term_reason_keys(require_reason_key: bool) -> None:
     import re
     from wildcards.contract_term_flags import collect_bridge_contract_term_flags
+    from wildcards.reason_key_registry import REASON_KEY_REGISTRY
     pat = re.compile(r"^[a-z0-9_]+(?:\.[a-z0-9_]+)*$")
     actions = ["dispute_packet_build","packet_preflight","bridge_deadline_copilot","bridge_sol_clock","bridge_timeline"]
+    used: set[str] = set()
     for action in actions:
         flags = collect_bridge_contract_term_flags(action, {})
         if not flags:
@@ -153,6 +155,20 @@ def _verify_contract_term_reason_keys(require_reason_key: bool) -> None:
                     raise AssertionError(f"{action} flag[{idx}] missing reason_key")
             elif not isinstance(rk, str) or not pat.match(rk):
                 raise AssertionError(f"{action} flag[{idx}] invalid reason_key: {rk!r}")
+            else:
+                used.add(rk)
+                if rk not in REASON_KEY_REGISTRY:
+                    raise AssertionError(f"{action} flag[{idx}] unregistered reason_key: {rk!r}")
+    reg = list(REASON_KEY_REGISTRY.keys())
+    if reg != sorted(reg):
+        raise AssertionError("reason_key registry must be byte-sorted by key")
+    if require_reason_key:
+        orphan = set(REASON_KEY_REGISTRY.keys()) - used
+        if orphan:
+            raise AssertionError(f"orphan reason_key(s) in registry: {sorted(orphan)}")
+        missing = used - set(REASON_KEY_REGISTRY.keys())
+        if missing:
+            raise AssertionError(f"unregistered reason_key(s): {sorted(missing)}")
 
 
 def main(argv: list[str] | None = None) -> int:
