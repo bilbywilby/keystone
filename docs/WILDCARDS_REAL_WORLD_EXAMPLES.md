@@ -12,6 +12,7 @@
 | 6 | Direct-pay bill vs posted/state benchmark | `direct_pay_benchmark` | Billed lines above benchmark threshold (e.g. +10%) | Verify benchmark source/date; use flagged lines in dispute packet |
 | 7 | Direct-pay vs OON/NSA compare | `direct_pay_vs_oon_diff` | Side-by-side cash benchmark vs OON/NSA exposure | Verify benchmark + EOB/plan terms before choosing path |
 | 8 | One-call direct-pay audit pack | `direct_pay_audit_pack` | Benchmark + coding sanity + disclosure preflight + next steps | Fix missing source/disclosure; then compile dispute packet |
+| 9 | Posted cash-rate snapshot diff | `cash_rate_snapshot_diff` | Billed lines above posted cash snapshot (+threshold) | Verify snapshot source/date/hash before disputing |
 
 ## 1) EOB math does not add up (claim vs. EOB)
 **Action:** `contradiction_detector` (or `reconciliation_graph`)
@@ -87,3 +88,12 @@ python3 -m wildcards.wc_api --action direct_pay_audit_pack --input - <<'JSON'
 JSON
 ```
 **Look for:** `ok/ready_to_compile`, benchmark over-threshold lines, coding sanity issues, disclosure/preflight status, and plain-language next steps. Informational only.
+
+## 9) Posted cash-rate snapshot diff
+**Action:** `cash_rate_snapshot_diff`
+```bash
+python3 -m wildcards.wc_api --action cash_rate_snapshot_diff --input - <<'JSON'
+{"snapshot_source":"hospital_mrf","snapshot_date":"2026-01-01","threshold_pct":10,"lines":[{"line_id":"1","code":"99213","billed_cents":15000}],"posted_rates":[{"code":"99213","posted_cash_cents":10000}]}
+JSON
+```
+**Look for:** `flagged_count`, `snapshot_sha256`, missing-rate issues, and source/date verification. Informational only.
