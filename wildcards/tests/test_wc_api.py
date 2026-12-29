@@ -98,6 +98,25 @@ class WcApiTests(unittest.TestCase):
         digest = copy.pop('snapshot_sha256')
         self.assertEqual(digest, hashlib.sha256(json.dumps(copy, sort_keys=True, separators=(',',':')).encode('utf-8')).hexdigest())
 
+    def test_cli_error_shape(self) -> None:
+        proc = subprocess.run(
+            [sys.executable, '-m', 'wildcards.wc_api', '--action', 'nope_action'],
+            input='{}',
+            text=True, capture_output=True, cwd=str(ROOT),
+        )
+        self.assertEqual(proc.returncode, 2)
+        out = json.loads(proc.stdout)
+        self.assertFalse(out['ok'])
+        self.assertEqual(out['error']['type'], 'ValueError')
+
+    def test_snapshot_missing_fixture_clear_error(self) -> None:
+        with self.assertRaises(FileNotFoundError):
+            dispatch('wildcard_contract_snapshot', {'repo_root': '.', 'fixture_paths': ['wildcards/fixtures/does_not_exist.json']})
+
+    def test_dispatch_rejects_non_object_payload(self) -> None:
+        with self.assertRaises(ValueError):
+            dispatch('to_cents', ['not', 'a', 'dict'])  # type: ignore[arg-type]
+
 
 if __name__ == '__main__':
     unittest.main()

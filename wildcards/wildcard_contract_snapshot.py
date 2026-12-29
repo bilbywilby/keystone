@@ -24,13 +24,17 @@ def build_contract_snapshot(repo_root: Path, actions: List[str] | None = None, f
     fixtures = []
     for rel in sorted(set(fixture_paths)):
         p = root / rel
+        if not p.exists():
+            raise FileNotFoundError(f"fixture not found: {rel}")
         data = p.read_bytes()
         fixtures.append({'path': rel, 'sha256': hashlib.sha256(data).hexdigest(), 'bytes': len(data)})
     replay = run_golden_replay()
     snap = {
         'schema_version':'1.1',
         'actions': sorted(set(actions)),
+        'action_count': len(sorted(set(actions))),
         'fixtures': fixtures,
+        'default_fixture_paths': list(DEFAULT_FIXTURE_PATHS),
         'replay_ok': all(replay.values()),
         'replay': replay,
     }

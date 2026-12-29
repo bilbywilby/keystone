@@ -185,18 +185,27 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--input", help="JSON input file (default: stdin)")
     ap.add_argument("--output", help="JSON output file (default: stdout)")
     args = ap.parse_args(argv)
-    if args.input:
-        payload = json.loads(Path(args.input).read_text(encoding="utf-8"))
-    else:
-        raw = sys.stdin.read()
-        payload = json.loads(raw) if raw.strip() else {}
-    result = dispatch(args.action, payload)
-    text = json.dumps(result, sort_keys=True, ensure_ascii=False, indent=2) + "\n"
-    if args.output:
-        Path(args.output).write_text(text, encoding="utf-8")
-    else:
-        sys.stdout.write(text)
-    return 0
+    try:
+        if args.input:
+            payload = json.loads(Path(args.input).read_text(encoding="utf-8"))
+        else:
+            raw = sys.stdin.read()
+            payload = json.loads(raw) if raw.strip() else {}
+        if payload is None:
+            payload = {}
+        if not isinstance(payload, dict):
+            raise ValueError("payload must be a JSON object")
+        result = dispatch(args.action, payload)
+        text = json.dumps(result, sort_keys=True, ensure_ascii=False, indent=2) + "\n"
+        if args.output:
+            Path(args.output).write_text(text, encoding="utf-8")
+        else:
+            sys.stdout.write(text)
+        return 0
+    except Exception as e:
+        err = {"ok": False, "error": {"type": e.__class__.__name__, "message": str(e)}, "action": getattr(args, "action", None)}
+        sys.stdout.write(json.dumps(err, sort_keys=True, ensure_ascii=False, indent=2) + "\n")
+        return 2
 
 
 if __name__ == "__main__":

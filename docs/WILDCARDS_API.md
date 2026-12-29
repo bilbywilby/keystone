@@ -59,3 +59,5 @@ make wc-api ACTION=wc10_replay
 - PII-sensitive actions require explicit salt; raw PII must not be exported.
 - File outputs use atomic writes and symlink refusal.
 - Preflight/gatekeeper return machine-readable block reasons; callers should fail closed.
+- `wildcard_contract_snapshot` defaults to the built-in action list + fixture paths when args are omitted (`schema_version` 1.1; includes `action_count`/`default_fixture_paths`).
+- CLI returns structured JSON errors on stdout (`ok:false`, `error.type/message`) and exit code `2`; payload must be a JSON object.
