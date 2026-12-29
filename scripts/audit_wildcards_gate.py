@@ -75,6 +75,14 @@ def verify_contract_snapshot() -> None:
         raise SystemExit(proc.returncode)
 
 
+def run_stdlib_purity() -> None:
+    env = dict(os.environ)
+    env["PYTHONDONTWRITEBYTECODE"] = "1"
+    proc = subprocess.run([sys.executable, str(ROOT / "scripts/check_wildcards_stdlib_purity.py")], cwd=str(ROOT), env=env, check=False)
+    if proc.returncode != 0:
+        raise SystemExit(proc.returncode)
+
+
 def run_contract_check() -> None:
     env = dict(os.environ)
     env["PYTHONPATH"] = str(ROOT)
@@ -108,6 +116,7 @@ def main() -> None:
         print("SKIP: root MANIFEST.sha256 not present")
     verify_contract_snapshot()
     run_contract_check()
+    run_stdlib_purity()
 
 
 if __name__ == "__main__":

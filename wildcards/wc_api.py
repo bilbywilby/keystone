@@ -30,6 +30,7 @@ from . import appeal_language_lint, case_replay_pack, deadline_evidence_binder, 
 from .common import atomic_write_bytes
 from . import dispute_packet_builder
 from . import audit_trail_timeline_merge, bilingual_appeal_pack, evidence_completeness_scorecard, fee_pack_regression_guard, fixture_rule_drift_matrix, oon_dispute_explainer, preflight_policy, redaction_proof_verifier, tolling_scenario_simulator, wildcard_contract_snapshot
+from .action_registry import ACTION_METADATA, SUPPORTED_LANGS
 
 
 def _as_date(value: object, field: str) -> date:
@@ -195,10 +196,26 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--input", help="JSON input file or '-' for stdin (default: stdin)")
     ap.add_argument("--output", help="JSON output file or '-' for stdout (default: stdout)")
     ap.add_argument("--list-actions", action='store_true', help="List supported actions as JSON and exit")
+    ap.add_argument("--describe", action='store_true', help="Include plain-language action descriptions (use with --list-actions)")
+    ap.add_argument("--lang", default='en', help="Language for --describe (en|es)")
     args = ap.parse_args(argv)
     try:
         if args.list_actions:
-            result = {"ok": True, "actions": sorted(SUPPORTED_ACTIONS), "action_count": len(set(SUPPORTED_ACTIONS))}
+            actions = sorted(set(SUPPORTED_ACTIONS))
+            result: Dict[str, Any] = {"ok": True, "actions": actions, "action_count": len(actions)}
+            if args.describe:
+                lang = args.lang or 'en'
+                if lang not in SUPPORTED_LANGS:
+                    raise ValueError(f"unsupported lang: {lang}; supported: {','.join(SUPPORTED_LANGS)}")
+                descriptions = {}
+                for action_name in actions:
+                    meta = ACTION_METADATA.get(action_name, {}).get(lang)
+                    if meta is None:
+                        raise ValueError(f"missing action metadata for {action_name} lang={lang}")
+                    descriptions[action_name] = meta
+                result["schema_version"] = "1.1"
+                result["lang"] = lang
+                result["descriptions"] = descriptions
             text = json.dumps(result, sort_keys=True, ensure_ascii=False, indent=2) + "\n"
             sys.stdout.write(text)
             return 0

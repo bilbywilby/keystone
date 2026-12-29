@@ -1,0 +1,175 @@
+"""Deterministic action metadata for CLI/UI discovery (offline, stdlib-only)."""
+from __future__ import annotations
+
+from typing import Any, Dict
+
+SUPPORTED_LANGS = ("en", "es")
+
+# Keep keys aligned 1:1 with wc_api.SUPPORTED_ACTIONS.
+ACTION_METADATA: Dict[str, Dict[str, Dict[str, Any]]] = {
+    "wc01_fee_diff": {
+        "en": {"label":"Fee Schedule Diff","summary":"Compares old and new fee schedules and flags cent-level changes.","talkback":"Fee Schedule Diff. Compares old and new fee schedules and flags cent-level changes.","category":"audit","statute_refs":["42 U.S.C. § 1395w-4 (MPFS)"],"requires_cents":True,"unverified_term_policy":"flag_as_unverified"},
+        "es": {"label":"Diferencia de tarifas","summary":"Compara tarifas nuevas y anteriores y marca cambios en centavos.","talkback":"Diferencia de tarifas. Compara tarifas nuevas y anteriores y marca cambios en centavos.","category":"audit","statute_refs":["42 U.S.C. § 1395w-4 (MPFS)"],"requires_cents":True,"unverified_term_policy":"flag_as_unverified"},
+    },
+    "wc02_reconcile": {
+        "en": {"label":"Claim Reconcile","summary":"Reconciles billed, allowed, and paid amounts to show balance differences.","talkback":"Claim Reconcile. Reconciles billed, allowed, and paid amounts to show balance differences.","category":"math","statute_refs":[],"requires_cents":True,"unverified_term_policy":"flag_as_unverified"},
+        "es": {"label":"Conciliación de reclamo","summary":"Concilia montos facturados, permitidos y pagados para mostrar diferencias.","talkback":"Conciliación de reclamo. Concilia montos facturados, permitidos y pagados para mostrar diferencias.","category":"math","statute_refs":[],"requires_cents":True,"unverified_term_policy":"flag_as_unverified"},
+    },
+    "wc03_clock": {
+        "en": {"label":"Deadline Clock","summary":"Calculates appeal and limitation deadlines from service dates.","talkback":"Deadline Clock. Calculates appeal and limitation deadlines from service dates.","category":"audit","statute_refs":["42 Pa.C.S. § 5525(a)"],"requires_cents":False,"unverified_term_policy":"flag_as_unverified"},
+        "es": {"label":"Reloj de plazos","summary":"Calcula plazos de apelación y prescripción desde la fecha de servicio.","talkback":"Reloj de plazos. Calcula plazos de apelación y prescripción desde la fecha de servicio.","category":"audit","statute_refs":["42 Pa.C.S. § 5525(a)"],"requires_cents":False,"unverified_term_policy":"flag_as_unverified"},
+    },
+    "wc04_ocr_quarantine": {
+        "en": {"label":"OCR Quarantine","summary":"Flags low-quality or suspicious OCR text before it enters audit flows.","talkback":"OCR Quarantine. Flags low-quality or suspicious OCR text before it enters audit flows.","category":"validation","statute_refs":[],"requires_cents":False,"unverified_term_policy":"not_applicable"},
+        "es": {"label":"Cuarentena de OCR","summary":"Marca texto OCR sospechoso o de baja calidad antes de la auditoría.","talkback":"Cuarentena de OCR. Marca texto OCR sospechoso o de baja calidad antes de la auditoría.","category":"validation","statute_refs":[],"requires_cents":False,"unverified_term_policy":"not_applicable"},
+    },
+    "wc05_scrub": {
+        "en": {"label":"PII Scrub","summary":"Redacts sensitive identifiers before export or sharing.","talkback":"PII Scrub. Redacts sensitive identifiers before export or sharing.","category":"validation","statute_refs":["HIPAA Privacy Rule"],"requires_cents":False,"unverified_term_policy":"reject"},
+        "es": {"label":"Limpieza de PII","summary":"Oculta identificadores sensibles antes de exportar o compartir.","talkback":"Limpieza de PII. Oculta identificadores sensibles antes de exportar o compartir.","category":"validation","statute_refs":["HIPAA Privacy Rule"],"requires_cents":False,"unverified_term_policy":"reject"},
+    },
+    "wc06_oon": {
+        "en": {"label":"Out-of-Network Check","summary":"Estimates out-of-network exposure and surprise-billing dispute amounts.","talkback":"Out-of-Network Check. Estimates out-of-network exposure and surprise-billing dispute amounts.","category":"math","statute_refs":["45 C.F.R. Part 149","PA Act 146","PA SB 1071"],"requires_cents":True,"unverified_term_policy":"flag_as_unverified"},
+        "es": {"label":"Revisión fuera de red","summary":"Estima exposición fuera de red y montos en disputa por facturación sorpresa.","talkback":"Revisión fuera de red. Estima exposición fuera de red y montos en disputa por facturación sorpresa.","category":"math","statute_refs":["45 C.F.R. Part 149","PA Act 146","PA SB 1071"],"requires_cents":True,"unverified_term_policy":"flag_as_unverified"},
+    },
+    "wc07_fap": {
+        "en": {"label":"Financial Assistance Check","summary":"Checks basic financial assistance policy eligibility signals.","talkback":"Financial Assistance Check. Checks basic financial assistance policy eligibility signals.","category":"audit","statute_refs":["26 U.S.C. § 501(r)"],"requires_cents":True,"unverified_term_policy":"flag_as_unverified"},
+        "es": {"label":"Asistencia financiera","summary":"Revisa señales básicas de elegibilidad para asistencia financiera.","talkback":"Asistencia financiera. Revisa señales básicas de elegibilidad para asistencia financiera.","category":"audit","statute_refs":["26 U.S.C. § 501(r)"],"requires_cents":True,"unverified_term_policy":"flag_as_unverified"},
+    },
+    "wc08_chain_build": {
+        "en": {"label":"Evidence Chain Build","summary":"Builds a hash chain for evidence records to detect tampering.","talkback":"Evidence Chain Build. Builds a hash chain for evidence records to detect tampering.","category":"snapshot","statute_refs":[],"requires_cents":False,"unverified_term_policy":"not_applicable"},
+        "es": {"label":"Crear cadena de evidencia","summary":"Crea una cadena hash de evidencia para detectar alteraciones.","talkback":"Crear cadena de evidencia. Crea una cadena hash de evidencia para detectar alteraciones.","category":"snapshot","statute_refs":[],"requires_cents":False,"unverified_term_policy":"not_applicable"},
+    },
+    "wc08_chain_verify": {
+        "en": {"label":"Evidence Chain Verify","summary":"Verifies an evidence hash chain and reports integrity status.","talkback":"Evidence Chain Verify. Verifies an evidence hash chain and reports integrity status.","category":"validation","statute_refs":[],"requires_cents":False,"unverified_term_policy":"not_applicable"},
+        "es": {"label":"Verificar cadena de evidencia","summary":"Verifica una cadena hash de evidencia e informa su integridad.","talkback":"Verificar cadena de evidencia. Verifica una cadena hash de evidencia e informa su integridad.","category":"validation","statute_refs":[],"requires_cents":False,"unverified_term_policy":"not_applicable"},
+    },
+    "wc09_gatekeeper": {
+        "en": {"label":"Language Gatekeeper","summary":"Flags unsafe or unsupported claim language before sending.","talkback":"Language Gatekeeper. Flags unsafe or unsupported claim language before sending.","category":"validation","statute_refs":["FDCPA 15 U.S.C. § 1692"],"requires_cents":False,"unverified_term_policy":"not_applicable"},
+        "es": {"label":"Control de lenguaje","summary":"Marca lenguaje inseguro o no respaldado antes de enviarlo.","talkback":"Control de lenguaje. Marca lenguaje inseguro o no respaldado antes de enviarlo.","category":"validation","statute_refs":["FDCPA 15 U.S.C. § 1692"],"requires_cents":False,"unverified_term_policy":"not_applicable"},
+    },
+    "wc10_replay": {
+        "en": {"label":"Golden Replay","summary":"Runs deterministic replay checks to confirm outputs still match.","talkback":"Golden Replay. Runs deterministic replay checks to confirm outputs still match.","category":"snapshot","statute_refs":[],"requires_cents":False,"unverified_term_policy":"not_applicable"},
+        "es": {"label":"Repetición dorada","summary":"Ejecuta pruebas deterministas para confirmar que los resultados coinciden.","talkback":"Repetición dorada. Ejecuta pruebas deterministas para confirmar que los resultados coinciden.","category":"snapshot","statute_refs":[],"requires_cents":False,"unverified_term_policy":"not_applicable"},
+    },
+
+    "packet_preflight": {
+        "en": {"label":"Packet Preflight","summary":"Checks a dispute packet for missing fields and blocking issues.","talkback":"Packet Preflight. Checks a dispute packet for missing fields and blocking issues.","category":"validation","statute_refs":["42 Pa.C.S. § 5525(a)"],"requires_cents":True,"unverified_term_policy":"flag_as_unverified"},
+        "es": {"label":"Previsión de paquete","summary":"Revisa un paquete de disputa por campos faltantes y bloqueos.","talkback":"Previsión de paquete. Revisa un paquete de disputa por campos faltantes y bloqueos.","category":"validation","statute_refs":["42 Pa.C.S. § 5525(a)"],"requires_cents":True,"unverified_term_policy":"flag_as_unverified"},
+    },
+    "dispute_packet_build": {
+        "en": {"label":"Build Dispute Packet","summary":"Builds a dispute packet after preflight checks pass.","talkback":"Build Dispute Packet. Builds a dispute packet after preflight checks pass.","category":"audit","statute_refs":["45 C.F.R. Part 149","FDCPA 15 U.S.C. § 1692"],"requires_cents":True,"unverified_term_policy":"flag_as_unverified"},
+        "es": {"label":"Crear paquete de disputa","summary":"Crea un paquete de disputa después de pasar la previsión.","talkback":"Crear paquete de disputa. Crea un paquete de disputa después de pasar la previsión.","category":"audit","statute_refs":["45 C.F.R. Part 149","FDCPA 15 U.S.C. § 1692"],"requires_cents":True,"unverified_term_policy":"flag_as_unverified"},
+    },
+    "pii_safe_export": {
+        "en": {"label":"PII-Safe Export","summary":"Exports case data with sensitive identifiers removed or masked.","talkback":"PII-Safe Export. Exports case data with sensitive identifiers removed or masked.","category":"validation","statute_refs":["HIPAA Privacy Rule"],"requires_cents":False,"unverified_term_policy":"reject"},
+        "es": {"label":"Exportación segura de PII","summary":"Exporta datos del caso con identificadores sensibles ocultos.","talkback":"Exportación segura de PII. Exporta datos del caso con identificadores sensibles ocultos.","category":"validation","statute_refs":["HIPAA Privacy Rule"],"requires_cents":False,"unverified_term_policy":"reject"},
+    },
+    "deadline_evidence_binder": {
+        "en": {"label":"Deadline Evidence Binder","summary":"Links deadlines to the evidence needed before each due date.","talkback":"Deadline Evidence Binder. Links deadlines to the evidence needed before each due date.","category":"audit","statute_refs":["42 Pa.C.S. § 5525(a)"],"requires_cents":False,"unverified_term_policy":"flag_as_unverified"},
+        "es": {"label":"Vincular evidencia y plazos","summary":"Vincula plazos con la evidencia necesaria antes de cada fecha.","talkback":"Vincular evidencia y plazos. Vincula plazos con la evidencia necesaria antes de cada fecha.","category":"audit","statute_refs":["42 Pa.C.S. § 5525(a)"],"requires_cents":False,"unverified_term_policy":"flag_as_unverified"},
+    },
+    "fee_pack_impact": {
+        "en": {"label":"Fee Pack Impact","summary":"Calculates how a fee-pack change affects case dollar amounts.","talkback":"Fee Pack Impact. Calculates how a fee-pack change affects case dollar amounts.","category":"math","statute_refs":["42 U.S.C. § 1395w-4 (MPFS)"],"requires_cents":True,"unverified_term_policy":"flag_as_unverified"},
+        "es": {"label":"Impacto de paquete de tarifas","summary":"Calcula cómo un cambio de tarifas afecta montos del caso.","talkback":"Impacto de paquete de tarifas. Calcula cómo un cambio de tarifas afecta montos del caso.","category":"math","statute_refs":["42 U.S.C. § 1395w-4 (MPFS)"],"requires_cents":True,"unverified_term_policy":"flag_as_unverified"},
+    },
+    "ocr_handoff_queue": {
+        "en": {"label":"OCR Handoff Queue","summary":"Queues OCR items that need human review before use.","talkback":"OCR Handoff Queue. Queues OCR items that need human review before use.","category":"validation","statute_refs":[],"requires_cents":False,"unverified_term_policy":"not_applicable"},
+        "es": {"label":"Cola de revisión OCR","summary":"Pone en cola elementos OCR que necesitan revisión humana.","talkback":"Cola de revisión OCR. Pone en cola elementos OCR que necesitan revisión humana.","category":"validation","statute_refs":[],"requires_cents":False,"unverified_term_policy":"not_applicable"},
+    },
+    "appeal_language_lint": {
+        "en": {"label":"Appeal Language Lint","summary":"Checks appeal text for risky language and missing citations.","talkback":"Appeal Language Lint. Checks appeal text for risky language and missing citations.","category":"validation","statute_refs":["FDCPA 15 U.S.C. § 1692"],"requires_cents":False,"unverified_term_policy":"not_applicable"},
+        "es": {"label":"Revisión de lenguaje de apelación","summary":"Revisa texto de apelación por lenguaje riesgoso o citas faltantes.","talkback":"Revisión de lenguaje de apelación. Revisa texto de apelación por lenguaje riesgoso o citas faltantes.","category":"validation","statute_refs":["FDCPA 15 U.S.C. § 1692"],"requires_cents":False,"unverified_term_policy":"not_applicable"},
+    },
+    "pattern_risk_alerts": {
+        "en": {"label":"Pattern Risk Alerts","summary":"Flags billing patterns that may need closer review.","talkback":"Pattern Risk Alerts. Flags billing patterns that may need closer review.","category":"audit","statute_refs":["45 C.F.R. Part 149"],"requires_cents":True,"unverified_term_policy":"flag_as_unverified"},
+        "es": {"label":"Alertas de patrones","summary":"Marca patrones de facturación que pueden requerir revisión.","talkback":"Alertas de patrones. Marca patrones de facturación que pueden requerir revisión.","category":"audit","statute_refs":["45 C.F.R. Part 149"],"requires_cents":True,"unverified_term_policy":"flag_as_unverified"},
+    },
+    "evidence_audit_trail": {
+        "en": {"label":"Evidence Audit Trail","summary":"Records evidence actions in a verifiable audit trail.","talkback":"Evidence Audit Trail. Records evidence actions in a verifiable audit trail.","category":"snapshot","statute_refs":[],"requires_cents":False,"unverified_term_policy":"not_applicable"},
+        "es": {"label":"Registro de evidencia","summary":"Registra acciones de evidencia en una pista verificable.","talkback":"Registro de evidencia. Registra acciones de evidencia en una pista verificable.","category":"snapshot","statute_refs":[],"requires_cents":False,"unverified_term_policy":"not_applicable"},
+    },
+    "case_replay_pack": {
+        "en": {"label":"Case Replay Pack","summary":"Builds a replay pack for a case with deterministic outputs.","talkback":"Case Replay Pack. Builds a replay pack for a case with deterministic outputs.","category":"snapshot","statute_refs":[],"requires_cents":False,"unverified_term_policy":"not_applicable"},
+        "es": {"label":"Paquete de repetición","summary":"Crea un paquete de repetición del caso con resultados deterministas.","talkback":"Paquete de repetición. Crea un paquete de repetición del caso con resultados deterministas.","category":"snapshot","statute_refs":[],"requires_cents":False,"unverified_term_policy":"not_applicable"},
+    },
+    "fixture_rule_drift_matrix": {
+        "en": {"label":"Fixture Drift Matrix","summary":"Compares expected and actual rule results to show drift.","talkback":"Fixture Drift Matrix. Compares expected and actual rule results to show drift.","category":"validation","statute_refs":[],"requires_cents":False,"unverified_term_policy":"not_applicable"},
+        "es": {"label":"Matriz de deriva","summary":"Compara resultados esperados y reales para mostrar deriva.","talkback":"Matriz de deriva. Compara resultados esperados y reales para mostrar deriva.","category":"validation","statute_refs":[],"requires_cents":False,"unverified_term_policy":"not_applicable"},
+    },
+    "preflight_policy": {
+        "en": {"label":"Preflight Policy","summary":"Applies block or warn policy to preflight findings.","talkback":"Preflight Policy. Applies block or warn policy to preflight findings.","category":"validation","statute_refs":["42 Pa.C.S. § 5525(a)"],"requires_cents":False,"unverified_term_policy":"flag_as_unverified"},
+        "es": {"label":"Política de previsión","summary":"Aplica política de bloqueo o aviso a hallazgos de previsión.","talkback":"Política de previsión. Aplica política de bloqueo o aviso a hallazgos de previsión.","category":"validation","statute_refs":["42 Pa.C.S. § 5525(a)"],"requires_cents":False,"unverified_term_policy":"flag_as_unverified"},
+    },
+    "redaction_proof_verify": {
+        "en": {"label":"Redaction Proof Verify","summary":"Verifies exported files are redacted and hashes match.","talkback":"Redaction Proof Verify. Verifies exported files are redacted and hashes match.","category":"validation","statute_refs":["HIPAA Privacy Rule"],"requires_cents":False,"unverified_term_policy":"reject"},
+        "es": {"label":"Verificar prueba de redacción","summary":"Verifica que exportaciones estén redactadas y los hashes coincidan.","talkback":"Verificar prueba de redacción. Verifica que exportaciones estén redactadas y los hashes coincidan.","category":"validation","statute_refs":["HIPAA Privacy Rule"],"requires_cents":False,"unverified_term_policy":"reject"},
+    },
+    "evidence_completeness_scorecard": {
+        "en": {"label":"Evidence Scorecard","summary":"Scores missing evidence and urgency for a claim.","talkback":"Evidence Scorecard. Scores missing evidence and urgency for a claim.","category":"audit","statute_refs":["42 Pa.C.S. § 5525(a)"],"requires_cents":False,"unverified_term_policy":"flag_as_unverified"},
+        "es": {"label":"Tarjeta de evidencia","summary":"Puntúa evidencia faltante y urgencia para un reclamo.","talkback":"Tarjeta de evidencia. Puntúa evidencia faltante y urgencia para un reclamo.","category":"audit","statute_refs":["42 Pa.C.S. § 5525(a)"],"requires_cents":False,"unverified_term_policy":"flag_as_unverified"},
+    },
+    "oon_dispute_explainer": {
+        "en": {"label":"OON Dispute Explainer","summary":"Explains out-of-network dispute math in plain language.","talkback":"Out-of-network dispute explainer. Explains out-of-network dispute math in plain language.","category":"math","statute_refs":["45 C.F.R. Part 149","PA Act 146"],"requires_cents":True,"unverified_term_policy":"flag_as_unverified"},
+        "es": {"label":"Explicador de disputa fuera de red","summary":"Explica en lenguaje simple el cálculo de disputa fuera de red.","talkback":"Explicador de disputa fuera de red. Explica en lenguaje simple el cálculo de disputa fuera de red.","category":"math","statute_refs":["45 C.F.R. Part 149","PA Act 146"],"requires_cents":True,"unverified_term_policy":"flag_as_unverified"},
+    },
+    "tolling_scenario_simulator": {
+        "en": {"label":"Tolling Scenario Simulator","summary":"Compares deadline outcomes under different tolling scenarios.","talkback":"Tolling Scenario Simulator. Compares deadline outcomes under different tolling scenarios.","category":"audit","statute_refs":["42 Pa.C.S. § 5525(a)"],"requires_cents":False,"unverified_term_policy":"flag_as_unverified"},
+        "es": {"label":"Simulador de plazos","summary":"Compara resultados de plazos con distintos escenarios de suspensión.","talkback":"Simulador de plazos. Compara resultados de plazos con distintos escenarios de suspensión.","category":"audit","statute_refs":["42 Pa.C.S. § 5525(a)"],"requires_cents":False,"unverified_term_policy":"flag_as_unverified"},
+    },
+    "fee_pack_regression_guard": {
+        "en": {"label":"Fee Pack Regression Guard","summary":"Checks fee-pack updates against cases for unexpected cent shifts.","talkback":"Fee Pack Regression Guard. Checks fee-pack updates against cases for unexpected cent shifts.","category":"math","statute_refs":["42 U.S.C. § 1395w-4 (MPFS)"],"requires_cents":True,"unverified_term_policy":"flag_as_unverified"},
+        "es": {"label":"Guardia de regresión de tarifas","summary":"Revisa actualizaciones de tarifas por cambios inesperados en centavos.","talkback":"Guardia de regresión de tarifas. Revisa actualizaciones de tarifas por cambios inesperados en centavos.","category":"math","statute_refs":["42 U.S.C. § 1395w-4 (MPFS)"],"requires_cents":True,"unverified_term_policy":"flag_as_unverified"},
+    },
+    "bilingual_appeal_pack": {
+        "en": {"label":"Bilingual Appeal Pack","summary":"Builds a plain-language appeal pack with English and Spanish text.","talkback":"Bilingual Appeal Pack. Builds a plain-language appeal pack with English and Spanish text.","category":"audit","statute_refs":["FDCPA 15 U.S.C. § 1692"],"requires_cents":False,"unverified_term_policy":"flag_as_unverified"},
+        "es": {"label":"Paquete de apelación bilingüe","summary":"Crea un paquete de apelación en lenguaje simple en inglés y español.","talkback":"Paquete de apelación bilingüe. Crea un paquete de apelación en lenguaje simple en inglés y español.","category":"audit","statute_refs":["FDCPA 15 U.S.C. § 1692"],"requires_cents":False,"unverified_term_policy":"flag_as_unverified"},
+    },
+    "audit_trail_timeline_merge": {
+        "en": {"label":"Timeline Merge","summary":"Merges claim events and evidence checkpoints into one timeline.","talkback":"Timeline Merge. Merges claim events and evidence checkpoints into one timeline.","category":"snapshot","statute_refs":["42 Pa.C.S. § 5525(a)"],"requires_cents":False,"unverified_term_policy":"not_applicable"},
+        "es": {"label":"Unir cronología","summary":"Une eventos del reclamo y puntos de evidencia en una cronología.","talkback":"Unir cronología. Une eventos del reclamo y puntos de evidencia en una cronología.","category":"snapshot","statute_refs":["42 Pa.C.S. § 5525(a)"],"requires_cents":False,"unverified_term_policy":"not_applicable"},
+    },
+    "wildcard_contract_snapshot": {
+        "en": {"label":"Contract Snapshot","summary":"Creates a deterministic snapshot of actions, fixtures, and replay status.","talkback":"Contract Snapshot. Creates a deterministic snapshot of actions, fixtures, and replay status.","category":"snapshot","statute_refs":[],"requires_cents":False,"unverified_term_policy":"not_applicable"},
+        "es": {"label":"Instantánea de contrato","summary":"Crea una instantánea determinista de acciones, fixtures y repetición.","talkback":"Instantánea de contrato. Crea una instantánea determinista de acciones, fixtures y repetición.","category":"snapshot","statute_refs":[],"requires_cents":False,"unverified_term_policy":"not_applicable"},
+    },
+    "bridge_pii_redact": {
+        "en": {"label":"PII Redact Bridge","summary":"Bridges case data into the PII redaction workflow.","talkback":"PII Redact Bridge. Bridges case data into the PII redaction workflow.","category":"bridge","statute_refs":["HIPAA Privacy Rule"],"requires_cents":False,"unverified_term_policy":"reject"},
+        "es": {"label":"Puente de redacción PII","summary":"Conecta datos del caso al flujo de redacción de PII.","talkback":"Puente de redacción PII. Conecta datos del caso al flujo de redacción de PII.","category":"bridge","statute_refs":["HIPAA Privacy Rule"],"requires_cents":False,"unverified_term_policy":"reject"},
+    },
+    "bridge_sol_clock": {
+        "en": {"label":"Deadline Clock Bridge","summary":"Bridges claim data into statute-of-limitations clock checks.","talkback":"Deadline Clock Bridge. Bridges claim data into statute-of-limitations clock checks.","category":"bridge","statute_refs":["42 Pa.C.S. § 5525(a)"],"requires_cents":False,"unverified_term_policy":"flag_as_unverified"},
+        "es": {"label":"Puente de reloj legal","summary":"Conecta datos del reclamo al cálculo de plazos legales.","talkback":"Puente de reloj legal. Conecta datos del reclamo al cálculo de plazos legales.","category":"bridge","statute_refs":["42 Pa.C.S. § 5525(a)"],"requires_cents":False,"unverified_term_policy":"flag_as_unverified"},
+    },
+    "bridge_timeline": {
+        "en": {"label":"Timeline Bridge","summary":"Bridges claim data into the timeline view.","talkback":"Timeline Bridge. Bridges claim data into the timeline view.","category":"bridge","statute_refs":[],"requires_cents":False,"unverified_term_policy":"not_applicable"},
+        "es": {"label":"Puente de cronología","summary":"Conecta datos del reclamo a la vista de cronología.","talkback":"Puente de cronología. Conecta datos del reclamo a la vista de cronología.","category":"bridge","statute_refs":[],"requires_cents":False,"unverified_term_policy":"not_applicable"},
+    },
+    "bridge_cost_variance": {
+        "en": {"label":"Cost Variance Bridge","summary":"Bridges amounts into a cost-variance summary.","talkback":"Cost Variance Bridge. Bridges amounts into a cost-variance summary.","category":"bridge","statute_refs":[],"requires_cents":True,"unverified_term_policy":"flag_as_unverified"},
+        "es": {"label":"Puente de variación de costos","summary":"Conecta montos a un resumen de variación de costos.","talkback":"Puente de variación de costos. Conecta montos a un resumen de variación de costos.","category":"bridge","statute_refs":[],"requires_cents":True,"unverified_term_policy":"flag_as_unverified"},
+    },
+    "bridge_deadline_copilot": {
+        "en": {"label":"Deadline Copilot Bridge","summary":"Bridges claim deadlines into the deadline copilot.","talkback":"Deadline Copilot Bridge. Bridges claim deadlines into the deadline copilot.","category":"bridge","statute_refs":["42 Pa.C.S. § 5525(a)"],"requires_cents":False,"unverified_term_policy":"flag_as_unverified"},
+        "es": {"label":"Puente de copiloto de plazos","summary":"Conecta plazos del reclamo al copiloto de plazos.","talkback":"Puente de copiloto de plazos. Conecta plazos del reclamo al copiloto de plazos.","category":"bridge","statute_refs":["42 Pa.C.S. § 5525(a)"],"requires_cents":False,"unverified_term_policy":"flag_as_unverified"},
+    },
+    "bridge_evidence_integrity": {
+        "en": {"label":"Evidence Integrity Bridge","summary":"Bridges evidence data into integrity verification.","talkback":"Evidence Integrity Bridge. Bridges evidence data into integrity verification.","category":"bridge","statute_refs":[],"requires_cents":False,"unverified_term_policy":"not_applicable"},
+        "es": {"label":"Puente de integridad de evidencia","summary":"Conecta datos de evidencia a la verificación de integridad.","talkback":"Puente de integridad de evidencia. Conecta datos de evidencia a la verificación de integridad.","category":"bridge","statute_refs":[],"requires_cents":False,"unverified_term_policy":"not_applicable"},
+    },
+    "bridge_evidence_chain": {
+        "en": {"label":"Evidence Chain Bridge","summary":"Bridges evidence items into hash-chain build and verify.","talkback":"Evidence Chain Bridge. Bridges evidence items into hash-chain build and verify.","category":"bridge","statute_refs":[],"requires_cents":False,"unverified_term_policy":"not_applicable"},
+        "es": {"label":"Puente de cadena de evidencia","summary":"Conecta evidencia a creación y verificación de cadena hash.","talkback":"Puente de cadena de evidencia. Conecta evidencia a creación y verificación de cadena hash.","category":"bridge","statute_refs":[],"requires_cents":False,"unverified_term_policy":"not_applicable"},
+    },
+    "to_cents": {
+        "en": {"label":"Exact Cent Converter","summary":"Converts a dollar amount into exact integer cents.","talkback":"Exact Cent Converter. Converts a dollar amount into exact integer cents.","category":"math","statute_refs":[],"requires_cents":True,"unverified_term_policy":"not_applicable"},
+        "es": {"label":"Convertidor a centavos","summary":"Convierte un monto en dólares a centavos enteros exactos.","talkback":"Convertidor a centavos. Convierte un monto en dólares a centavos enteros exactos.","category":"math","statute_refs":[],"requires_cents":True,"unverified_term_policy":"not_applicable"},
+    },
+    "pipeline_export": {
+        "en": {"label":"Pipeline Export","summary":"Exports a pipeline run into a deterministic artifact bundle.","talkback":"Pipeline Export. Exports a pipeline run into a deterministic artifact bundle.","category":"snapshot","statute_refs":[],"requires_cents":False,"unverified_term_policy":"not_applicable"},
+        "es": {"label":"Exportar pipeline","summary":"Exporta una ejecución del pipeline en un paquete determinista.","talkback":"Exportar pipeline. Exporta una ejecución del pipeline en un paquete determinista.","category":"snapshot","statute_refs":[],"requires_cents":False,"unverified_term_policy":"not_applicable"},
+    },
+    "golden_drift_sentinel": {
+        "en": {"label":"Golden Drift Sentinel","summary":"Compares current outputs to golden vectors and reports drift.","talkback":"Golden Drift Sentinel. Compares current outputs to golden vectors and reports drift.","category":"validation","statute_refs":[],"requires_cents":False,"unverified_term_policy":"not_applicable"},
+        "es": {"label":"Centinela de deriva","summary":"Compara salidas actuales con vectores dorados e informa deriva.","talkback":"Centinela de deriva. Compara salidas actuales con vectores dorados e informa deriva.","category":"validation","statute_refs":[],"requires_cents":False,"unverified_term_policy":"not_applicable"},
+    },
+}

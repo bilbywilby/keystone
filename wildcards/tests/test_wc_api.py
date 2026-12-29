@@ -160,9 +160,54 @@ class WcApiTests(unittest.TestCase):
     def test_supported_actions_match_dispatch(self) -> None:
         src = (ROOT / 'wildcards/wc_api.py').read_text(encoding='utf-8')
         import re
-        dispatch_actions = set(re.findall(r"""if action == ['\"]([^'\"]+)['\"]:""", src))
+        dispatch_actions = set(re.findall(r"if action == ['\"]([^'\"]+)['\"]:", src))
         self.assertEqual(dispatch_actions, set(wc_api.SUPPORTED_ACTIONS))
         self.assertEqual(len(wc_api.SUPPORTED_ACTIONS), len(set(wc_api.SUPPORTED_ACTIONS)))
+
+    def test_list_actions_describe_backward_compatible(self) -> None:
+        base = subprocess.run([sys.executable, '-m', 'wildcards.wc_api', '--list-actions'], text=True, capture_output=True, cwd=str(ROOT))
+        self.assertEqual(base.returncode, 0, base.stderr)
+        d = json.loads(base.stdout)
+        self.assertEqual(sorted(d.keys()), ['action_count', 'actions', 'ok'])
+
+        desc = subprocess.run([sys.executable, '-m', 'wildcards.wc_api', '--list-actions', '--describe', '--lang', 'en'], text=True, capture_output=True, cwd=str(ROOT))
+        self.assertEqual(desc.returncode, 0, desc.stderr)
+        d2 = json.loads(desc.stdout)
+        self.assertEqual(d2['ok'], True)
+        self.assertEqual(d2['action_count'], len(d2['actions']))
+        self.assertEqual(d2['schema_version'], '1.1')
+        self.assertEqual(d2['lang'], 'en')
+        self.assertEqual(set(d2['descriptions'].keys()), set(d2['actions']))
+        sample = d2['descriptions']['to_cents']
+        for k in ['label','summary','talkback','category','statute_refs','requires_cents','unverified_term_policy']:
+            self.assertIn(k, sample)
+
+    def test_list_actions_describe_es_and_invalid_lang(self) -> None:
+        es = subprocess.run([sys.executable, '-m', 'wildcards.wc_api', '--list-actions', '--describe', '--lang', 'es'], text=True, capture_output=True, cwd=str(ROOT))
+        self.assertEqual(es.returncode, 0, es.stderr)
+        d = json.loads(es.stdout)
+        self.assertEqual(d['lang'], 'es')
+        self.assertIn('to_cents', d['descriptions'])
+
+        bad = subprocess.run([sys.executable, '-m', 'wildcards.wc_api', '--list-actions', '--describe', '--lang', 'fr'], text=True, capture_output=True, cwd=str(ROOT))
+        self.assertEqual(bad.returncode, 2)
+        err = json.loads(bad.stdout)
+        self.assertFalse(err['ok'])
+        self.assertEqual(err['error']['type'], 'ValueError')
+        self.assertIn('supported', err['error']['message'])
+
+    def test_action_registry_parity(self) -> None:
+        from wildcards.action_registry import ACTION_METADATA, SUPPORTED_LANGS
+        self.assertEqual(set(ACTION_METADATA.keys()), set(wc_api.SUPPORTED_ACTIONS))
+        for action, langs in ACTION_METADATA.items():
+            self.assertEqual(set(langs.keys()), set(SUPPORTED_LANGS), action)
+            for lang, meta in langs.items():
+                for k in ['label','summary','talkback','category','statute_refs','requires_cents','unverified_term_policy']:
+                    self.assertIn(k, meta, (action, lang))
+                self.assertIsInstance(meta['statute_refs'], list)
+                self.assertIsInstance(meta['requires_cents'], bool)
+                self.assertTrue(meta['label'])
+                self.assertTrue(meta['summary'])
 
     def test_cli_malformed_json_error_shape(self) -> None:
         proc = subprocess.run(

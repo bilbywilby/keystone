@@ -54,6 +54,14 @@ make wc-api ACTION=wc10_replay
 ## Bridge actions (existing Keystone modules)
 `bridge_pii_redact`, `bridge_sol_clock`, `bridge_timeline`, `bridge_cost_variance`, `bridge_deadline_copilot`, `bridge_evidence_integrity`, `bridge_evidence_chain`.
 
+## Discovery
+```bash
+python3 -m wildcards.wc_api --list-actions
+python3 -m wildcards.wc_api --list-actions --describe --lang en
+python3 -m wildcards.wc_api --list-actions --describe --lang es
+```
+Default `--list-actions` output is backward-compatible (`ok`, `actions`, `action_count`). `--describe` adds `schema_version`, `lang`, and `descriptions`.
+
 ## Safety notes
 - Stdlib-only, deterministic, no network.
 - PII-sensitive actions require explicit salt; raw PII must not be exported.
