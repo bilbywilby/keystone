@@ -50,6 +50,7 @@ make wc-api ACTION=wc10_replay
 | `bilingual_appeal_pack` | EN/ES templates + citation/lint safety pack. |
 | `audit_trail_timeline_merge` | Merge claim timeline with evidence checkpoints. |
 | `wildcard_contract_snapshot` | Deterministic CI contract snapshot. |
+| `disclosure_preflight` | Fail-closed PII/k-anonymity/wording preflight for exports. |
 
 ## Bridge actions (existing Keystone modules)
 `bridge_pii_redact`, `bridge_sol_clock`, `bridge_timeline`, `bridge_cost_variance`, `bridge_deadline_copilot`, `bridge_evidence_integrity`, `bridge_evidence_chain`.
@@ -60,6 +61,12 @@ python3 -m wildcards.wc_api --list-actions
 python3 -m wildcards.wc_api --list-actions --describe --lang en
 python3 -m wildcards.wc_api --list-actions --describe --lang es
 ```
+
+## Gates / Scripts
+- `python3 scripts/check_wc_contract.py --require-reason-key` — contract + describe + reason_key checks
+- `python3 scripts/shadow_contract_check.py --require-reason-key` — cross-repo shadow runner
+- `python3 scripts/verify_wc_ledger.py <ledger.jsonl|dir>` — verify replay hash-chain ledger
+- `sh scripts/wc_replay_check.sh` — replay + API smokes (optional `WC_LEDGER_DIR` appends ledger)
 Default `--list-actions` output is backward-compatible (`ok`, `actions`, `action_count`). `--describe` adds `schema_version`, `lang`, and `descriptions`.
 
 ## Safety notes
