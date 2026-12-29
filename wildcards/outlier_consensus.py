@@ -10,6 +10,8 @@ from typing import Any, Dict, List, Sequence
 
 from .pricing_explain import _to_decimal
 
+__all__ = ["MAD_SCALE", "MAD_THRESHOLD", "IQR_MULTIPLIER", "MIN_VOTES", "consensus_vote", "batch_consensus", "format_consensus"]
+
 MAD_SCALE = Decimal("1.4826")
 MAD_THRESHOLD = Decimal("3")
 IQR_MULTIPLIER = Decimal("1.5")
@@ -69,7 +71,14 @@ def consensus_vote(value: Any, peers: Sequence[Any]) -> Dict[str, object]:
 
     flags = {"mad": bool(mad_flag), "iqr": bool(iqr_flag), "p95": bool(p95_flag)}
     votes = sum(1 for f in flags.values() if f)
-    return {"value": v, "flags": flags, "votes": votes, "flagged": votes >= MIN_VOTES}
+    flagged = votes >= MIN_VOTES
+    return {
+        "value": v,
+        "flags": flags,
+        "votes": votes,
+        "flagged": flagged,
+        "summary": format_consensus({"flagged": flagged, "votes": votes, "flags": flags, "value": v}),
+    }
 
 
 def batch_consensus(values: Sequence[Any]) -> Dict[str, object]:
@@ -79,8 +88,19 @@ def batch_consensus(values: Sequence[Any]) -> Dict[str, object]:
     for i, v in enumerate(parsed):
         peers = parsed[:i] + parsed[i + 1:]
         results.append(consensus_vote(v, peers))
+    flagged = [i for i, r in enumerate(results) if r["flagged"]]
     return {
         "count": len(parsed),
-        "flagged_indices": [i for i, r in enumerate(results) if r["flagged"]],
+        "flagged_indices": flagged,
         "results": results,
+        "summary": f"{len(flagged)} of {len(parsed)} value(s) flagged by >= {MIN_VOTES} methods.",
     }
+
+
+def format_consensus(result: Dict[str, object]) -> str:
+    """Format a consensus result as a one-line human-readable summary."""
+    flags = result.get("flags") or {}
+    parts = [name.upper() for name, hit in flags.items() if hit]
+    method_text = ", ".join(parts) if parts else "none"
+    state = "FLAGGED" if result.get("flagged") else "OK"
+    return f"{state}: votes={result.get('votes', 0)} methods={method_text} value={result.get('value')}"

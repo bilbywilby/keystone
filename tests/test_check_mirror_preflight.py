@@ -42,9 +42,7 @@ class TestCheckMirrorPreflight(unittest.TestCase):
     def _install_mock_mountpoint(self, *, exit_code: int) -> None:
         mock_mp = self.bin_dir / "mountpoint"
         mock_mp.write_text(
-            f"#!/usr/bin/env sh
-exit {exit_code}
-",
+            f"#!/usr/bin/env sh\nexit {exit_code}\n",
             encoding="utf-8",
         )
         os.chmod(mock_mp, 0o700)
@@ -59,21 +57,13 @@ exit {exit_code}
     ) -> subprocess.CompletedProcess[str]:
         harness = self.root / "run_preflight.sh"
         harness.write_text(
-            "#!/usr/bin/env sh
-"
-            "set -eu
-"
-            "umask 077
-"
-            f'SCRIPT="{self.script_path}"
-'
-            # Extract only the function definition up to its closing brace to avoid main loop execution.
-            "fn_body="$(awk '/^check_mirror_preflight\(\) \{/{flag=1} flag{print} /^\\}$/{if(flag){exit}}' "$SCRIPT")"
-"
-            'eval "$fn_body"
-'
-            'check_mirror_preflight "$1" "$2"
-',
+            "#!/usr/bin/env sh\n"
+            "set -eu\n"
+            "umask 077\n"
+            f'SCRIPT="{self.script_path}"\n'
+            "fn_body=\"$(awk '/^check_mirror_preflight\\(\\) \\{/{flag=1} flag{print} /^\\}$/{if(flag){exit}}' \\\"$SCRIPT\\\")\"\n"
+            'eval "$fn_body"\n'
+            'check_mirror_preflight "$1" "$2"\n',
             encoding="utf-8",
         )
         os.chmod(harness, 0o700)

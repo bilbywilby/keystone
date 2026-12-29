@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Simple edge case tests for wildcard improvements."""
+"""Simple edge case tests for baseline guard, CCI modifier diff, and EOB sanitizer."""
 from __future__ import annotations
 
 from decimal import Decimal
 import unittest
 
 from scripts.baseline_guard import compute_guarded_baseline
-from scripts.cci_modifier_diff import audit_claim_lines, ALLOWED_UNBUNDLE_MODS
+from scripts.cci_modifier_diff import audit_claim_lines
 from scripts.sanitize_eob import sanitize_eob_text
 
 
@@ -40,6 +40,10 @@ class TestEdgeCasesCci(unittest.TestCase):
         audited = audit_claim_lines(lines, {("99214", "99213")}, sb1071_cap_rate=None)
         self.assertFalse(audited[0].flagged)
 
+
+class TestEdgeCasesSanitize(unittest.TestCase):
+    """Edge cases for EOB sanitizer (human-readable wrapper)."""
+
     def test_pure_ascii_sanitize(self) -> None:
         result = sanitize_eob_text("CPT 99214 office visit")
         self.assertEqual(result.action, "ok")
@@ -49,6 +53,7 @@ class TestEdgeCasesCci(unittest.TestCase):
     def test_only_invisible_sanitize(self) -> None:
         result = sanitize_eob_text("\u200bHello\u200bWorld")
         self.assertEqual(result.action, "ok")
+        self.assertEqual(result.text, "HelloWorld")
         self.assertGreater(result.stripped_invisible, 0)
 
 

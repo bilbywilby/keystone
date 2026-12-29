@@ -10,6 +10,14 @@ import math
 from decimal import Decimal, InvalidOperation
 from typing import Any, Dict, List
 
+__all__ = [
+    "VAGUE_TOKENS",
+    "MIN_RATIONALE_LEN",
+    "rationale_status",
+    "audit_rationale",
+    "format_audit",
+]
+
 VAGUE_TOKENS = frozenset({
     "OTHER",
     "N/A",
@@ -57,7 +65,7 @@ def rationale_status(reason: Any) -> str:
 def audit_rationale(claim: Dict[str, Any]) -> Dict[str, object]:
     """Audit one claim dict for rationale and zero-payment dark patterns.
 
-    Returns {"ok": bool, "flags": [...], "rationale_status": str}.
+    Returns {"ok": bool, "flags": [...], "rationale_status": str, "summary": str}.
     Raises ValueError on malformed/non-finite amounts (fail-closed).
     """
     if not isinstance(claim, dict):
@@ -86,4 +94,14 @@ def audit_rationale(claim: Dict[str, Any]) -> Dict[str, object]:
     if zero_payment and not has_denial_code:
         flags.append("PA_ZERO_PAYMENT")
 
-    return {"ok": not flags, "flags": flags, "rationale_status": status}
+    result = {"ok": not flags, "flags": flags, "rationale_status": status}
+    result["summary"] = format_audit(result)
+    return result
+
+
+def format_audit(result: Dict[str, object]) -> str:
+    """Format an audit result as a one-line human-readable summary."""
+    if result.get("ok"):
+        return "OK: rationale present and no zero-payment ambiguity."
+    flags = result.get("flags") or []
+    return "FLAGGED: " + "; ".join(str(f) for f in flags)
