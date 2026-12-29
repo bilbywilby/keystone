@@ -48,6 +48,7 @@ echo "OK"
 
 section "Wildcard unit tests"
 python3 -m unittest tests.test_wildcard_10 -v 2>&1 | tail -2
+python3 -m unittest discover -s wildcards/tests -p 'test_*.py' -v 2>&1 | tail -2
 
 section "COB Loop 2430 reconciliation (zero-balance + adversarial)"
 if [ -d "Health/tests" ]; then

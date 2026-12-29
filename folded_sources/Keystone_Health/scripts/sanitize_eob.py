@@ -39,6 +39,12 @@ class SanitizeResult:
     warnings: List[str]
     sha256_original: str
     sha256_sanitized: str
+    stripped_invisible: int = 0
+
+    @property
+    def text(self) -> str:
+        """Alias for sanitized_text (human-readable API)."""
+        return self.sanitized_text
 
 
 # Confusable character pairs (simplified - extends as needed)
@@ -178,7 +184,17 @@ def sanitize_text(text: str) -> SanitizeResult:
         warnings=warnings,
         sha256_original=sha256_original,
         sha256_sanitized=sha256_sanitized,
+        stripped_invisible=invisible_count,
     )
+
+
+def sanitize_eob_text(text: str) -> SanitizeResult:
+    """Sanitize a single EOB/text string (human-readable convenience wrapper).
+
+    Returns a SanitizeResult with .text/.sanitized_text, .action, and
+    .stripped_invisible for quick checks.
+    """
+    return sanitize_text(text)
 
 
 def sanitize_eob_csv(csv_text: str, quarantine_path: Path | None = None) -> List[SanitizeResult]:

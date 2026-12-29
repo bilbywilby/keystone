@@ -34,6 +34,7 @@ ALLOWED_EXACT = {
     "START_HERE.md",
     "keystone_health_audit_engine_apa.md",
     "playwright.config.mjs",
+    "pytest.ini",
     "scaffold_wildcards.sh",
     "test_manifest_and_leak_guard.py",
 }
