@@ -49,5 +49,14 @@ class TestNew10N(unittest.TestCase):
         ok = dispatch('disclosure_preflight', {'text':'Neutral factual summary.', 'cohort_size':12, 'min_k':5})['result']
         self.assertTrue(ok['ok'])
 
+    def test_statute_window_delta(self):
+        out = dispatch('statute_window_delta', {'anchor_date':'2025-01-01','as_of':'2025-12-31','window_days':365,'label':'test'})['result']
+        self.assertEqual(out['due_date'], '2026-01-01')
+        self.assertEqual(out['days_remaining'], 1)
+        self.assertFalse(out['expired'])
+        out2 = dispatch('statute_window_delta', {'anchor_date':'2025-01-01','as_of':'2026-01-02','window_days':365})['result']
+        self.assertTrue(out2['expired'])
+        self.assertEqual(out2['status'], 'expired')
+
 if __name__=='__main__':
     unittest.main()

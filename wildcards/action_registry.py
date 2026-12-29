@@ -176,4 +176,8 @@ ACTION_METADATA: Dict[str, Dict[str, Dict[str, Any]]] = {
         "en": {"label":"Disclosure Preflight","summary":"Checks text for PII, k-anonymity, and unsafe wording before export.","talkback":"Disclosure Preflight. Checks text for PII, k-anonymity, and unsafe wording before export.","category":"validation","statute_refs":["HIPAA Privacy Rule","FDCPA 15 U.S.C. § 1692"],"requires_cents":False,"unverified_term_policy":"reject"},
         "es": {"label":"Previsión de divulgación","summary":"Revisa texto por PII, k-anonimato y lenguaje inseguro antes de exportar.","talkback":"Previsión de divulgación. Revisa texto por PII, k-anonimato y lenguaje inseguro antes de exportar.","category":"validation","statute_refs":["HIPAA Privacy Rule","FDCPA 15 U.S.C. § 1692"],"requires_cents":False,"unverified_term_policy":"reject"},
     },
+    "statute_window_delta": {
+        "en": {"label":"Statute Window Delta","summary":"Calculates deterministic days remaining before a statute or appeal window expires.","talkback":"Statute Window Delta. Calculates deterministic days remaining before a statute or appeal window expires.","category":"audit","statute_refs":["42 Pa.C.S. § 5525(a)"],"requires_cents":False,"unverified_term_policy":"flag_as_unverified"},
+        "es": {"label":"Delta de plazo legal","summary":"Calcula días deterministas restantes antes de que venza un plazo legal o de apelación.","talkback":"Delta de plazo legal. Calcula días deterministas restantes antes de que venza un plazo legal o de apelación.","category":"audit","statute_refs":["42 Pa.C.S. § 5525(a)"],"requires_cents":False,"unverified_term_policy":"flag_as_unverified"},
+    },
 }
