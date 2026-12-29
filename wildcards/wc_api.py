@@ -186,7 +186,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--output", help="JSON output file (default: stdout)")
     args = ap.parse_args(argv)
     try:
-        if args.input:
+        if args.input and args.input != '-':
             payload = json.loads(Path(args.input).read_text(encoding="utf-8"))
         else:
             raw = sys.stdin.read()

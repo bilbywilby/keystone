@@ -74,6 +74,15 @@ def verify_contract_snapshot() -> None:
         raise SystemExit(proc.returncode)
 
 
+def run_contract_check() -> None:
+    env = dict(os.environ)
+    env["PYTHONPATH"] = str(ROOT)
+    env["PYTHONDONTWRITEBYTECODE"] = "1"
+    proc = subprocess.run([sys.executable, str(ROOT / "scripts/check_wc_contract.py")], cwd=str(ROOT), env=env, check=False)
+    if proc.returncode != 0:
+        raise SystemExit(proc.returncode)
+
+
 def main() -> None:
     run_suite("wildcards/tests")
     run_suite("tests")
@@ -86,6 +95,7 @@ def main() -> None:
     else:
         print("SKIP: root MANIFEST.sha256 not present")
     verify_contract_snapshot()
+    run_contract_check()
 
 
 if __name__ == "__main__":
