@@ -260,12 +260,67 @@ def verify_manifest_sha256(manifest_path: Path, base_dir: Path | None = None) ->
     return (len(errors) == 0, errors)
 
 
-def append_chained_event(ledger_path: Path, event_without_hash: Dict[str, Any], *, verify_existing: bool = True) -> Dict[str, Any]:
-    """Append a new hash-chained event atomically without mutating prior lines."""
+def read_last_non_empty_line(ledger_path: Path) -> Optional[str]:
+    """Read only the last non-empty JSONL line without loading the full ledger."""
     ledger_path = Path(ledger_path)
     _refuse_symlink(ledger_path)
-    existing_lines: List[str] = []
+    if not ledger_path.exists():
+        return None
+    if not ledger_path.is_file():
+        raise ValueError(f"Ledger path is not a regular file: {ledger_path}")
+    with ledger_path.open("rb") as f:
+        f.seek(0, os.SEEK_END)
+        size = f.tell()
+        if size == 0:
+            return None
+        pos = size
+        chunks: List[bytes] = []
+        while pos > 0:
+            read_len = min(8192, pos)
+            pos -= read_len
+            f.seek(pos)
+            buf = f.read(read_len)
+            if not chunks:
+                buf = buf.rstrip(b"\r\n")
+                if not buf:
+                    continue
+            nl = buf.rfind(b"\n")
+            if nl != -1:
+                chunks.append(buf[nl + 1:])
+                candidate = b"".join(reversed(chunks)).strip()
+                if candidate:
+                    return candidate.decode("utf-8")
+                chunks.clear()
+                buf = buf[:nl].rstrip(b"\r\n")
+                if not buf:
+                    continue
+                nl2 = buf.rfind(b"\n")
+                if nl2 != -1:
+                    chunks.append(buf[nl2 + 1:])
+                else:
+                    chunks.append(buf)
+                    continue
+                candidate = b"".join(reversed(chunks)).strip()
+                if candidate:
+                    return candidate.decode("utf-8")
+                chunks.clear()
+                continue
+            else:
+                chunks.append(buf)
+        if not chunks:
+            return None
+        line = b"".join(reversed(chunks)).strip()
+        return line.decode("utf-8") if line else None
+
+
+def append_chained_event(ledger_path: Path, event_without_hash: Dict[str, Any], *, verify_existing: bool = True) -> Dict[str, Any]:
+    """Append a hash-chained event; tail-read O(1) when verify_existing=False."""
+    ledger_path = Path(ledger_path)
+    _refuse_symlink(ledger_path)
+    ledger_path.parent.mkdir(parents=True, exist_ok=True)
+    _refuse_symlink(ledger_path.parent)
     prev_hash = GENESIS
+    needs_leading_newline = False
     if ledger_path.exists():
         if verify_existing:
             existing = read_jsonl(ledger_path)
@@ -274,17 +329,43 @@ def append_chained_event(ledger_path: Path, event_without_hash: Dict[str, Any], 
                 raise ValueError("existing ledger chain invalid: " + "; ".join(errors))
             if existing:
                 prev_hash = str(existing[-1].get("event_hash") or GENESIS)
-        with ledger_path.open("r", encoding="utf-8") as handle:
-            existing_lines = [ln.rstrip("\n") for ln in handle if ln.strip()]
-            if not verify_existing and existing_lines:
-                last = json.loads(existing_lines[-1])
-                prev_hash = str(last.get("event_hash") or GENESIS)
+            last_line = read_last_non_empty_line(ledger_path)
+        else:
+            last_line = read_last_non_empty_line(ledger_path)
+            if last_line is not None:
+                last_event = json.loads(last_line)
+                if not isinstance(last_event, dict) or not isinstance(last_event.get("event_hash"), str):
+                    raise ValueError("Tail JSONL line missing string event_hash")
+                prev_hash = str(last_event["event_hash"])
+        if last_line is not None:
+            with ledger_path.open("rb") as f:
+                f.seek(0, os.SEEK_END)
+                size = f.tell()
+                if size > 0:
+                    f.seek(size - 1)
+                    needs_leading_newline = f.read(1) != b"\n"
     record = dict(event_without_hash)
     record["prev_event_hash"] = prev_hash
     record["event_hash"] = event_hash(record)
     serialized = canon(record)
-    payload = ("\n".join([*existing_lines, serialized]) + "\n").encode("utf-8")
-    atomic_write_bytes(ledger_path, payload, mode=0o600)
+    prefix = "\n" if needs_leading_newline else ""
+    encoded = (prefix + serialized + "\n").encode("utf-8")
+    if not ledger_path.exists():
+        atomic_write_bytes(ledger_path, encoded, mode=0o600)
+    else:
+        fd = os.open(str(ledger_path), os.O_WRONLY | os.O_APPEND)
+        try:
+            os.fchmod(fd, 0o600)
+            view = memoryview(encoded)
+            written = 0
+            while written < len(encoded):
+                n = os.write(fd, view[written:])
+                if n <= 0:
+                    raise OSError("Short write during chained ledger append")
+                written += n
+            os.fsync(fd)
+        finally:
+            os.close(fd)
     return record
 
 
