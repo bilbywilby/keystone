@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import subprocess
 import sys
 import unittest
@@ -128,6 +129,57 @@ class WcApiTests(unittest.TestCase):
     def test_dispatch_rejects_non_object_payload(self) -> None:
         with self.assertRaises(ValueError):
             dispatch('to_cents', ['not', 'a', 'dict'])  # type: ignore[arg-type]
+
+    def test_cli_non_dict_stdin_payloads_return_exit_2(self) -> None:
+        env = os.environ.copy()
+        env["PYTHONDONTWRITEBYTECODE"] = "1"
+        existing_pp = env.get("PYTHONPATH", "")
+        env["PYTHONPATH"] = (
+            str(ROOT) if not existing_pp else f"{ROOT}{os.pathsep}{existing_pp}"
+        )
+
+        cases = (
+            ("list", '["not", "an", "object"]'),
+            ("int", "42"),
+            ("string", '"hello"'),
+            ("null", "null"),
+            ("bool_true", "true"),
+            ("bool_false", "false"),
+            ("trailing_garbage", '{"ok": true} trailing_garbage'),
+        )
+
+        for label, raw_payload in cases:
+            with self.subTest(payload_type=label):
+                proc = subprocess.run(
+                    [
+                        sys.executable,
+                        "-m",
+                        "wildcards.wc_api",
+                        "--action",
+                        "to_cents",
+                        "--input",
+                        "-",
+                    ],
+                    input=raw_payload,
+                    text=True,
+                    capture_output=True,
+                    cwd=str(ROOT),
+                    env=env,
+                    check=False,
+                )
+
+                self.assertEqual(proc.returncode, 2, msg=proc.stderr)
+                data = json.loads(proc.stdout)
+                self.assertIsInstance(data, dict)
+                self.assertIs(data.get("ok"), False)
+                self.assertEqual(data.get("action"), "to_cents")
+
+                err = data.get("error")
+                self.assertIsInstance(err, dict)
+                self.assertIsInstance(err.get("type"), str)
+                self.assertTrue(err["type"])
+                self.assertIsInstance(err.get("message"), str)
+                self.assertTrue(err["message"])
 
 
 if __name__ == '__main__':
