@@ -19,6 +19,7 @@ from wildcards.claim_audit import safe_audit_claim  # noqa: E402
 from wildcards.hash_chain import append_chained_jsonl  # noqa: E402
 from wildcards.intake_bounds import quarantine_record, read_bounded, sanitize_payload, validate_claim_schema  # noqa: E402
 from wildcards.provenance_gate import verified_mode_violations  # noqa: E402
+from wildcards.packet_compiler import compile_packet  # noqa: E402
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -29,6 +30,8 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--envelope-out", help="Write additive audit_envelope JSON to this path")
     p.add_argument("--max-bytes", type=int, default=256 * 1024)
     p.add_argument("--verified-mode", action="store_true", help="Fail closed if unverified provenance/placeholders are present")
+    p.add_argument("--provenance-policy", help="JSON policy file (allowed provenance prefixes/required fields)")
+    p.add_argument("--packet-out", help="Optional output directory for deterministic packet (JSON/MD/MANIFEST)")
     args = p.parse_args(argv)
 
     raw = b""
@@ -61,7 +64,11 @@ def main(argv: list[str] | None = None) -> int:
 
     # Verified-mode provenance gate (fail closed).
     if args.verified_mode:
-        prov_violations = verified_mode_violations(report)
+        policy = None
+        if args.provenance_policy:
+            from wildcards.provenance_gate import load_provenance_policy
+            policy = load_provenance_policy(Path(args.provenance_policy))
+        prov_violations = verified_mode_violations(report, policy=policy)
         if prov_violations:
             envelope = {"schema_version":"1.0","ok":False,"flags":["UNVERIFIED_PROVENANCE"],"error":"verified mode refuses UNVERIFIED provenance/placeholders","provenance_violations":prov_violations,"audit_envelope":report}
             print(json.dumps(envelope, sort_keys=True, ensure_ascii=False))
@@ -70,6 +77,12 @@ def main(argv: list[str] | None = None) -> int:
     envelope = {"audit_envelope": report}  # additive key; preserves existing top-level report usage elsewhere
     if args.ledger:
         append_chained_jsonl(Path(args.ledger), [envelope])
+    if args.packet_out:
+        findings = []
+        for flag in (report.get("flags") or []):
+            findings.append({"severity":"info","rule_code":flag,"title":flag,"citation":"","message":"Review required"})
+        compile_packet(Path(args.packet_out), case_id=str(report.get("claim_id") or "UNKNOWN"), summary={"ok": report.get("ok"), "flags": len(report.get("flags") or [])}, findings=findings, exhibits=[], citations=[], generated_at=None)
+        envelope["packet_out"] = args.packet_out
     if args.envelope_out:
         out = Path(args.envelope_out)
         out.parent.mkdir(parents=True, exist_ok=True)

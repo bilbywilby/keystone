@@ -1,0 +1,12 @@
+{
+  "schema_version": "1.0",
+  "allowed_provenance_prefixes": [
+    "VERIFIED_PACK:",
+    "VERIFIED_SOURCE:",
+    "LOCAL_ATTESTED:"
+  ],
+  "required_provenance_fields": [
+    "provenance"
+  ],
+  "notes": "Fail-closed verified-mode policy. UNVERIFIED* markers are always rejected."
+}

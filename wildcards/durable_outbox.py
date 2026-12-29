@@ -38,6 +38,8 @@ class DurableOutbox:
     @contextmanager
     def _locked(self) -> Iterator[None]:
         self.lock_path.parent.mkdir(parents=True, exist_ok=True)
+        if self.lock_path.is_symlink() or self.path.is_symlink():
+            raise OSError(f"refusing symlink outbox/lock path: {self.path}")
         fd = os.open(str(self.lock_path), os.O_CREAT | os.O_RDWR, 0o600)
         try:
             fcntl.flock(fd, fcntl.LOCK_EX)
@@ -49,6 +51,8 @@ class DurableOutbox:
                 os.close(fd)
 
     def _read_rows(self) -> List[Dict[str, Any]]:
+        if self.path.is_symlink():
+            raise OSError(f"refusing to read symlink outbox: {self.path}")
         if not self.path.exists():
             return []
         rows: List[Dict[str, Any]] = []
@@ -61,11 +65,19 @@ class DurableOutbox:
         return rows
 
     def _append_row(self, row: Dict[str, Any]) -> None:
+        if self.path.is_symlink():
+            raise OSError(f"refusing to append to symlink outbox: {self.path}")
         line = json.dumps(row, sort_keys=True, separators=(",", ":"), ensure_ascii=False) + "\n"
-        with self.path.open("a", encoding="utf-8") as fh:
-            fh.write(line)
-            fh.flush()
-            os.fsync(fh.fileno())
+        flags = os.O_WRONLY | os.O_CREAT | os.O_APPEND
+        nofollow = getattr(os, "O_NOFOLLOW", 0)
+        fd = os.open(str(self.path), flags | nofollow, 0o600)
+        try:
+            with os.fdopen(fd, "a", encoding="utf-8") as fh:
+                fh.write(line)
+                fh.flush()
+                os.fsync(fh.fileno())
+        except Exception:
+            raise
 
     def append(self, idempotency_key: str, payload: Dict[str, Any]) -> Dict[str, Any]:
         """Append payload if new. Returns receipt with status: ACCEPTED|DUPLICATE|CONFLICT."""
