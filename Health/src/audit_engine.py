@@ -44,6 +44,7 @@ from typing import Any, Dict, List, NamedTuple, Optional, Tuple
 
 from src.schema import ClaimRecord, sanitize_claims_json, VAGUE_DENIAL_REASONS
 from src.gpci_coverage import CoverageMap, UnverifiedGpciError
+from src.claim_flags import amount_flags_for_record
 
 # ---------------------------------------------------------------------------
 # Rule-benchmark container
@@ -590,8 +591,6 @@ class AuditEngine:
     # AMOUNT FLAGGING (review signals, no legal conclusion)
     # ------------------------------------------------------------------
     def check_amount_flags(self, record: ClaimRecord) -> List[AuditViolation]:
-        if amount_flags_for_record is None:
-            return []
         try:
             flags = amount_flags_for_record(record)
         except Exception:
