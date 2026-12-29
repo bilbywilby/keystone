@@ -8,7 +8,7 @@ from __future__ import annotations
 import re
 from typing import Any, Dict, List
 
-__all__ = ["scan_for_residual_pii", "gate_export_text"]
+__all__ = ["scan_for_residual_pii", "gate_export_text", "gate_layout_blocks"]
 
 PATTERNS = {
     "ssn": re.compile(r"\b\d{3}-\d{2}-\d{4}\b"),
@@ -41,3 +41,53 @@ def gate_export_text(text: str, *, min_confidence: float = 1.0, confidence: floa
         reasons.append("RESIDUAL_PII")
     status = "QUARANTINE" if reasons else "OK"
     return {"status": status, "ok": status == "OK", "reasons": reasons, "findings": findings, "confidence": confidence}
+
+
+def gate_layout_blocks(blocks: list[dict[str, Any]], *, min_confidence: float = 0.85) -> Dict[str, Any]:
+    """Fail-closed gate for OCR/layout-extracted blocks.
+
+    Each block: {"text": str, "confidence": float (0..1), "bbox": [x,y,w,h] (optional)}
+    Blocks with missing/low confidence or residual PII are quarantined.
+    """
+    if not isinstance(blocks, list):
+        raise ValueError("blocks must be a list")
+    if not (0.0 <= min_confidence <= 1.0):
+        raise ValueError("min_confidence must be within 0..1")
+    reasons: List[str] = []
+    findings: List[Dict[str, Any]] = []
+    sanitized: List[Dict[str, Any]] = []
+    for i, b in enumerate(blocks):
+        if not isinstance(b, dict):
+            reasons.append("INVALID_BLOCK")
+            findings.append({"index": i, "type": "INVALID_BLOCK"})
+            continue
+        text = b.get("text", "")
+        conf = b.get("confidence", 0.0)
+        if not isinstance(text, str):
+            reasons.append("INVALID_BLOCK_TEXT")
+            findings.append({"index": i, "type": "INVALID_BLOCK_TEXT"})
+            continue
+        if not isinstance(conf, (int, float)) or isinstance(conf, bool) or not (0.0 <= float(conf) <= 1.0):
+            reasons.append("INVALID_CONFIDENCE")
+            findings.append({"index": i, "type": "INVALID_CONFIDENCE"})
+            conf = 0.0
+        conf = float(conf)
+        bbox = b.get("bbox")
+        if bbox is not None:
+            if not (isinstance(bbox, list) and len(bbox) == 4 and all(isinstance(n, (int, float)) and not isinstance(n, bool) for n in bbox)):
+                reasons.append("INVALID_BBOX")
+                findings.append({"index": i, "type": "INVALID_BBOX"})
+        if conf < min_confidence:
+            reasons.append("LOW_CONFIDENCE")
+            findings.append({"index": i, "type": "LOW_CONFIDENCE", "confidence": conf})
+        pii = scan_for_residual_pii(text)
+        for p in pii:
+            reasons.append("RESIDUAL_PII")
+            findings.append({"index": i, **p})
+        sanitized.append({"index": i, "text": text, "confidence": conf, "bbox": bbox, "pii": pii})
+    # de-dupe reasons
+    seen=set(); uniq=[]
+    for r in reasons:
+        if r not in seen: seen.add(r); uniq.append(r)
+    status = "QUARANTINE" if uniq else "OK"
+    return {"status": status, "ok": status == "OK", "reasons": uniq, "findings": findings, "blocks": sanitized}

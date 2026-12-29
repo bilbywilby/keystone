@@ -7,7 +7,7 @@ from __future__ import annotations
 import os
 from typing import Any, Callable, Dict, List
 
-__all__ = ["FaultPlan", "faulty_open"]
+__all__ = ["FaultPlan", "faulty_open", "FaultyFS"]
 
 
 class FaultPlan:
@@ -35,3 +35,33 @@ def faulty_open(plan: FaultPlan, real_open: Callable[..., Any], op_name: str = "
         plan.maybe_fail(op_name)
         return real_open(*args, **kwargs)
     return _open
+
+
+class FaultyFS:
+    """Small virtualized POSIX-fault wrapper for deterministic tests.
+
+    Wraps selected os/path operations; raises from FaultPlan on named ops.
+    """
+    def __init__(self, plan: FaultPlan):
+        self.plan = plan
+
+    def replace(self, src, dst):
+        self.plan.maybe_fail("replace")
+        return os.replace(src, dst)
+
+    def fsync(self, fd):
+        self.plan.maybe_fail("fsync")
+        return os.fsync(fd)
+
+    def write(self, fd, data):
+        self.plan.maybe_fail("write")
+        return os.write(fd, data)
+
+    def open(self, path, flags, mode=0o777):
+        self.plan.maybe_fail("open")
+        return os.open(path, flags, mode)
+
+    def read_file(self, path: str, *args, **kwargs):
+        self.plan.maybe_fail("read")
+        with open(path, *args, **kwargs) as f:
+            return f.read()

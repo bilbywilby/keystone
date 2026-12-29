@@ -27,6 +27,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--quarantine", help="Quarantine JSONL path (required for invalid-input recording)")
     p.add_argument("--envelope-out", help="Write additive audit_envelope JSON to this path")
     p.add_argument("--max-bytes", type=int, default=256 * 1024)
+    p.add_argument("--verified-mode", action="store_true", help="Fail closed if unverified provenance/placeholders are present")
     args = p.parse_args(argv)
 
     raw = b""
@@ -56,6 +57,14 @@ def main(argv: list[str] | None = None) -> int:
         quarantine_record(qpath, reason_code="INVALID_INPUT", raw_bytes=raw)
         print(json.dumps({"audit_envelope": report}, sort_keys=True, ensure_ascii=False))
         return 1
+
+    # Verified-mode provenance gate (fail closed).
+    if args.verified_mode:
+        blob = json.dumps(report, sort_keys=True, ensure_ascii=False)
+        if "UNVERIFIED" in blob:
+            envelope = {"schema_version":"1.0","ok":False,"flags":["UNVERIFIED_PROVENANCE"],"error":"verified mode refuses UNVERIFIED provenance/placeholders","audit_envelope":report}
+            print(json.dumps(envelope, sort_keys=True, ensure_ascii=False))
+            return 3
 
     envelope = {"audit_envelope": report}  # additive key; preserves existing top-level report usage elsewhere
     if args.ledger:

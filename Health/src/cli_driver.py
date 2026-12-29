@@ -138,6 +138,7 @@ def audit_claim_file(
     strict_audit: bool = False,
     ledger_path: Path | None = None,
     quarantine_path: Path | None = None,
+    verified_mode: bool = False,
 ) -> int:
     """Audit a single claim JSON file and print the markdown report.
 
@@ -164,6 +165,10 @@ def audit_claim_file(
                 return 2
             claim = sanitize_payload(raw_obj)
             result = safe_audit_claim(claim)
+            if verified_mode and "UNVERIFIED" in json.dumps(result, sort_keys=True, ensure_ascii=False):
+                envelope = {"ok": False, "reason_code": "UNVERIFIED_PROVENANCE", "reason": "verified mode refuses UNVERIFIED provenance/placeholders", "audit_envelope": result}
+                print(json.dumps(envelope, sort_keys=True, ensure_ascii=False))
+                return 3
             envelope = {"ok": True, "audit_envelope": result}
             if ledger_path is not None:
                 append_chained_jsonl(ledger_path, [{"event": "strict_claim_audit", "source": str(claim_path), "audit": result}])
@@ -451,6 +456,7 @@ def main(argv: List[str] | None = None) -> int:
     strict_audit = False
     ledger_path: Path | None = None
     quarantine_path: Path | None = None
+    verified_mode = False
 
     i = 0
     while i < len(argv):
@@ -466,6 +472,9 @@ def main(argv: List[str] | None = None) -> int:
         elif argv[i] == "--quarantine-path" and i + 1 < len(argv):
             quarantine_path = Path(argv[i + 1])
             i += 2
+        elif argv[i] == "--verified-mode":
+            verified_mode = True
+            i += 1
         else:
             target_path = argv[i]
             i += 1
@@ -501,6 +510,7 @@ def main(argv: List[str] | None = None) -> int:
             strict_audit=strict_audit,
             ledger_path=ledger_path,
             quarantine_path=quarantine_path,
+            verified_mode=verified_mode,
         )
 
 
