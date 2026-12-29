@@ -13,9 +13,11 @@ from wildcards import (
     disclosure_check,
     dispute_compiler,
     drift_sentinel,
+    durable_outbox,
     eob_ledger,
     evidence_chain,
     hash_chain,
+    intake_bounds,
     jsonl_ledger,
     nsa_guard,
     outlier_consensus,
@@ -600,8 +602,9 @@ class TestWildcards(unittest.TestCase):
             hash_chain.append_chained_jsonl(p, [e3])
             lines = p.read_text(encoding="utf-8").splitlines()
             self.assertEqual(len(lines), 3)
-            ok, reason = hash_chain.verify_chain_file(p)
+            ok, code, reason = hash_chain.verify_chain_file(p)
             self.assertTrue(ok, reason)
+            self.assertEqual(code, "OK")
             mode = __import__("stat").S_IMODE(p.stat().st_mode)
             self.assertEqual(mode, 0o600)
 
@@ -610,18 +613,21 @@ class TestWildcards(unittest.TestCase):
             rec = json.loads(mutated[1])
             rec["totals"]["plan_paid_cents"] += 1
             mutated[1] = json.dumps(rec, sort_keys=True, separators=(",", ":"))
-            ok, reason = hash_chain.verify_chain_lines(mutated)
+            ok, code, reason = hash_chain.verify_chain_lines(mutated)
             self.assertFalse(ok)
+            self.assertEqual(code, "CHAIN_MISMATCH")
             self.assertIn("entry_hash mismatch", reason)
 
             # deletion
-            ok, reason = hash_chain.verify_chain_lines([lines[0], lines[2]])
+            ok, code, reason = hash_chain.verify_chain_lines([lines[0], lines[2]])
             self.assertFalse(ok)
+            self.assertEqual(code, "CHAIN_MISMATCH")
             self.assertIn("prev_hash mismatch", reason)
 
             # reorder
-            ok, reason = hash_chain.verify_chain_lines([lines[0], lines[2], lines[1]])
+            ok, code, reason = hash_chain.verify_chain_lines([lines[0], lines[2], lines[1]])
             self.assertFalse(ok)
+            self.assertEqual(code, "CHAIN_MISMATCH")
             self.assertIn("prev_hash mismatch", reason)
 
             # malformed tail fails closed on append
@@ -629,8 +635,9 @@ class TestWildcards(unittest.TestCase):
             bad.write_text('{"no_hash":true}\n', encoding="utf-8")
             with self.assertRaises(ValueError):
                 hash_chain.append_chained_jsonl(bad, [{"x": 1}])
-            ok, reason = hash_chain.verify_chain_lines(["not json"])
+            ok, code, reason = hash_chain.verify_chain_lines(["not json"])
             self.assertFalse(ok)
+            self.assertEqual(code, "CORRUPT_TAIL")
             self.assertIn("invalid json", reason)
 
     def test_46_safe_audit_claim_fail_closed(self):
@@ -644,6 +651,59 @@ class TestWildcards(unittest.TestCase):
         self.assertFalse(bad2["ok"])
         self.assertEqual(bad2["claim_id"], "X")
         self.assertIn("INVALID_INPUT", bad2["flags"])
+
+    def test_47_intake_bounds_and_quarantine(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as td:
+            p = Path(td) / "claim.json"
+            p.write_bytes(b'{"claim_id":"C1","allowed_cents":100,"denial_reason":"ok reason here"}')
+            raw = intake_bounds.read_bounded(p, max_bytes=1024)
+            claim = json.loads(raw.decode("utf-8"))
+            ok, reason = intake_bounds.validate_claim_schema(claim)
+            self.assertTrue(ok, reason)
+
+            ok, reason = intake_bounds.validate_claim_schema({"allowed_cents": 1.5})
+            self.assertFalse(ok)
+            self.assertIn("integer cents", reason)
+            ok, reason = intake_bounds.validate_claim_schema({"paid_amount": 10.5})
+            self.assertFalse(ok)
+            self.assertIn("binary float", reason)
+            ok, reason = intake_bounds.validate_claim_schema({"present_disclosures": "NOPE"})
+            self.assertFalse(ok)
+
+            q = Path(td) / "q" / "quarantine.jsonl"
+            rec = intake_bounds.quarantine_record(q, reason_code="BAD_SCHEMA", raw_bytes=b"{bad")
+            self.assertEqual(rec["reason_code"], "BAD_SCHEMA")
+            self.assertEqual(rec["byte_len"], 4)
+            self.assertIn("sha256", rec)
+            lines = q.read_text(encoding="utf-8").splitlines()
+            self.assertEqual(len(lines), 1)
+
+            big = Path(td) / "big.json"
+            big.write_bytes(b"x" * 10)
+            with self.assertRaises(ValueError):
+                intake_bounds.read_bounded(big, max_bytes=5)
+
+    def test_48_durable_outbox_idempotency_and_compaction(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as td:
+            ob = durable_outbox.DurableOutbox(Path(td) / "outbox.jsonl")
+            r1 = ob.append("k1", {"v": 1})
+            self.assertEqual(r1["status"], "ACCEPTED")
+            r2 = ob.append("k1", {"v": 1})
+            self.assertEqual(r2["status"], "DUPLICATE")
+            r3 = ob.append("k1", {"v": 2})
+            self.assertEqual(r3["status"], "CONFLICT")
+            pending = ob.pending()
+            self.assertEqual(len(pending), 1)
+            ob.mark_acked("k1")
+            self.assertEqual(ob.pending(), [])
+            summary = ob.compact()
+            self.assertEqual(summary["entries"], 1)
+            self.assertGreaterEqual(summary["conflicts"], 1)
+            # survives reload
+            ob2 = durable_outbox.DurableOutbox(Path(td) / "outbox.jsonl")
+            self.assertEqual(ob2.append("k1", {"v": 1})["status"], "DUPLICATE")
 
 
 if __name__ == "__main__":

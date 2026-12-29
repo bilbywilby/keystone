@@ -84,31 +84,52 @@ def append_chained_jsonl(path: Path, entries: Iterable[Dict[str, Any]], *, mode:
     return chained
 
 
-def verify_chain_lines(lines: Iterable[str]) -> Tuple[bool, str]:
-    """Verify JSONL chain lines; returns (ok, reason)."""
+def verify_chain_lines(lines: Iterable[str]) -> Tuple[bool, str, str]:
+    """Verify JSONL chain lines; returns (ok, code, reason).
+
+    Codes: OK, CORRUPT_TAIL, CHAIN_MISMATCH.
+    """
     expected_prev = GENESIS_HASH
+    saw_any = False
     for idx, raw in enumerate(lines):
+        if raw == "":
+            # tolerate a single trailing blank line only at end is handled by caller; blank mid-file is corruption
+            return False, "CORRUPT_TAIL", f"line {idx}: blank line"
+        saw_any = True
         try:
             record = json.loads(raw)
         except Exception as exc:
-            return False, f"line {idx}: invalid json ({exc})"
+            return False, "CORRUPT_TAIL", f"line {idx}: invalid json ({exc})"
         if not isinstance(record, dict):
-            return False, f"line {idx}: record must be object"
+            return False, "CORRUPT_TAIL", f"line {idx}: record must be object"
         prev_hash = str(record.get("prev_hash", ""))
         entry_hash = str(record.get("entry_hash", ""))
         if not hmac.compare_digest(prev_hash, expected_prev):
-            return False, f"line {idx}: prev_hash mismatch"
+            return False, "CHAIN_MISMATCH", f"line {idx}: prev_hash mismatch"
         try:
             recomputed = compute_chained_hash(expected_prev, record)
         except Exception as exc:
-            return False, f"line {idx}: invalid record ({exc})"
+            return False, "CORRUPT_TAIL", f"line {idx}: invalid record ({exc})"
         if not hmac.compare_digest(entry_hash, recomputed):
-            return False, f"line {idx}: entry_hash mismatch"
+            return False, "CHAIN_MISMATCH", f"line {idx}: entry_hash mismatch"
         expected_prev = entry_hash
-    return True, "ok"
+    if not saw_any:
+        return True, "OK", "empty"
+    return True, "OK", "ok"
 
 
-def verify_chain_file(path: Path) -> Tuple[bool, str]:
-    """Verify a chained JSONL file."""
-    lines = Path(path).read_text(encoding="utf-8").splitlines()
+def verify_chain_file(path: Path) -> Tuple[bool, str, str]:
+    """Verify a chained JSONL file.
+
+    Tolerates a single trailing newline; flags other blank-line issues as CORRUPT_TAIL.
+    """
+    text = Path(path).read_text(encoding="utf-8")
+    if text == "":
+        return True, "OK", "empty"
+    # allow exactly one trailing newline
+    if text.endswith("\n"):
+        body = text[:-1]
+    else:
+        body = text
+    lines = body.split("\n") if body else []
     return verify_chain_lines(lines)
