@@ -94,6 +94,46 @@ def _verify_snapshot_metadata() -> None:
         raise AssertionError(f"default_fixture_paths must be relative strings: {fixtures!r}")
 
 
+def _run_wc_api_args(args: list[str], raw_input: str = "") -> subprocess.CompletedProcess[str]:
+    env = os.environ.copy()
+    env["PYTHONDONTWRITEBYTECODE"] = "1"
+    existing_pp = env.get("PYTHONPATH", "")
+    env["PYTHONPATH"] = str(REPO_ROOT) if not existing_pp else f"{REPO_ROOT}{os.pathsep}{existing_pp}"
+    return subprocess.run(
+        [sys.executable, "-m", "wildcards.wc_api", *args],
+        input=raw_input,
+        text=True,
+        capture_output=True,
+        cwd=str(REPO_ROOT),
+        env=env,
+        check=False,
+    )
+
+
+def _verify_describe_contract() -> None:
+    base = _run_wc_api_args(["--list-actions"])
+    if base.returncode != 0:
+        raise AssertionError(f"list-actions failed: {base.stderr!r}")
+    d = json.loads(base.stdout)
+    if sorted(d.keys()) != ["action_count", "actions", "ok"]:
+        raise AssertionError(f"backward-compat keys changed: {sorted(d.keys())}")
+    for lang in ("en", "es"):
+        proc = _run_wc_api_args(["--list-actions", "--describe", "--lang", lang])
+        if proc.returncode != 0:
+            raise AssertionError(f"describe {lang} failed: {proc.stderr!r}")
+        out = json.loads(proc.stdout)
+        if out.get("schema_version") != "1.1" or out.get("lang") != lang:
+            raise AssertionError(f"describe {lang} metadata mismatch")
+        if set(out.get("actions", [])) != set((out.get("descriptions") or {}).keys()):
+            raise AssertionError(f"describe {lang} key parity mismatch")
+    bad = _run_wc_api_args(["--list-actions", "--describe", "--lang", "fr"])
+    if bad.returncode != 2:
+        raise AssertionError(f"invalid lang should exit 2, got {bad.returncode}")
+    err = json.loads(bad.stdout)
+    if err.get("ok") is not False or err.get("supported_langs") != ["en", "es"]:
+        raise AssertionError(f"invalid lang error shape mismatch: {err!r}")
+
+
 def main() -> int:
     malformed_cases = [
         ("malformed_json_brace", "{bad json"),
@@ -119,6 +159,7 @@ def main() -> int:
     _assert_error_shape(_run_wc_api("   \n\t  "), "blank_stdin_empty_payload", action="to_cents")
 
     _verify_snapshot_metadata()
+    _verify_describe_contract()
     print("wc_contract_check: ok")
     return 0
 

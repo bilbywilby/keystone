@@ -20,6 +20,9 @@ class TestNew10N(unittest.TestCase):
     def test_oon_dispute_explainer(self):
         out=dispatch('oon_dispute_explainer',{'billed_cents':50000,'qpa_cents':20000,'plan_paid_cents':15000,'sb1071_cap_cents':10000})['result']
         self.assertEqual(out['result']['disputable_delta_cents'],5000)
+        self.assertTrue(any(f['code']=='UNVERIFIED_CONTRACT_TERM' and f['field']=='has_act252_disclosure' for f in out.get('contract_term_flags',[])))
+        out2=dispatch('oon_dispute_explainer',{'billed_cents':50000,'qpa_cents':20000,'plan_paid_cents':15000})['result']
+        self.assertTrue(any(f['field']=='sb1071_cap_cents' for f in out2.get('contract_term_flags',[])))
     def test_tolling_scenario_simulator(self):
         out=dispatch('tolling_scenario_simulator',{'service_date':'2026-01-10','as_of':'2026-06-01','scenarios':[{'name':'base','toll_days':0},{'name':'tolled','toll_days':30}]})['result']
         self.assertEqual(len(out['scenarios']),2)
