@@ -15,6 +15,12 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 class WcApiTests(unittest.TestCase):
+    def test_unknown_action_suggests_close_match(self):
+        with self.assertRaises(ValueError) as ctx:
+            dispatch("contradiction_detect", {})
+        self.assertIn("Did you mean", str(ctx.exception))
+        self.assertIn("contradiction_detector", str(ctx.exception))
+
     def test_golden_vectors(self) -> None:
         data = json.loads((ROOT / 'wildcards/fixtures/wc_golden_vectors.json').read_text(encoding='utf-8'))
         for vec in data['vectors']:

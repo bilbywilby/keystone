@@ -252,7 +252,10 @@ def dispatch(action: str, payload: Dict[str, Any] | None = None) -> Dict[str, An
         return {"action": action, "result": dispute_letter_composer.compose_dispute_letter(str(p.get("claim_id") or ""), list(lines), billed_cents=int(p.get("billed_cents",0)), strict_raise=bool(p.get("strict_raise", False)), statute_window=p.get("statute_window"), strict_statute_raise=bool(p.get("strict_statute_raise", False)))}
     if action == "case_next_steps":
         return {"action": action, "result": case_next_steps.build_next_steps(lang=str(p.get("lang") or "en"), blocked=bool(p.get("blocked", False)), unverified_term_ids=list(p.get("unverified_term_ids") or []), missing_evidence=bool(p.get("missing_evidence", False)), expired_window=bool(p.get("expired_window", False)), disclosure_blocked=bool(p.get("disclosure_blocked", False)))}
-    raise ValueError(f"unknown action: {action}")
+    import difflib
+    suggestions = difflib.get_close_matches(action, SUPPORTED_ACTIONS, n=3, cutoff=0.4)
+    hint = f" Did you mean: {', '.join(suggestions)}?" if suggestions else ""
+    raise ValueError(f"unknown action: {action}.{hint} Use --list-actions --describe --lang en.")
 
 
 def _attach_contract_term_provenance(entry: dict, payload: dict) -> dict:
