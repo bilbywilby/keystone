@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import json
 import subprocess
 import sys
@@ -93,7 +94,6 @@ class WcApiTests(unittest.TestCase):
         self.assertEqual(d2['schema_version'], '1.1')
         self.assertEqual(d2['actions'], ['wc10_replay'])
         # deterministic key ordering for snapshot hash
-        import json, hashlib
         copy = dict(d2)
         digest = copy.pop('snapshot_sha256')
         self.assertEqual(digest, hashlib.sha256(json.dumps(copy, sort_keys=True, separators=(',',':')).encode('utf-8')).hexdigest())
@@ -106,8 +106,20 @@ class WcApiTests(unittest.TestCase):
         )
         self.assertEqual(proc.returncode, 2)
         out = json.loads(proc.stdout)
+        self.assertEqual(out, {'ok': False, 'error': {'type': 'ValueError', 'message': 'unknown action: nope_action'}, 'action': 'nope_action'})
+
+    def test_cli_malformed_json_error_shape(self) -> None:
+        proc = subprocess.run(
+            [sys.executable, '-m', 'wildcards.wc_api', '--action', 'to_cents'],
+            input='{not json',
+            text=True, capture_output=True, cwd=str(ROOT),
+        )
+        self.assertEqual(proc.returncode, 2)
+        out = json.loads(proc.stdout)
         self.assertFalse(out['ok'])
-        self.assertEqual(out['error']['type'], 'ValueError')
+        self.assertEqual(out['action'], 'to_cents')
+        self.assertEqual(out['error']['type'], 'JSONDecodeError')
+        self.assertIn('message', out['error'])
 
     def test_snapshot_missing_fixture_clear_error(self) -> None:
         with self.assertRaises(FileNotFoundError):
