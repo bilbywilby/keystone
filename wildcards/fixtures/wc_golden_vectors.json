@@ -240,6 +240,31 @@
       "expect": {
         "ok": true
       }
+    },
+    {
+      "action": "oon_dispute_explainer",
+      "payload": {
+        "billed_cents": 50000,
+        "qpa_cents": 20000,
+        "plan_paid_cents": 15000,
+        "sb1071_cap_cents": 10000
+      },
+      "expect": {
+        "plain_summary": "Billed $500.00, QPA $200.00, plan paid $150.00. Estimated disputable delta is $50.00 (cents-exact: 5000)."
+      }
+    },
+    {
+      "action": "bilingual_appeal_pack",
+      "payload": {
+        "text": "Neutral dispute.",
+        "rule_ids": [
+          "PA_SOL_4Y"
+        ],
+        "cohort_size": 10
+      },
+      "expect": {
+        "safe_to_send": true
+      }
     }
   ]
 }

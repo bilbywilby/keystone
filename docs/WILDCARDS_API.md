@@ -40,6 +40,16 @@ make wc-api ACTION=wc10_replay
 | `pattern_risk_alerts` | Repeat-pattern/high-severity alerts from pseudonymized records. |
 | `evidence_audit_trail` | Append/verify hash checkpoints and evidence receipts. |
 | `case_replay_pack` | Build replay+vector+summary+manifest bundle in `out_dir`. |
+| `fixture_rule_drift_matrix` | Expected-vs-actual drift matrix by action/field/hash. |
+| `preflight_policy` | Configurable block/warn policy over preflight. |
+| `redaction_proof_verify` | Verify export bundle hashes and PII-leak scan. |
+| `evidence_completeness_scorecard` | Urgency x missing evidence x integrity scorecard. |
+| `oon_dispute_explainer` | Cents-exact plain-language OON delta explainer. |
+| `tolling_scenario_simulator` | Side-by-side tolling/anchor scenarios. |
+| `fee_pack_regression_guard` | Fee-pack delta impact summary across cases. |
+| `bilingual_appeal_pack` | EN/ES templates + citation/lint safety pack. |
+| `audit_trail_timeline_merge` | Merge claim timeline with evidence checkpoints. |
+| `wildcard_contract_snapshot` | Deterministic CI contract snapshot. |
 
 ## Bridge actions (existing Keystone modules)
 `bridge_pii_redact`, `bridge_sol_clock`, `bridge_timeline`, `bridge_cost_variance`, `bridge_deadline_copilot`, `bridge_evidence_integrity`, `bridge_evidence_chain`.
