@@ -108,5 +108,18 @@ class TestChainIntegrity(unittest.TestCase):
             self.assertEqual(len(before.decode("utf-8").splitlines()), 2)
 
 
+
+class TestSymlinkRefusal(unittest.TestCase):
+    def test_atomic_write_refuses_symlink_target(self):
+        with tempfile.TemporaryDirectory() as td:
+            real = Path(td) / "real.txt"
+            real.write_text("ok", encoding="utf-8")
+            link = Path(td) / "link.txt"
+            os.symlink(real, link)
+            with self.assertRaises(OSError):
+                append_chained_jsonl(link, [{"event": "x"}])
+            self.assertEqual(real.read_text(encoding="utf-8"), "ok")
+
+
 if __name__ == "__main__":
     unittest.main()

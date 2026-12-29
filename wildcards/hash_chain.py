@@ -56,6 +56,8 @@ def append_chained_jsonl(path: Path, entries: Iterable[Dict[str, Any]], *, mode:
     malformed existing tail record.
     """
     target = Path(path)
+    if target.is_symlink():
+        raise OSError(f"refusing to append to symlink target: {target}")
     prev_hash = GENESIS_HASH
     existing = ""
     if target.exists():

@@ -17,9 +17,14 @@ def atomic_write_text(path: Path, text: str, mode: int = DEFAULT_MODE) -> Path:
 
     Creates the parent directory if missing, writes to a temp file in the same
     directory, fsyncs, then os.replace()s into place. Cleans up on failure.
+    Refuses symlink targets/parents (fail-closed).
     """
     target = Path(path)
+    if target.is_symlink():
+        raise OSError(f"refusing to write symlink target: {target}")
     target.parent.mkdir(parents=True, exist_ok=True)
+    if Path(str(target.parent)).is_symlink():
+        raise OSError(f"refusing to write through symlink parent: {target.parent}")
     fd, tmp_name = tempfile.mkstemp(prefix=f".{target.name}.", suffix=".tmp", dir=str(target.parent))
     tmp_path = Path(tmp_name)
     try:

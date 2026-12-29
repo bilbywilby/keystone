@@ -139,6 +139,8 @@ def quarantine_record(
         "sha256": hashlib.sha256(raw_bytes).hexdigest(),
     }
     path = Path(quarantine_path)
+    if path.is_symlink():
+        raise OSError(f"refusing to write symlink quarantine target: {path}")
     path.parent.mkdir(parents=True, exist_ok=True)
     existing = path.read_text(encoding="utf-8") if path.exists() else ""
     line = json.dumps(rec, sort_keys=True, separators=(",", ":"), ensure_ascii=False) + "\n"
