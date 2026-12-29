@@ -1,0 +1,68 @@
+name: Wildcards Gate
+
+on:
+  push:
+    branches:
+      - master
+  pull_request:
+    branches:
+      - master
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: wildcards-gate-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  wildcards-gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      PYTHONDONTWRITEBYTECODE: "1"
+      LC_ALL: "C"
+      PYTHONPATH: "."
+    steps:
+      - name: Checkout origin/master
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: refs/heads/master
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: "3.12"
+
+      - name: Run wildcard snapshot, audit gate, and diff check
+        id: gate
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          mkdir -p "${RUNNER_TEMP}/wildcards-artifacts"
+
+          make wc-snapshot
+          python3 scripts/audit_wildcards_gate.py
+
+          git status --porcelain > "${RUNNER_TEMP}/wildcards-artifacts/git_status.txt"
+          git diff > "${RUNNER_TEMP}/wildcards-artifacts/tracked_drift.patch" || true
+          find wildcards -maxdepth 3 -type f \( -name '*snapshot*' -o -name 'MANIFEST.sha256' \) \
+            -exec cp --parents {} "${RUNNER_TEMP}/wildcards-artifacts/" \; 2>/dev/null || true
+
+          git diff --exit-code
+
+      - name: Upload wildcard gate artifacts
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: wildcards-gate-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/wildcards-artifacts/git_status.txt
+            ${{ runner.temp }}/wildcards-artifacts/tracked_drift.patch
+            ${{ runner.temp }}/wildcards-artifacts/wildcards/**
+          if-no-files-found: ignore
+          retention-days: 14
