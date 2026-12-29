@@ -40,6 +40,14 @@ def _as_date(value: object, field: str) -> date:
     raise ValueError(f"{field} must be ISO date")
 
 
+SUPPORTED_ACTIONS = [
+    'wc01_fee_diff','wc02_reconcile','wc03_clock','wc04_ocr_quarantine','wc05_scrub','wc06_oon','wc07_fap','wc08_chain_build','wc08_chain_verify','wc09_gatekeeper','wc10_replay',
+    'packet_preflight','dispute_packet_build','pii_safe_export','deadline_evidence_binder','fee_pack_impact','ocr_handoff_queue','appeal_language_lint','pattern_risk_alerts','evidence_audit_trail','case_replay_pack',
+    'fixture_rule_drift_matrix','preflight_policy','redaction_proof_verify','evidence_completeness_scorecard','oon_dispute_explainer','tolling_scenario_simulator','fee_pack_regression_guard','bilingual_appeal_pack','audit_trail_timeline_merge','wildcard_contract_snapshot',
+    'bridge_pii_redact','bridge_sol_clock','bridge_timeline','bridge_cost_variance','bridge_deadline_copilot','bridge_evidence_integrity','bridge_evidence_chain','to_cents'
+]
+
+
 def dispatch(action: str, payload: Dict[str, Any] | None = None) -> Dict[str, Any]:
     p = payload or {}
     if not isinstance(p, dict):
@@ -182,11 +190,19 @@ def dispatch(action: str, payload: Dict[str, Any] | None = None) -> Dict[str, An
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="Keystone wildcards JSON API")
-    ap.add_argument("--action", required=True)
+    ap.add_argument("--action", help="Action name (see --list-actions)")
     ap.add_argument("--input", help="JSON input file or '-' for stdin (default: stdin)")
     ap.add_argument("--output", help="JSON output file or '-' for stdout (default: stdout)")
+    ap.add_argument("--list-actions", action='store_true', help="List supported actions as JSON and exit")
     args = ap.parse_args(argv)
     try:
+        if args.list_actions:
+            result = {"ok": True, "actions": sorted(SUPPORTED_ACTIONS), "action_count": len(set(SUPPORTED_ACTIONS))}
+            text = json.dumps(result, sort_keys=True, ensure_ascii=False, indent=2) + "\n"
+            sys.stdout.write(text)
+            return 0
+        if not args.action:
+            raise ValueError("--action is required (or use --list-actions)")
         if args.input and args.input != '-':
             payload = json.loads(Path(args.input).read_text(encoding="utf-8"))
         else:
