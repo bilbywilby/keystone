@@ -26,7 +26,7 @@ from .wc08_vault_sync import build_hash_chain, verify_hash_chain
 from .wc09_gatekeeper import lint_report_text
 from .wc10_replay_harness import run_golden_replay
 from . import cost_variance, deadline_copilot, evidence_chain, evidence_integrity, pii_redaction_studio, sol_clock_trap, timeline_rail
-from . import appeal_language_lint, case_replay_pack, deadline_evidence_binder, evidence_audit_trail, fee_pack_impact, golden_drift_sentinel, ocr_handoff_queue, packet_preflight, pattern_risk_alerts, pii_safe_export, disclosure_preflight, statute_window_delta, pack_diff_oracle, reconciliation_graph, tolling_scenario_matrix, table_span_normalizer, appeal_packet_compiler, release_bundle_gate, reading_mode, proof_bundle, contradiction_detector, packet_export_gate, provenance_completeness_gate, telemetry_export_gate, rule_effective_window, statutory_window, vob_term_partition, hmac_scrub, dispute_letter_composer
+from . import appeal_language_lint, case_replay_pack, deadline_evidence_binder, evidence_audit_trail, fee_pack_impact, golden_drift_sentinel, ocr_handoff_queue, packet_preflight, pattern_risk_alerts, pii_safe_export, disclosure_preflight, statute_window_delta, pack_diff_oracle, reconciliation_graph, tolling_scenario_matrix, table_span_normalizer, appeal_packet_compiler, release_bundle_gate, reading_mode, proof_bundle, contradiction_detector, packet_export_gate, provenance_completeness_gate, telemetry_export_gate, rule_effective_window, statutory_window, vob_term_partition, hmac_scrub, dispute_letter_composer, case_next_steps
 from .common import atomic_write_bytes
 from . import dispute_packet_builder
 from . import audit_trail_timeline_merge, bilingual_appeal_pack, evidence_completeness_scorecard, fee_pack_regression_guard, fixture_rule_drift_matrix, oon_dispute_explainer, preflight_policy, redaction_proof_verifier, tolling_scenario_simulator, wildcard_contract_snapshot
@@ -47,7 +47,7 @@ SUPPORTED_ACTIONS = [
     'packet_preflight','dispute_packet_build','pii_safe_export','deadline_evidence_binder','fee_pack_impact','ocr_handoff_queue','appeal_language_lint','pattern_risk_alerts','evidence_audit_trail','case_replay_pack',
     'fixture_rule_drift_matrix','preflight_policy','redaction_proof_verify','evidence_completeness_scorecard','oon_dispute_explainer','tolling_scenario_simulator','fee_pack_regression_guard','bilingual_appeal_pack','audit_trail_timeline_merge','wildcard_contract_snapshot',
     'bridge_pii_redact','bridge_sol_clock','bridge_timeline','bridge_cost_variance','bridge_deadline_copilot','bridge_evidence_integrity','bridge_evidence_chain','to_cents',
-    'pipeline_export','golden_drift_sentinel','disclosure_preflight','statute_window_delta','pack_diff_oracle','reconciliation_graph','tolling_scenario_matrix','table_span_normalizer','appeal_packet_compiler','release_bundle_gate','reading_mode','proof_bundle','contradiction_detector','packet_export_gate','provenance_completeness_gate','telemetry_export_gate','rule_effective_window','statutory_window','vob_term_partition','hmac_scrub','dispute_letter_compose'
+    'pipeline_export','golden_drift_sentinel','disclosure_preflight','statute_window_delta','pack_diff_oracle','reconciliation_graph','tolling_scenario_matrix','table_span_normalizer','appeal_packet_compiler','release_bundle_gate','reading_mode','proof_bundle','contradiction_detector','packet_export_gate','provenance_completeness_gate','telemetry_export_gate','rule_effective_window','statutory_window','vob_term_partition','hmac_scrub','dispute_letter_compose','case_next_steps'
 ]
 
 
@@ -245,6 +245,8 @@ def dispatch(action: str, payload: Dict[str, Any] | None = None) -> Dict[str, An
             text = str(p.get("jsonl_text") or "")
             lines = text.splitlines()
         return {"action": action, "result": dispute_letter_composer.compose_dispute_letter(str(p.get("claim_id") or ""), list(lines), billed_cents=int(p.get("billed_cents",0)), strict_raise=bool(p.get("strict_raise", False)), statute_window=p.get("statute_window"), strict_statute_raise=bool(p.get("strict_statute_raise", False)))}
+    if action == "case_next_steps":
+        return {"action": action, "result": case_next_steps.build_next_steps(lang=str(p.get("lang") or "en"), blocked=bool(p.get("blocked", False)), unverified_term_ids=list(p.get("unverified_term_ids") or []), missing_evidence=bool(p.get("missing_evidence", False)), expired_window=bool(p.get("expired_window", False)), disclosure_blocked=bool(p.get("disclosure_blocked", False)))}
     raise ValueError(f"unknown action: {action}")
 
 

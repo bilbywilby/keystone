@@ -176,6 +176,20 @@ def compose_dispute_letter(
         pass
     letter_text = f"=== ENGLISH / INGLES ===\n{letter_en}\n=== SPANISH / ESPANOL ===\n{letter_es}"
 
+    next_steps_en = []
+    next_steps_es = []
+    if blocked:
+        next_steps_en.append("Do not send a final demand yet; resolve unverified terms/citations first.")
+        next_steps_es.append("No envíe una demanda final todavía; resuelva primero los términos/citas no verificados.")
+    if unverified_ids:
+        next_steps_en.append("Request written EOC/SBC/plan documents for: " + ", ".join(unverified_ids) + ".")
+        next_steps_es.append("Solicite por escrito EOC/SBC/documentos del plan para: " + ", ".join(unverified_ids) + ".")
+    if statute_expired:
+        next_steps_en.append("Deadline window may be expired; verify dates before filing.")
+        next_steps_es.append("El plazo puede haber vencido; verifique las fechas antes de presentar.")
+    if not next_steps_en:
+        next_steps_en.append("Review verified totals/citations and export the packet.")
+        next_steps_es.append("Revise totales/citas verificadas y exporte el paquete.")
     receipt = {
         "claim_id": claim_id,
         "status": "BLOCKED_UNVERIFIED_TERMS" if blocked else "READY_FOR_DISPUTE",
@@ -189,6 +203,8 @@ def compose_dispute_letter(
         "blocked": blocked,
         "issue_count": len(issues),
         "statute_eval": statute_eval,
+        "next_steps_en": next_steps_en,
+        "next_steps_es": next_steps_es,
     }
     return {
         "claim_id": claim_id,
@@ -205,6 +221,8 @@ def compose_dispute_letter(
         "letter_text_en": letter_en,
         "letter_text_es": letter_es,
         "letter_text": letter_text,
+        "next_steps_en": next_steps_en,
+        "next_steps_es": next_steps_es,
         "receipt": receipt,
     }
 

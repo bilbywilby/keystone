@@ -69,6 +69,7 @@ make wc-api ACTION=wc10_replay
 | `vob_term_partition` | Partition verified/unverified VoB terms (fail-closed on missing citations/invalid cents). |
 | `hmac_scrub` | HMAC-SHA256 identifier pseudonymization or k-min cohort suppression. |
 | `dispute_letter_compose` | Fail-closed JSONL VoB dispute letter composer (withholds final demand on unverified terms). |
+| `case_next_steps` | Plain-language EN/ES next-steps checklist (informational, not legal advice). |
 
 ## Bridge actions (existing Keystone modules)
 `bridge_pii_redact`, `bridge_sol_clock`, `bridge_timeline`, `bridge_cost_variance`, `bridge_deadline_copilot`, `bridge_evidence_integrity`, `bridge_evidence_chain`.

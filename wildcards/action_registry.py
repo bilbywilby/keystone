@@ -248,4 +248,8 @@ ACTION_METADATA: Dict[str, Dict[str, Dict[str, Any]]] = {
         "en": {"label":"Dispute Letter Compose","summary":"Fail-closed JSONL VoB composer; withholds final demand when unverified terms exist.","talkback":"Dispute Letter Compose. Fail-closed JSONL VoB composer; withholds final demand when unverified terms exist.","category":"audit","statute_refs":["45 C.F.R. Part 149"],"requires_cents":True,"unverified_term_policy":"reject"},
         "es": {"label":"Componer carta de disputa","summary":"Compositor JSONL VoB fail-closed; retiene demanda final si hay términos no verificados.","talkback":"Componer carta de disputa. Compositor JSONL VoB fail-closed; retiene demanda final si hay términos no verificados.","category":"audit","statute_refs":["45 C.F.R. Part 149"],"requires_cents":True,"unverified_term_policy":"reject"},
     },
+    "case_next_steps": {
+        "en": {"label":"Case Next Steps","summary":"Builds a plain-language checklist of next steps (informational, not legal advice).","talkback":"Case Next Steps. Builds a plain-language checklist of next steps. Informational, not legal advice.","category":"validation","statute_refs":[],"requires_cents":False,"unverified_term_policy":"not_applicable"},
+        "es": {"label":"Próximos pasos del caso","summary":"Crea una lista clara de próximos pasos (informativa, no asesoría legal).","talkback":"Próximos pasos del caso. Crea una lista clara de próximos pasos. Informativa, no asesoría legal.","category":"validation","statute_refs":[],"requires_cents":False,"unverified_term_policy":"not_applicable"},
+    },
 }

@@ -164,6 +164,15 @@ class New10Wave2Tests(unittest.TestCase):
         self.assertEqual(out['receipt']['locales'], ['en','es'])
         self.assertEqual(out['receipt']['ledger_sha256'], out['ledger_sha256'])
 
+    def test_case_next_steps(self):
+        out = dispatch('case_next_steps', {'lang':'en','blocked':True,'unverified_term_ids':['VOB-2'],'missing_evidence':True,'expired_window':True})['result']
+        self.assertEqual(out['lang'], 'en')
+        self.assertGreaterEqual(out['step_count'], 4)
+        self.assertIn('not legal advice', out['disclaimer'].lower())
+        es = dispatch('case_next_steps', {'lang':'es','blocked':True,'unverified_term_ids':['VOB-2']})['result']
+        self.assertEqual(es['lang'], 'es')
+        self.assertIn('no asesoría legal', es['disclaimer'].lower())
+
 
 if __name__ == '__main__':
     unittest.main()
