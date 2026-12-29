@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import argparse
 import json
 import os
 import subprocess
@@ -11,6 +12,8 @@ from pathlib import Path
 from typing import Any
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
 
 
 def _run_wc_api(raw_input: str, action: str = "to_cents") -> subprocess.CompletedProcess[str]:
@@ -134,7 +137,29 @@ def _verify_describe_contract() -> None:
         raise AssertionError(f"invalid lang error shape mismatch: {err!r}")
 
 
-def main() -> int:
+def _verify_contract_term_reason_keys(require_reason_key: bool) -> None:
+    import re
+    from wildcards.contract_term_flags import collect_bridge_contract_term_flags
+    pat = re.compile(r"^[a-z0-9_]+(?:\.[a-z0-9_]+)*$")
+    actions = ["dispute_packet_build","packet_preflight","bridge_deadline_copilot","bridge_sol_clock","bridge_timeline"]
+    for action in actions:
+        flags = collect_bridge_contract_term_flags(action, {})
+        if not flags:
+            raise AssertionError(f"{action}: expected contract_term_flags for empty payload")
+        for idx, f in enumerate(flags):
+            rk = f.get("reason_key")
+            if rk is None:
+                if require_reason_key:
+                    raise AssertionError(f"{action} flag[{idx}] missing reason_key")
+            elif not isinstance(rk, str) or not pat.match(rk):
+                raise AssertionError(f"{action} flag[{idx}] invalid reason_key: {rk!r}")
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description="Minimal stdlib CI contract check for wc_api and wildcard snapshot.")
+    ap.add_argument("--require-reason-key", action="store_true", help="Require reason_key on contract_term_flags for known bridges")
+    args = ap.parse_args(argv)
+
     malformed_cases = [
         ("malformed_json_brace", "{bad json"),
         ("malformed_json_truncated", '{"a": 1'),
@@ -160,6 +185,7 @@ def main() -> int:
 
     _verify_snapshot_metadata()
     _verify_describe_contract()
+    _verify_contract_term_reason_keys(require_reason_key=args.require_reason_key)
     print("wc_contract_check: ok")
     return 0
 

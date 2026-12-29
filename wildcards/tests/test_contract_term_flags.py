@@ -55,3 +55,24 @@ class TestContractTermFlags(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestContractTermFlagReasonKeys(unittest.TestCase):
+    def test_reason_keys_present_and_well_formed(self):
+        import re
+        from wildcards.contract_term_flags import collect_bridge_contract_term_flags
+        pat = re.compile(r"^[a-z0-9_]+(?:\.[a-z0-9_]+)*$")
+        actions = ["dispute_packet_build","packet_preflight","bridge_deadline_copilot","bridge_sol_clock","bridge_timeline"]
+        for action in actions:
+            for f in collect_bridge_contract_term_flags(action, {}):
+                rk = f.get("reason_key")
+                self.assertIsInstance(rk, str, (action, f))
+                self.assertRegex(rk, pat, (action, f))
+
+    def test_check_wc_contract_require_reason_key_flag(self):
+        import subprocess, sys
+        from pathlib import Path
+        root = Path(__file__).resolve().parents[2]
+        proc = subprocess.run([sys.executable, str(root / 'scripts/check_wc_contract.py'), '--require-reason-key'], text=True, capture_output=True, cwd=str(root))
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+        self.assertIn('wc_contract_check: ok', proc.stdout)
