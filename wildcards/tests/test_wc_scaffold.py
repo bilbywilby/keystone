@@ -146,6 +146,20 @@ class WildcardScaffoldTests(unittest.TestCase):
             mode = manifest.stat().st_mode & 0o777
             self.assertEqual(mode, 0o600)
 
+    def test_manifest_refuses_symlink(self) -> None:
+        from wildcards.common import write_manifest
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            target = root / "real.json"
+            target.write_bytes(b"{}\n")
+            link = root / "link.json"
+            try:
+                link.symlink_to(target)
+            except (OSError, NotImplementedError):
+                self.skipTest("symlinks not supported")
+            with self.assertRaises(ValueError):
+                write_manifest(root, ["link.json"])
+
 
 if __name__ == "__main__":
     unittest.main()

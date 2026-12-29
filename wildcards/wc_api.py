@@ -1,0 +1,129 @@
+"""Stable JSON-in/JSON-out facade for wc01-wc10 (stdlib-only).
+
+Usage:
+  python3 -m wildcards.wc_api --action wc06_oon --input payload.json
+  echo '{"billed_cents":50000,...}' | python3 -m wildcards.wc_api --action wc06_oon
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from datetime import date
+from pathlib import Path
+from typing import Any, Dict
+
+from .common import to_cents
+from .pipeline import export_replay_bundle
+from .wc01_fee_diff import FeeRow, diff_fee_pack
+from .wc02_reconcile_graph import reconcile_claim_eob
+from .wc03_statutory_clock import evaluate_clocks
+from .wc04_ocr_quarantine import quarantine_ocr_span
+from .wc05_redaction_diffs import scrub_records
+from .wc06_oon_sb1071 import simulate_oon_exposure
+from .wc07_fap_preflight import evaluate_fap_eligibility
+from .wc08_vault_sync import build_hash_chain, verify_hash_chain
+from .wc09_gatekeeper import lint_report_text
+from .wc10_replay_harness import run_golden_replay
+from . import cost_variance, deadline_copilot, evidence_integrity, pii_redaction_studio, sol_clock_trap, timeline_rail
+
+
+def _as_date(value: object, field: str) -> date:
+    if isinstance(value, date):
+        return value
+    if isinstance(value, str):
+        return date.fromisoformat(value)
+    raise ValueError(f"{field} must be ISO date")
+
+
+def dispatch(action: str, payload: Dict[str, Any] | None = None) -> Dict[str, Any]:
+    p = payload or {}
+    if not isinstance(p, dict):
+        raise ValueError("payload must be a JSON object")
+    if action == "wc01_fee_diff":
+        prev = [FeeRow(**row) for row in p.get("previous", [])]
+        curr = [FeeRow(**row) for row in p.get("current", [])]
+        return {"action": action, "result": diff_fee_pack(prev, curr)}
+    if action == "wc02_reconcile":
+        return {"action": action, "result": reconcile_claim_eob(list(p.get("lines") or []))}
+    if action == "wc03_clock":
+        return {"action": action, "result": evaluate_clocks(
+            _as_date(p["service_date"], "service_date"),
+            _as_date(p["as_of"], "as_of"),
+            toll_days=int(p.get("toll_days", 0)),
+            appeal_window_days=int(p.get("appeal_window_days", 180)),
+            pa_sol_years=int(p.get("pa_sol_years", 4)),
+        )}
+    if action == "wc04_ocr_quarantine":
+        return {"action": action, "result": quarantine_ocr_span(str(p.get("text", "")), dpi=int(p.get("dpi", 300)), rotation_deg=int(p.get("rotation_deg", 0)))}
+    if action == "wc05_scrub":
+        salt = p.get("salt")
+        if isinstance(salt, str):
+            salt_b = salt.encode("utf-8")
+        elif isinstance(salt, list):
+            salt_b = bytes(int(x) for x in salt)
+        else:
+            raise ValueError("salt must be utf-8 string or byte list")
+        return {"action": action, "result": scrub_records(list(p.get("records") or []), salt=salt_b, sensitive_keys=tuple(p.get("sensitive_keys") or ("member_id","ssn","dob","name")), min_cohort_k=int(p.get("min_cohort_k", 5)))}
+    if action == "wc06_oon":
+        return {"action": action, "result": simulate_oon_exposure(int(p["billed_cents"]), int(p["qpa_cents"]), int(p["plan_paid_cents"]), sb1071_cap_cents=(None if p.get("sb1071_cap_cents") is None else int(p["sb1071_cap_cents"])), has_act252_disclosure=bool(p.get("has_act252_disclosure", False)))}
+    if action == "wc07_fap":
+        return {"action": action, "result": evaluate_fap_eligibility(int(p["household_income_cents"]), int(p["fpl_threshold_cents"]), bool(p.get("eca_complete", False)))}
+    if action == "wc08_chain_build":
+        return {"action": action, "result": {"chain": build_hash_chain(list(p.get("entries") or []), prev_hash=str(p.get("prev_hash", "GENESIS")))}}
+    if action == "wc08_chain_verify":
+        return {"action": action, "result": {"ok": verify_hash_chain(list(p.get("chain") or []), list(p.get("entries") or []), genesis=str(p.get("genesis", "GENESIS")))}}
+    if action == "wc09_gatekeeper":
+        return {"action": action, "result": lint_report_text(str(p.get("text", "")), cohort_size=int(p.get("cohort_size", 0)), min_k=int(p.get("min_k", 5)))}
+    if action == "wc10_replay":
+        salt = p.get("salt", b"0123456789abcdef")
+        salt_b = salt.encode("utf-8") if isinstance(salt, str) else bytes(salt) if isinstance(salt, list) else salt
+        return {"action": action, "result": run_golden_replay(salt=salt_b)}
+    if action == "pipeline_export":
+        out = Path(str(p["out_dir"]))
+        manifest = export_replay_bundle(out, salt=(p.get("salt", "0123456789abcdef").encode("utf-8") if isinstance(p.get("salt", "0123456789abcdef"), str) else b"0123456789abcdef"))
+        return {"action": action, "result": {"manifest": str(manifest)}}
+    if action == "to_cents":
+        return {"action": action, "result": {"cents": to_cents(p["value"])}}
+    # Bridges to existing Keystone wildcard modules (M3/UI + audit helpers)
+    if action == "bridge_pii_redact":
+        salt = p.get("salt", "")
+        salt_b = salt.encode("utf-8") if isinstance(salt, str) else bytes(salt)
+        return {"action": action, "result": pii_redaction_studio.build_redaction_report(dict(p.get("record") or {}), salt_b)}
+    if action == "bridge_sol_clock":
+        return {"action": action, "result": sol_clock_trap.clock_anchor(dict(p.get("claim") or {}))}
+    if action == "bridge_timeline":
+        return {"action": action, "result": timeline_rail.build_timeline_with_deadlines(dict(p.get("claim") or {}), str(p.get("as_of") or ""), deadlines=dict(p.get("deadlines") or {}), urgent_days=int(p.get("urgent_days", 30)))}
+    if action == "bridge_cost_variance":
+        return {"action": action, "result": cost_variance.analyze_amounts(p["billed_cents"], p["allowed_cents"], p["paid_cents"], expected_allowed_cents=p.get("expected_allowed_cents"))}
+    if action == "bridge_deadline_copilot":
+        return {"action": action, "result": deadline_copilot.build_tasks(str(p.get("claim_id_hash") or "UNKNOWN"), str(p.get("as_of") or ""), dict(p.get("anchors") or {}), urgent_days=int(p.get("urgent_days", 30)))}
+    if action == "bridge_evidence_integrity":
+        if p.get("mode") == "verify_chain":
+            return {"action": action, "result": evidence_integrity.verify_chain(list(p.get("artifacts") or []))}
+        return {"action": action, "result": evidence_integrity.artifact_status(str(p.get("filename") or "artifact.bin"), bytes(p.get("content_bytes") or b""), expected_sha256=p.get("expected_sha256"), previous_hash=str(p.get("previous_hash") or ""))}
+    raise ValueError(f"unknown action: {action}")
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description="Keystone wildcards JSON API")
+    ap.add_argument("--action", required=True)
+    ap.add_argument("--input", help="JSON input file (default: stdin)")
+    ap.add_argument("--output", help="JSON output file (default: stdout)")
+    args = ap.parse_args(argv)
+    if args.input:
+        payload = json.loads(Path(args.input).read_text(encoding="utf-8"))
+    else:
+        raw = sys.stdin.read()
+        payload = json.loads(raw) if raw.strip() else {}
+    result = dispatch(args.action, payload)
+    text = json.dumps(result, sort_keys=True, ensure_ascii=False, indent=2) + "\n"
+    if args.output:
+        Path(args.output).write_text(text, encoding="utf-8")
+    else:
+        sys.stdout.write(text)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

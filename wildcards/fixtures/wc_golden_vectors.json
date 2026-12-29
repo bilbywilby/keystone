@@ -1,0 +1,30 @@
+{
+  "schema_version": "1.0",
+  "vectors": [
+    {
+      "action": "wc01_fee_diff",
+      "payload": {"previous": [{"code": "99213", "rate_cents": 9200, "ptp_flag": ""}], "current": [{"code": "99213", "rate_cents": 9500, "ptp_flag": "PTP_WARN"}]},
+      "expect": {"changed": [{"code": "99213", "delta_cents": 300, "ptp_changed": true}]}
+    },
+    {
+      "action": "wc03_clock",
+      "payload": {"service_date": "2026-01-10", "as_of": "2026-06-01", "toll_days": 0},
+      "expect": {"pa_sol_expired": false}
+    },
+    {
+      "action": "wc06_oon",
+      "payload": {"billed_cents": 50000, "qpa_cents": 20000, "plan_paid_cents": 15000, "sb1071_cap_cents": 10000},
+      "expect": {"disputable_delta_cents": 5000, "nsa_balance_bill_cents": 15000}
+    },
+    {
+      "action": "wc07_fap",
+      "payload": {"household_income_cents": 2500000, "fpl_threshold_cents": 4000000, "eca_complete": false},
+      "expect": {"fap_eligible": true, "billing_hold_recommended": true}
+    },
+    {
+      "action": "wc09_gatekeeper",
+      "payload": {"text": "Disputing coding variance under PA rules.", "cohort_size": 5, "min_k": 5},
+      "expect": {"passed": true, "disclosure_violation": false}
+    }
+  ]
+}
