@@ -59,17 +59,17 @@ make wc-api ACTION=wc10_replay
 | `appeal_packet_compiler` | Deterministic appeal packet compiler with exhibit hash checks. |
 | `release_bundle_gate` | Verify manifest digests for release/evidence bundle. |
 | `reading_mode` | Accessibility-friendly short-line reading format. |
-| `proof_bundle` | Deterministic manifest+snapshot proof bundle (attestation hash). |
-| `contradiction_detector` | Claim/EOB contradiction and conservation mismatch detector. |
-| `packet_export_gate` | Fail-closed packet export gate (disclosure + exhibit digest checks). |
-| `provenance_completeness_gate` | Fail-closed check for reason_key/provenance completeness on unverified terms. |
-| `telemetry_export_gate` | Fail-closed public telemetry export gate (requires cohort size + disclosure safety). |
+| `proof_bundle` | Verification bundle (manifest + contract snapshot) with attestation hash. |
+| `contradiction_detector` | Finds claim/EOB mismatches (codes/dates/amounts) and math that does not add up. |
+| `packet_export_gate` | Blocks export when packet is incomplete or privacy/disclosure checks fail. |
+| `provenance_completeness_gate` | Blocks when unverified terms are missing reason keys or provenance details. |
+| `telemetry_export_gate` | Blocks public export unless cohort size and privacy/disclosure checks pass. |
 | `rule_effective_window` | Deterministic rule/citation effective-date window check. |
-| `statutory_window` | Effective-date activity + SOL deadline calculator for a statute window. |
-| `vob_term_partition` | Partition verified/unverified VoB terms (fail-closed on missing citations/invalid cents). |
-| `hmac_scrub` | HMAC-SHA256 identifier pseudonymization or k-min cohort suppression. |
-| `dispute_letter_compose` | Fail-closed JSONL VoB dispute letter composer (withholds final demand on unverified terms). |
-| `case_next_steps` | Plain-language EN/ES next-steps checklist (informational, not legal advice). |
+| `statutory_window` | Checks if a rule applies on a date and calculates the deadline. |
+| `vob_term_partition` | Separates verified vs unverified VoB terms; flags missing citations/invalid cents. |
+| `hmac_scrub` | Masks IDs with HMAC-SHA256 or removes small cohorts for privacy. |
+| `dispute_letter_compose` | Builds a bilingual dispute letter from JSONL VoB terms; withholds final demand if anything is unverified. |
+| `case_next_steps` | Plain-language EN/ES checklist of what to do next (informational, not legal advice). |
 
 ## Bridge actions (existing Keystone modules)
 `bridge_pii_redact`, `bridge_sol_clock`, `bridge_timeline`, `bridge_cost_variance`, `bridge_deadline_copilot`, `bridge_evidence_integrity`, `bridge_evidence_chain`.

@@ -1,8 +1,13 @@
-"""Stable JSON-in/JSON-out facade for wc01-wc10 (stdlib-only).
+"""Stable JSON-in/JSON-out wildcard API (stdlib-only).
 
-Usage:
+Human-friendly usage:
+  python3 -m wildcards.wc_api --list-actions --describe --lang en
   python3 -m wildcards.wc_api --action wc06_oon --input payload.json
   echo '{"billed_cents":50000,...}' | python3 -m wildcards.wc_api --action wc06_oon
+
+Notes:
+  - Returns JSON on stdout (including structured errors, exit code 2).
+  - Use --input - / --output - for stdin/stdout.
 """
 from __future__ import annotations
 
