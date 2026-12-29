@@ -129,6 +129,18 @@ def run_mutation_smoke() -> None:
         raise SystemExit(proc.returncode)
 
 
+def validate_real_world_fixtures() -> None:
+    env = dict(os.environ)
+    env["PYTHONDONTWRITEBYTECODE"] = "1"
+    script = ROOT / "scripts/validate_wildcard_fixtures.py"
+    fixture = ROOT / "tests/fixtures/wildcards_real_world_examples.jsonl"
+    if not script.exists() or not fixture.exists():
+        raise SystemExit("missing real-world fixture validator or fixture")
+    proc = subprocess.run([sys.executable, str(script), str(fixture)], cwd=str(ROOT), env=env, check=False)
+    if proc.returncode != 0:
+        raise SystemExit(proc.returncode)
+
+
 def main() -> None:
     run_suite("wildcards/tests")
     run_suite("tests")
@@ -145,6 +157,7 @@ def main() -> None:
     run_contract_check()
     run_stdlib_purity()
     run_mutation_smoke()
+    validate_real_world_fixtures()
 
 
 if __name__ == "__main__":

@@ -23,7 +23,7 @@ JSON
 **Action:** `wc06_oon`
 ```bash
 python3 -m wildcards.wc_api --action wc06_oon --input - <<'JSON'
-{"billed_cents":500000,"qpa_cents":200000,"state_law_cap_cents":100000}
+{"billed_cents":500000,"qpa_cents":200000,"plan_paid_cents":150000,"sb1071_cap_cents":100000,"has_act252_disclosure":false}
 JSON
 ```
 **Look for:** estimated exposure/dispute amounts (cents). Confirm with EOB/EOC and applicable notices.
