@@ -25,7 +25,7 @@ from .wc07_fap_preflight import evaluate_fap_eligibility
 from .wc08_vault_sync import build_hash_chain, verify_hash_chain
 from .wc09_gatekeeper import lint_report_text
 from .wc10_replay_harness import run_golden_replay
-from . import cost_variance, deadline_copilot, evidence_integrity, pii_redaction_studio, sol_clock_trap, timeline_rail
+from . import cost_variance, deadline_copilot, evidence_chain, evidence_integrity, pii_redaction_studio, sol_clock_trap, timeline_rail
 
 
 def _as_date(value: object, field: str) -> date:
@@ -102,6 +102,12 @@ def dispatch(action: str, payload: Dict[str, Any] | None = None) -> Dict[str, An
         if p.get("mode") == "verify_chain":
             return {"action": action, "result": evidence_integrity.verify_chain(list(p.get("artifacts") or []))}
         return {"action": action, "result": evidence_integrity.artifact_status(str(p.get("filename") or "artifact.bin"), bytes(p.get("content_bytes") or b""), expected_sha256=p.get("expected_sha256"), previous_hash=str(p.get("previous_hash") or ""))}
+    if action == "bridge_evidence_chain":
+        salt = p.get("salt", "")
+        salt_b = salt.encode("utf-8") if isinstance(salt, str) else bytes(salt)
+        if p.get("mode") == "verify":
+            return {"action": action, "result": {"ok": evidence_chain.verify_evidence_chain(dict(p.get("receipt") or {}), salt_b)}}
+        return {"action": action, "result": evidence_chain.chain_evidence(list(p.get("items") or []), salt_b)}
     raise ValueError(f"unknown action: {action}")
 
 

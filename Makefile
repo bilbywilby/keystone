@@ -7,6 +7,9 @@ test:
 	PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -p 'test_*.py'
 	PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s wildcards/tests -p 'test_*.py'
 
+wc-replay:
+	sh scripts/wc_replay_check.sh
+
 health:
 	sh scripts/verify_repo_health.sh
 

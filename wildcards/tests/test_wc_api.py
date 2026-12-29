@@ -41,6 +41,9 @@ class WcApiTests(unittest.TestCase):
         self.assertEqual(clock['anchor'], '2026-01-15')
         tl = dispatch('bridge_timeline', {'claim': {'claim_id':'C1','service_date':'2026-01-01'}, 'as_of':'2026-02-01', 'deadlines': {'sol_due':'2030-01-01'}})['result']
         self.assertEqual(tl['deadline_overall'], 'on_track')
+        chain = dispatch('bridge_evidence_chain', {'items':[{'claim_id':'C1','kind':'eob','sha256':'abc'}], 'salt':'test-salt'})['result']
+        ok = dispatch('bridge_evidence_chain', {'mode':'verify','receipt':chain, 'salt':'test-salt'})['result']
+        self.assertTrue(ok['ok'])
 
 
 if __name__ == '__main__':
