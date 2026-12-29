@@ -9,12 +9,16 @@ from wildcards import (
     bundle_attest,
     bundle_chain,
     claim_index,
+    disclosure_check,
     dispute_compiler,
     drift_sentinel,
+    eob_ledger,
     evidence_chain,
+    jsonl_ledger,
     nsa_guard,
     outlier_consensus,
     outbox,
+    outpatient_cap,
     pa_rating,
     pii_guard,
     pricing_explain,
@@ -466,6 +470,83 @@ class TestWildcards(unittest.TestCase):
             pii_guard.redact_identifier("x", b"")
         with self.assertRaises(ValueError):
             pii_guard.redact_identifier("x", None)
+
+    def test_42_eob_integer_cent_math_and_cap(self):
+        # integer-cent math, no float drift; 20% of 14999 = 2999.8 -> half-up = 3000
+        self.assertEqual(eob_ledger.multiply_cents_half_up(14999, 20), 3000)
+        coinsurance = eob_ledger.multiply_cents_half_up(19999 - 5000, 20)
+        totals = eob_ledger.compute_eob_totals(
+            allowed_cents=19999,
+            deductible_cents=5000,
+            coinsurance_cents=coinsurance,
+            copay_cents=2500,
+        )
+        self.assertEqual(coinsurance, 3000)
+        self.assertEqual(totals.patient_responsibility_cents, 10500)
+        self.assertEqual(totals.plan_paid_cents, 11999)
+        self.assertEqual(totals.patient_responsibility_cents + totals.plan_paid_cents, 19999 + 2500)
+        with self.assertRaises(ValueError):
+            eob_ledger.compute_eob_totals(allowed_cents=-1, deductible_cents=0, coinsurance_cents=0, copay_cents=0)
+        with self.assertRaises(ValueError):
+            eob_ledger.compute_eob_totals(allowed_cents=1000, deductible_cents=2000, coinsurance_cents=0, copay_cents=0)
+
+        # configurable outpatient cap (policy fixture, not asserted as settled statute)
+        cases = [
+            (100000, 20000, 20, 2000, 16000, 16000, False),
+            (100000, 20000, 35, 2000, 16000, 28000, True),
+            (50000, 0, 25, 2000, 10000, 12500, True),
+            (25000, 25000, 20, 2000, 0, 0, False),
+            (100000, 20000, 30, 2500, 20000, 24000, True),
+        ]
+        for allowed, ded, pct, cap_bps, expected_cap, expected_uncapped, flagged in cases:
+            remaining = allowed - ded
+            uncapped = eob_ledger.multiply_cents_half_up(remaining, pct)
+            self.assertEqual(uncapped, expected_uncapped)
+            ev = outpatient_cap.evaluate_outpatient_cap(
+                allowed_cents=allowed,
+                deductible_applied_cents=ded,
+                reported_coinsurance_cents=uncapped,
+                policy_coinsurance_cap_bps=cap_bps,
+                rule_id="CONFIG_OUTPATIENT_COINSURANCE_CAP",
+                provenance="UNVERIFIED_POLICY_FIXTURE",
+            )
+            self.assertEqual(ev.max_allowed_coinsurance_cents, expected_cap)
+            self.assertEqual(ev.flagged, flagged)
+            self.assertEqual(ev.overcharge_cents, (uncapped - expected_cap) if flagged else 0)
+            self.assertEqual(ev.provenance, "UNVERIFIED_POLICY_FIXTURE")
+
+    def test_43_disclosure_check_and_jsonl_ledger(self):
+        complete = disclosure_check.evaluate_disclosures(
+            {"NETWORK_STATUS", "QUALIFYING_PAYMENT_AMOUNT", "APPEAL_RIGHTS"},
+            provenance="UNVERIFIED_POLICY_FIXTURE",
+        )
+        self.assertTrue(complete.is_complete)
+        self.assertEqual(complete.missing_disclosures, ())
+
+        missing = disclosure_check.evaluate_disclosures({"NETWORK_STATUS"})
+        self.assertFalse(missing.is_complete)
+        self.assertEqual(list(missing.missing_disclosures), ["APPEAL_RIGHTS", "QUALIFYING_PAYMENT_AMOUNT"])
+
+        with self.assertRaises(ValueError):
+            disclosure_check.evaluate_disclosures(["", "NETWORK_STATUS"])
+
+        import tempfile
+        with tempfile.TemporaryDirectory() as td:
+            out = Path(td) / "audit_ledger.jsonl"
+            entries = [
+                {"claim_id": "C1", "outpatient_cap": {"flagged": True, "overcharge_cents": 1200}},
+                {"claim_id": "C2", "disclosures": {"is_complete": False, "missing": ["APPEAL_RIGHTS"]}},
+            ]
+            jsonl_ledger.write_jsonl_ledger(out, entries)
+            lines = out.read_text(encoding="utf-8").splitlines()
+            self.assertEqual(len(lines), 2)
+            self.assertEqual(json.loads(lines[0])["claim_id"], "C1")
+            self.assertEqual(json.loads(lines[1])["disclosures"]["missing"], ["APPEAL_RIGHTS"])
+            mode = __import__("stat").S_IMODE(out.stat().st_mode)
+            self.assertEqual(mode, 0o600)
+            # deterministic
+            jsonl_ledger.write_jsonl_ledger(out, entries)
+            self.assertEqual(out.read_text(encoding="utf-8").splitlines().__len__(), 2)
 
 
 if __name__ == "__main__":
