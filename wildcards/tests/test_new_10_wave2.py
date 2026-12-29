@@ -196,6 +196,14 @@ class New10Wave2Tests(unittest.TestCase):
         self.assertEqual(out['lines'][0]['benchmark_cents'], 10000)
         self.assertTrue(out['lines'][0]['over_threshold'])
 
+    def test_direct_pay_vs_oon_diff(self):
+        out = dispatch('direct_pay_vs_oon_diff', {'claim_id':'CLM-DP-2','billed_cents':500000,'qpa_cents':200000,'plan_paid_cents':150000,'sb1071_cap_cents':100000,'has_act252_disclosure':False,'threshold_pct':10,'benchmark_source':'hospital_posted_price','benchmark_date':'2026-01-01','lines':[{'line_id':'1','code':'99213','billed_cents':500000,'benchmark_cents':300000}]})['result']
+        self.assertIn('direct_pay_benchmark', out)
+        self.assertIn('oon_exposure', out)
+        self.assertEqual(out['comparison']['oon_protected_liability_cents'], 100000)
+        self.assertEqual(out['offer_tiers_cents']['benchmark_cents'], 300000)
+        self.assertTrue(any(i['code']=='OON_TERMS_REQUIRE_VERIFICATION' for i in out['issues']))
+
 
 if __name__ == '__main__':
     unittest.main()

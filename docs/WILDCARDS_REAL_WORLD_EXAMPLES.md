@@ -10,6 +10,7 @@
 | 4 | Expired/missed deadline | `statutory_window` / composer `statute_window` | Deadline window may be expired/inactive | Verify exact dates before filing; consult qualified advocate |
 | 5 | PII-safe sharing/export | `disclosure_preflight` / `telemetry_export_gate` | PII or small-cohort disclosure risk | Redact/mask PII and meet cohort threshold before sharing |
 | 6 | Direct-pay bill vs posted/state benchmark | `direct_pay_benchmark` | Billed lines above benchmark threshold (e.g. +10%) | Verify benchmark source/date; use flagged lines in dispute packet |
+| 7 | Direct-pay vs OON/NSA compare | `direct_pay_vs_oon_diff` | Side-by-side cash benchmark vs OON/NSA exposure | Verify benchmark + EOB/plan terms before choosing path |
 
 ## 1) EOB math does not add up (claim vs. EOB)
 **Action:** `contradiction_detector` (or `reconciliation_graph`)
@@ -67,3 +68,12 @@ python3 -m wildcards.wc_api --action direct_pay_benchmark --input - <<'JSON'
 JSON
 ```
 **Look for:** `flagged_count`, per-line `over_threshold`/`delta_cents`, and `source_verified`. If source/date is missing, result is fail-closed (`ok:false`, `UNVERIFIED_BENCHMARK_SOURCE`). Informational only.
+
+## 7) Direct-pay vs OON/NSA side-by-side (no-insurer / coverage comparison)
+**Action:** `direct_pay_vs_oon_diff`
+```bash
+python3 -m wildcards.wc_api --action direct_pay_vs_oon_diff --input - <<'JSON'
+{"claim_id":"CLM-DP-2","billed_cents":500000,"qpa_cents":200000,"plan_paid_cents":150000,"sb1071_cap_cents":100000,"has_act252_disclosure":false,"threshold_pct":10,"benchmark_source":"hospital_posted_price","benchmark_date":"2026-01-01","lines":[{"line_id":"1","code":"99213","billed_cents":500000,"benchmark_cents":300000}]}
+JSON
+```
+**Look for:** side-by-side `direct_pay_benchmark` + `oon_exposure`, `offer_tiers_cents`, and verification issues (`UNVERIFIED_BENCHMARK_SOURCE`, `OON_TERMS_REQUIRE_VERIFICATION`). Informational only.
