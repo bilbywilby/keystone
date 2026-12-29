@@ -1,6 +1,6 @@
 # Pennsylvania Public Health Insurance Briefing
-**Snapshot Date:** December 27, 2026  
-**Target Path:** `briefings/pa-health-public/2026-12-27.md` (rolling copy: `latest.md`)  
+**Snapshot Date:** December 30, 2026  
+**Target Path:** `briefings/pa-health-public/2026-12-30.md` (rolling copy: `latest.md`)  
 **Repository Target:** `bilbywilby` (GitHub)  
 **Scope:** Medicaid / Medical Assistance (MA), CHIP, Medicare, and Pennie (ACA Marketplace) — eligibility, enrollment windows, managed care, 2027 policy shifts, rate/contract surfaces, and appeals/billing protections.
 
@@ -87,7 +87,7 @@ Pennsylvania's public and publicly subsidized health coverage operates across fo
 | **Missed Renewal Reopening** | **90 days** post-termination for missed renewal packet (`42 CFR § 435.916(a)(3)(iii)`) | Per PA DHS renewal reconsideration rules | N/A | N/A |
 | **Internal Plan / MCO Appeal** | Per MCO denial notice (standard 30d decision / **72h** expedited) | Per CHIP insurer/MCO denial notice | **Original:** **120 days** from receipt to MAC (`42 CFR § 405.942`). **MA:** 30d pre-service / 60d payment / 7d Part B drug / **72h** fast appeal | Per insurer adverse benefit determination notice (must precede external review) |
 | **External / Independent Review** | **External Grievance Review Process** via MCO/DHS (**NOT** PID commercial portal) | **External Grievance Review Process** via MCO/DHS (**NOT** PID commercial portal) | **Original (L2):** **180 days** from receipt to QIC. **MA (L2):** Automatic forward to IRE | **4 months** from *Final Adverse Benefit Determination* to **PID** (`40 P.S. § 991.2164e` / PA Act 146 of 2022; **45d** standard / **72h** expedited) |
-| **Hearing / Judicial Escalation** | **DHS BHA** fair hearing; **30 days** to **PA Commonwealth Court** | **DHS BHA** (where applicable); **30 days** to **PA Commonwealth Court** | **L3 (ALJ):** 60d (`$200` AIC). **L4 (Council):** 60d. **L5 (Fed. Court):** 60d (**`$2,000`** AIC on/after Jan 1, 2027) | Administrative/judicial review per PA administrative rules (`1 Pa. Code Part II, Ch. 31–35`) |
+| **Hearing / Judicial Escalation** | **DHS BHA** fair hearing; **30 days** to **PA Commonwealth Court** | **DHS BHA** (where applicable); **30 days** to **PA Commonwealth Court** | **L3 (ALJ):** 60d (`$200` AIC). **L4 (Council):** 60d. **L5 (Fed. Court):** 60d (`$2,000` AIC on/after Jan 1, 2027) | Administrative/judicial review per PA administrative rules (`1 Pa. Code Part II, Ch. 31–35`) |
 
 ---
 

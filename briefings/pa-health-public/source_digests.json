@@ -14,6 +14,26 @@
       "bytes": 5218
     },
     {
+      "path": "briefings/pa-health-public/2026-12-27.md",
+      "sha256": "d92857e0a3d09ac6647947af6dabcb5bee486d75f948074f6f8a8893feebd793",
+      "bytes": 11621
+    },
+    {
+      "path": "briefings/pa-health-public/2026-12-28.md",
+      "sha256": "0c0fa09d0eae48f1ea73185a3d02bd2bd03ecbd6861bf50e064ccf65a98ac55a",
+      "bytes": 11539
+    },
+    {
+      "path": "briefings/pa-health-public/2026-12-29.md",
+      "sha256": "e935150aa8ee62305cd209a487d3c46c73a4284c5f16f0450c39e16798ac6297",
+      "bytes": 11617
+    },
+    {
+      "path": "briefings/pa-health-public/2026-12-30.md",
+      "sha256": "f4050ee85a5ec3cead76b00383f7f6c6069c2d3f32fc0f038fec14a86c585ae4",
+      "bytes": 11617
+    },
+    {
       "path": "briefings/pa-health-public/ACTION_STEPS_EN_ES.md",
       "sha256": "a527da5a4cf26ca3a3ddc1a7f55dc21eb846ccce7ebc932ea928ff4effd3c46e",
       "bytes": 3348
@@ -40,8 +60,8 @@
     },
     {
       "path": "briefings/pa-health-public/latest.md",
-      "sha256": "d92857e0a3d09ac6647947af6dabcb5bee486d75f948074f6f8a8893feebd793",
-      "bytes": 11621
+      "sha256": "f4050ee85a5ec3cead76b00383f7f6c6069c2d3f32fc0f038fec14a86c585ae4",
+      "bytes": 11617
     },
     {
       "path": "briefings/pa-health-public/latest.snapshot.json",
