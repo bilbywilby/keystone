@@ -91,6 +91,8 @@ def cmd_ingest(args: argparse.Namespace) -> int:
             anchor_stale_days=int(line.get("anchor_stale_days", 0)),
             threshold_pct=threshold,
             min_delta_cents=int(args.min_delta_cents),
+            benchmark_basis=str(line.get("benchmark_basis") or args.benchmark_basis or ""),
+            mode=str(line.get("mode") or args.mode or ""),
         )
         events.append(ev)
     chained = chain_events(events, prev_hash=prev)
@@ -299,6 +301,8 @@ def main(argv: list[str] | None = None) -> int:
     ing.add_argument("--threshold", default="0.10")
     ing.add_argument("--min-delta-cents", type=int, default=500)
     ing.add_argument("--case-id")
+    ing.add_argument("--benchmark-basis", default="")
+    ing.add_argument("--mode", default="")
     ing.add_argument("--out", required=True)
     ing.set_defaults(func=cmd_ingest)
 

@@ -158,9 +158,9 @@ def compute_variance(billed_cents: int, anchor_cents: int, threshold_pct: Decima
     }
 
 
-def make_line_flagged_event(*, event_id: str, ts_utc: str, case_id: str, subject_hmac_sha256: str, line_id: str, code: str, code_system: str = "CPT", modifiers: Optional[List[str]] = None, units: int = 1, billed_cents: int = 0, anchor_source: str = "", anchor_cents: int = 0, anchor_effective_date: str = "", anchor_stale_days: int = 0, threshold_pct: str = "0.1000", min_delta_cents: int = 500) -> Dict[str, Any]:
+def make_line_flagged_event(*, event_id: str, ts_utc: str, case_id: str, subject_hmac_sha256: str, line_id: str, code: str, code_system: str = "CPT", modifiers: Optional[List[str]] = None, units: int = 1, billed_cents: int = 0, anchor_source: str = "", anchor_cents: int = 0, anchor_effective_date: str = "", anchor_stale_days: int = 0, threshold_pct: str = "0.1000", min_delta_cents: int = 500, benchmark_basis: str = "", mode: str = "") -> Dict[str, Any]:
     var = compute_variance(billed_cents, anchor_cents, threshold_pct=_d(threshold_pct), min_delta_cents=min_delta_cents)
-    return {
+    ev = {
         "event_id": event_id,
         "ts_utc": ts_utc,
         "case_id": case_id,
@@ -184,6 +184,11 @@ def make_line_flagged_event(*, event_id: str, ts_utc: str, case_id: str, subject
         "confidence": "HIGH" if anchor_stale_days <= 365 and anchor_source else "LOW",
         "flagged": var["flagged"],
     }
+    if benchmark_basis:
+        ev["benchmark_basis"] = str(benchmark_basis)
+    if mode:
+        ev["mode"] = str(mode)
+    return ev
 
 
 def make_packet_compiled_event(*, event_id: str, ts_utc: str, case_id: str, subject_hmac_sha256: str, packet_id: str, flagged_line_count: int, total_billed_cents: int, total_target_cents: int, counter_offer_cents: int, statutory_refs: List[str], manifest_sha256: str) -> Dict[str, Any]:
