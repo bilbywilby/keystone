@@ -4,7 +4,8 @@ import argparse
 import json
 import os
 import sys
-from datetime import datetime, timezone
+from datetime import datetime, timezone, date, timedelta
+from decimal import Decimal, InvalidOperation
 from pathlib import Path
 
 from .ledger import (
@@ -25,6 +26,31 @@ from .ledger import (
 from .vendor_state import VendorTransitionError, validate_vendor_transition
 
 
+
+
+def _parse_iso_date(value: str, field_name: str) -> date:
+    try:
+        parsed = date.fromisoformat(value)
+    except ValueError as exc:
+        raise ValueError(f"{field_name} must be ISO-8601 YYYY-MM-DD, got {value!r}") from exc
+    return parsed
+
+
+def _parse_sla_days(value: int) -> int:
+    if isinstance(value, bool) or not isinstance(value, int) or value < 0:
+        raise ValueError(f"sla_days must be a non-negative integer, got {value!r}")
+    return value
+
+
+def _compute_hold_until(*, reply_date: date, sla_days: int | None, hold_until_raw: str | None):
+    explicit_hold = _parse_iso_date(hold_until_raw, "hold_until") if hold_until_raw else None
+    if explicit_hold is not None and explicit_hold < reply_date:
+        raise ValueError(f"hold_until ({explicit_hold.isoformat()}) cannot precede reply date ({reply_date.isoformat()})")
+    derived_hold = (reply_date + timedelta(days=sla_days)) if sla_days is not None else None
+    if explicit_hold is not None and derived_hold is not None and explicit_hold != derived_hold:
+        raise ValueError(f"Conflicting hold_until ({explicit_hold.isoformat()}) and sla_days ({sla_days} -> {derived_hold.isoformat()})")
+    resolved = explicit_hold or derived_hold
+    return (resolved.isoformat() if resolved else None), sla_days
 def _now_utc() -> str:
     return datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
 
@@ -208,6 +234,13 @@ def cmd_record_reply(args: argparse.Namespace) -> int:
     prev = str(events[-1].get("event_hash")) if events else GENESIS
     case_id = args.case_id or (events[-1].get("case_id") if events else "case_unknown")
     subject = str(events[-1].get("subject_hmac_sha256") if events else "")
+    reply_date = _parse_iso_date(args.reply_date, "reply_date") if args.reply_date else datetime.now(timezone.utc).date()
+    sla_days = _parse_sla_days(args.sla_days) if args.sla_days is not None else None
+    try:
+        hold_until, sla_days = _compute_hold_until(reply_date=reply_date, sla_days=sla_days, hold_until_raw=args.hold_until)
+    except ValueError as e:
+        print(json.dumps({"ok": False, "error": {"type": "ValueError", "message": str(e)}}, sort_keys=True))
+        return 2
     ev = {
         "event_id": args.event_id or f"evt_{args.status.lower()}_{len(events)+1:04d}",
         "ts_utc": _now_utc(),
@@ -219,6 +252,10 @@ def cmd_record_reply(args: argparse.Namespace) -> int:
         "to_state": tr.to_state,
         "disposition": tr.disposition,
     }
+    if sla_days is not None:
+        ev["sla_days"] = sla_days
+    if hold_until:
+        ev["dispute_hold_until"] = hold_until
     if proof_sha256:
         ev["proof_sha256"] = proof_sha256
     if args.note:
@@ -291,6 +328,9 @@ def main(argv: list[str] | None = None) -> int:
     rec.add_argument("--counter-offer-cents", type=int)
     rec.add_argument("--settled-cents", type=int)
     rec.add_argument("--allow-reopen", action="store_true")
+    rec.add_argument("--reply-date")
+    rec.add_argument("--sla-days", type=int)
+    rec.add_argument("--hold-until")
     rec.set_defaults(func=cmd_record_reply)
 
     ov = sub.add_parser("code-overlay")
