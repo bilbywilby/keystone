@@ -12,8 +12,10 @@ from wildcards import (
     dispute_compiler,
     drift_sentinel,
     evidence_chain,
+    nsa_guard,
     outlier_consensus,
     outbox,
+    pa_rating,
     pii_guard,
     pricing_explain,
     rationale_guard,
@@ -384,6 +386,86 @@ class TestWildcards(unittest.TestCase):
             drift_sentinel.evaluate_rule_pack("1.0", "2026-06-01", "2026-01-01", date(2026, 7, 1))
         with self.assertRaises(ValueError):
             drift_sentinel.evaluate_rule_pack("1.0", "not-a-date", None, date(2026, 7, 1))
+
+    def test_39_pa_rating_ra1_ra9_registry_fail_closed(self):
+        from decimal import Decimal
+        registry = pa_rating.RatingAreaRegistry.py2027_default()
+        expected = {
+            "RA1": Decimal("1.000"),
+            "RA2": Decimal("0.960"),
+            "RA3": Decimal("0.980"),
+            "RA4": Decimal("0.990"),
+            "RA5": Decimal("0.970"),
+            "RA6": Decimal("0.950"),
+            "RA7": Decimal("1.010"),
+            "RA8": Decimal("1.020"),
+            "RA9": Decimal("0.940"),
+        }
+        for code, mult in expected.items():
+            got = registry.multiplier_for(code)
+            self.assertEqual(got, mult)
+            self.assertGreater(got, 0)
+            self.assertEqual(registry.area_for(code).provenance, "UNVERIFIED_PLACEHOLDER")
+        with self.assertRaises(ValueError):
+            registry.multiplier_for("RA0")
+        with self.assertRaises(ValueError):
+            registry.multiplier_for("")
+        with self.assertRaises(ValueError):
+            registry.multiplier_for(None)
+        with self.assertRaises(ValueError):
+            pa_rating.RatingAreaRegistry.from_multipliers({"RA1": "1.0"})  # missing RA2-RA9
+
+    def test_40_nsa_guard_balance_billing_flags(self):
+        emergency_oon = nsa_guard.evaluate_nsa_claim({
+            "rating_area": "RA3",
+            "emergency": True,
+            "in_network": False,
+            "billed_cents": 450000,
+            "qualifying_payment_amount_cents": 180000,
+            "patient_balance_billing_cents": 270000,
+        })
+        self.assertIn(nsa_guard.NSA_BALANCE_BILLING_RISK, emergency_oon["flags"])
+        self.assertNotIn(nsa_guard.PASS, emergency_oon["flags"])
+        self.assertFalse(emergency_oon["ok"])
+
+        in_network = nsa_guard.evaluate_nsa_claim({
+            "rating_area": "RA1",
+            "emergency": False,
+            "in_network": True,
+            "billed_cents": 120000,
+            "qualifying_payment_amount_cents": 120000,
+            "patient_balance_billing_cents": 0,
+        })
+        self.assertEqual(in_network["flags"], [nsa_guard.PASS])
+        self.assertTrue(in_network["ok"])
+
+        with self.assertRaises(ValueError):
+            nsa_guard.evaluate_nsa_claim({"billed_cents": "nope"})
+        with self.assertRaises(ValueError):
+            nsa_guard.evaluate_nsa_claim("not-a-dict")
+
+    def test_41_pii_redact_identifier_hmac_sha256_edge_cases(self):
+        salt_a = b"salt-alpha-fixture-01"
+        salt_b = b"salt-beta-fixture-02"
+        token1 = pii_guard.redact_identifier("MRN-994812", salt_a)
+        token2 = pii_guard.redact_identifier("MRN-994812", salt_a)
+        other = pii_guard.redact_identifier("MRN-994812", salt_b)
+        self.assertEqual(token1, token2)
+        self.assertNotEqual(token1, other)
+        self.assertNotIn("994812", token1)
+        self.assertRegex(token1, r"^[0-9a-f]{64}$")
+        self.assertEqual(pii_guard.redact_identifier("", salt_a), "")
+        self.assertEqual(pii_guard.redact_identifier("   ", salt_a), "")
+        self.assertEqual(pii_guard.redact_identifier(None, salt_a), "")
+        scrubbed = pii_guard.redact_fields(["NPI-1234567890", "", "CLAIM-77"], salt_a)
+        self.assertEqual(len(scrubbed), 3)
+        self.assertEqual(scrubbed[1], "")
+        self.assertNotEqual(scrubbed[0], "NPI-1234567890")
+        self.assertRegex(scrubbed[0], r"^[0-9a-f]{64}$")
+        with self.assertRaises(ValueError):
+            pii_guard.redact_identifier("x", b"")
+        with self.assertRaises(ValueError):
+            pii_guard.redact_identifier("x", None)
 
 
 if __name__ == "__main__":

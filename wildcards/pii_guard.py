@@ -4,6 +4,18 @@ import hmac
 import re
 from typing import Any, Dict, Tuple
 
+__all__ = [
+    "PII_PATTERNS",
+    "SENSITIVE_KEYS",
+    "is_sensitive_key",
+    "pseudonymize",
+    "redact_identifier",
+    "redact_fields",
+    "redact_record",
+    "redact_value",
+    "redact_record_nested",
+]
+
 PII_PATTERNS = {
     "ssn": re.compile(r"\b\d{3}-\d{2}-\d{4}\b"),
     "phone": re.compile(r"\b(?:\+1[-.\s]?)?\(?\d{3}\)?[-.\s]\d{3}[-.\s]\d{4}\b"),
@@ -44,8 +56,30 @@ def is_sensitive_key(key: object) -> bool:
     return norm in SENSITIVE_KEYS
 
 def pseudonymize(value: str, salt: bytes, key_id: str = "k1") -> str:
+    """Return a short keyed pseudonym token (HMAC-SHA256, truncated for readability)."""
     digest = hmac.new(salt, value.strip().encode("utf-8"), hashlib.sha256).hexdigest()[:16]
     return f"hmac:{key_id}:{digest}"
+
+
+def redact_identifier(value: object, salt: bytes) -> str:
+    """HMAC-SHA256 pseudonymize an identifier; returns lowercase hex digest.
+
+    Edge cases: None/empty/whitespace -> "" (no token). Different salts isolate tokens.
+    Raises ValueError for empty salt (fail-closed).
+    """
+    if salt is None or not isinstance(salt, (bytes, bytearray)) or len(salt) == 0:
+        raise ValueError("salt must be non-empty bytes")
+    if value is None:
+        return ""
+    text = str(value)
+    if not text.strip():
+        return ""
+    return hmac.new(bytes(salt), text.strip().encode("utf-8"), hashlib.sha256).hexdigest()
+
+
+def redact_fields(values: list, salt: bytes) -> list:
+    """Redact a list of identifier fields (empty/whitespace preserved as empty string)."""
+    return [redact_identifier(v, salt) for v in values]
 
 def _redact_string(value: str, salt: bytes) -> Tuple[str, bool]:
     out = value
