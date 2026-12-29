@@ -10,6 +10,9 @@ test:
 wc-replay:
 	sh scripts/wc_replay_check.sh
 
+wc-api:
+	sh scripts/wc_api.sh --action $(ACTION)
+
 health:
 	sh scripts/verify_repo_health.sh
 

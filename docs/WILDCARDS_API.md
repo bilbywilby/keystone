@@ -1,0 +1,51 @@
+# Wildcards API (wc01–wc10 + integrations)
+
+Stable JSON-in/JSON-out facade for Keystone wildcard modules.
+
+## CLI
+```sh
+sh scripts/wc_api.sh --action <action> --input payload.json
+echo '{"value":"12.34"}' | sh scripts/wc_api.sh --action to_cents
+make wc-api ACTION=wc10_replay
+```
+
+## Core actions
+| Action | Payload (key fields) | Result |
+|---|---|---|
+| `wc01_fee_diff` | `previous[]`, `current[]` (`code,rate_cents,ptp_flag`) | added/removed/changed deltas |
+| `wc02_reconcile` | `lines[]` (`cpt,billed_cents,allowed_cents,adjustment_code,vob_status`) | graph + conflicts |
+| `wc03_clock` | `service_date`, `as_of`, optional `toll_days`,`appeal_window_days`,`pa_sol_years` | due dates / expiry |
+| `wc04_ocr_quarantine` | `text`, `dpi`, `rotation_deg` | quarantine reasons + sanitized text |
+| `wc05_scrub` | `records[]`, `salt` (string/bytes list), optional `sensitive_keys`,`min_cohort_k` | scrubbed records + k-anonymity |
+| `wc06_oon` | `billed_cents,qpa_cents,plan_paid_cents`, optional `sb1071_cap_cents`,`has_act252_disclosure` | disputable delta |
+| `wc07_fap` | `household_income_cents,fpl_threshold_cents,eca_complete` | eligibility/hold |
+| `wc08_chain_build` | `entries[]`, optional `prev_hash` | hash chain |
+| `wc08_chain_verify` | `chain[]`,`entries[]`, optional `genesis` | `{ok}` |
+| `wc09_gatekeeper` | `text`,`cohort_size`, optional `min_k` | pass/fail + hits |
+| `wc10_replay` | optional `salt` | golden replay booleans |
+| `pipeline_export` | `out_dir`, optional `salt` | manifest path |
+| `to_cents` | `value` | integer cents |
+
+## Integrated wildcard actions
+| Action | Purpose |
+|---|---|
+| `golden_drift_sentinel` | Run vectors through API and return expected-vs-actual diffs/hashes. |
+| `packet_preflight` | Fail-closed preflight (wc02/wc03/wc06/wc09 + packet request). |
+| `dispute_packet_build` | Build packet; `preflight=true` blocks unsafe draft before render. |
+| `pii_safe_export` | Redact record, write proof/report/manifest to `out_dir` (fail closed). |
+| `deadline_evidence_binder` | Bind deadlines to required evidence and missing-proof risk. |
+| `fee_pack_impact` | Before/after fee-pack delta impact for claim lines. |
+| `ocr_handoff_queue` | Quarantine + redact OCR snippets into review queue. |
+| `appeal_language_lint` | Gatekeeper + citation/readability lint with safe rewrite hint. |
+| `pattern_risk_alerts` | Repeat-pattern/high-severity alerts from pseudonymized records. |
+| `evidence_audit_trail` | Append/verify hash checkpoints and evidence receipts. |
+| `case_replay_pack` | Build replay+vector+summary+manifest bundle in `out_dir`. |
+
+## Bridge actions (existing Keystone modules)
+`bridge_pii_redact`, `bridge_sol_clock`, `bridge_timeline`, `bridge_cost_variance`, `bridge_deadline_copilot`, `bridge_evidence_integrity`, `bridge_evidence_chain`.
+
+## Safety notes
+- Stdlib-only, deterministic, no network.
+- PII-sensitive actions require explicit salt; raw PII must not be exported.
+- File outputs use atomic writes and symlink refusal.
+- Preflight/gatekeeper return machine-readable block reasons; callers should fail closed.

@@ -45,6 +45,28 @@ class WcApiTests(unittest.TestCase):
         ok = dispatch('bridge_evidence_chain', {'mode':'verify','receipt':chain, 'salt':'test-salt'})['result']
         self.assertTrue(ok['ok'])
 
+    def test_dispute_packet_build_preflight_blocks(self) -> None:
+        out = dispatch('dispute_packet_build', {
+            'request': {'claim_id_hash':'h1','template_id':'A-1','finding_ids':['f1'],'evidence_ids':['e1'],'notes':'clean'},
+            'preflight': True,
+            'draft_text': 'This is a fraudulent scheme.',
+            'cohort_size': 10,
+        })['result']
+        self.assertFalse(out['ok'])
+        self.assertTrue(out['blocked'])
+        self.assertIn('gatekeeper_block', out['preflight']['next_actions'])
+
+    def test_dispute_packet_build_renders(self) -> None:
+        out = dispatch('dispute_packet_build', {
+            'request': {'claim_id_hash':'h1','template_id':'A-1','finding_ids':['f1'],'evidence_ids':['e1'],'notes':'clean'},
+            'preflight': True,
+            'draft_text': 'Neutral factual dispute.',
+            'cohort_size': 10,
+            'citations':[{'rule_id':'PA_SOL_4Y','statute':'PA','plain_summary':'x','source_ref':'y'}]
+        })['result']
+        self.assertTrue(out['ok'])
+        self.assertIn('Dispute Packet (A-1)', out['body'])
+
 
 if __name__ == '__main__':
     unittest.main()

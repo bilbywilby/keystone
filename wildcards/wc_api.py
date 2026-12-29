@@ -27,6 +27,7 @@ from .wc09_gatekeeper import lint_report_text
 from .wc10_replay_harness import run_golden_replay
 from . import cost_variance, deadline_copilot, evidence_chain, evidence_integrity, pii_redaction_studio, sol_clock_trap, timeline_rail
 from . import appeal_language_lint, case_replay_pack, deadline_evidence_binder, evidence_audit_trail, fee_pack_impact, golden_drift_sentinel, ocr_handoff_queue, packet_preflight, pattern_risk_alerts, pii_safe_export
+from . import dispute_packet_builder
 
 
 def _as_date(value: object, field: str) -> date:
@@ -115,6 +116,16 @@ def dispatch(action: str, payload: Dict[str, Any] | None = None) -> Dict[str, An
         return {"action": action, "result": golden_drift_sentinel.evaluate_vectors(list(p.get("vectors") or []))}
     if action == "packet_preflight":
         return {"action": action, "result": packet_preflight.preflight_packet(p)}
+    if action == "dispute_packet_build":
+        req = dispute_packet_builder.build_packet_request(str((p.get("request") or {}).get("claim_id_hash") or p.get("claim_id_hash") or ""), str((p.get("request") or {}).get("template_id") or p.get("template_id") or ""), (p.get("request") or p).get("finding_ids") or [], (p.get("request") or p).get("evidence_ids") or [], str((p.get("request") or p).get("notes") or ""))
+        preflight = None
+        if p.get("preflight", False):
+            preflight = packet_preflight.preflight_packet({"packet_request": req, "draft_text": str(p.get("draft_text") or ""), "cohort_size": int(p.get("cohort_size", 5)), "lines": p.get("lines") or [], "clock": p.get("clock") or {}, "oon": p.get("oon") or {}})
+            if not preflight.get("ok"):
+                return {"action": action, "result": {"ok": False, "blocked": True, "preflight": preflight, "request": req}}
+        body = dispute_packet_builder.render_markdown_packet(req, citations=list(p.get("citations") or []))
+        meta = dispute_packet_builder.packet_result(req, body)
+        return {"action": action, "result": {"ok": True, "blocked": False, "preflight": preflight, "request": req, "packet": meta, "body": body}}
     if action == "pii_safe_export":
         salt = p.get("salt", "")
         salt_b = salt.encode("utf-8") if isinstance(salt, str) else bytes(salt)
