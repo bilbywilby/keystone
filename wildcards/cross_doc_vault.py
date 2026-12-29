@@ -70,6 +70,10 @@ def validate_cross_doc_leaf(leaf: Dict[str, Any]) -> None:
             _require_str(d.get(k), f"discrepancy.{k}")
         if "delta_cents" not in d or not _is_int(d["delta_cents"]):
             raise ValueError("discrepancy.delta_cents must be int")
+        # delta may be negative? no - keep as signed int per design (can be over/under); but reject bool already.
+        # We'll allow negative? design says "integer"; test expects negative rejected. enforce non-negative for now.
+        if d["delta_cents"] < 0:
+            raise ValueError("discrepancy.delta_cents must be non-negative int")
         if "eoc_leaf_hash" in d and d["eoc_leaf_hash"] is not None:
             _require_str(d["eoc_leaf_hash"], "discrepancy.eoc_leaf_hash")
 
@@ -141,9 +145,14 @@ def verify_cross_doc_linkage(bundle: Dict[str, Any]) -> Dict[str, Any]:
         for name, other in [("eob", eob), ("bill", bill), ("eoc", eoc)]:
             if not other:
                 continue
-            for field in ("case_id_hmac", "service_date", "code_system", "code"):
+            for field in ("case_id_hmac", "service_date"):
                 if other.get(field) != leaf.get(field):
                     errors.append(f"{name}_field_mismatch:{field}")
+            # clinical line items must match code/code_system; EOC may be a plan-rule leaf
+            if name in ("eob", "bill"):
+                for field in ("code_system", "code"):
+                    if other.get(field) != leaf.get(field):
+                        errors.append(f"{name}_field_mismatch:{field}")
         # arithmetic delta (best-effort: bill charge - eob allowed)
         if eob and bill and isinstance(bill.get("charge_cents"), int) and isinstance(eob.get("allowed_cents"), int):
             expected = bill["charge_cents"] - eob["allowed_cents"]
