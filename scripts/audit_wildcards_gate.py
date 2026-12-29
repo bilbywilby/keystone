@@ -117,6 +117,18 @@ def run_contract_check() -> None:
         raise SystemExit("wildcards --list-actions contract mismatch")
 
 
+def run_mutation_smoke() -> None:
+    env = dict(os.environ)
+    env["PYTHONPATH"] = str(ROOT)
+    env["PYTHONDONTWRITEBYTECODE"] = "1"
+    script = ROOT / "scripts/wc_mutation_smoke.py"
+    if not script.exists() or script.is_symlink():
+        raise SystemExit(f"missing/symlink mutation smoke: {script}")
+    proc = subprocess.run([sys.executable, str(script), "--seed", "1337", "--cases-per-action", "4"], cwd=str(ROOT), env=env, check=False)
+    if proc.returncode != 0:
+        raise SystemExit(proc.returncode)
+
+
 def main() -> None:
     run_suite("wildcards/tests")
     run_suite("tests")
@@ -132,6 +144,7 @@ def main() -> None:
     verify_contract_snapshot()
     run_contract_check()
     run_stdlib_purity()
+    run_mutation_smoke()
 
 
 if __name__ == "__main__":
