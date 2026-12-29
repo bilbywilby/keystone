@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import os
 import pathlib
+import shlex
 import shutil
 import stat
 import subprocess
@@ -60,8 +61,8 @@ class TestCheckMirrorPreflight(unittest.TestCase):
             "#!/usr/bin/env sh\n"
             "set -eu\n"
             "umask 077\n"
-            f'SCRIPT="{self.script_path}"\n'
-            "fn_body=\"$(awk '/^check_mirror_preflight\\(\\) \\{/{flag=1} flag{print} /^\\}$/{if(flag){exit}}' \\\"$SCRIPT\\\")\"\n"
+            f"SCRIPT={shlex.quote(str(self.script_path))}\n"
+            "fn_body=$(awk '/^check_mirror_preflight\\(\\) \\{/{flag=1} flag{print} /^\\}$/{if(flag){exit}}' \"$SCRIPT\")\n"
             'eval "$fn_body"\n'
             'check_mirror_preflight "$1" "$2"\n',
             encoding="utf-8",
@@ -74,8 +75,9 @@ class TestCheckMirrorPreflight(unittest.TestCase):
         if extra_env:
             env.update(extra_env)
 
+        env_cmd = shutil.which("env") or "/usr/bin/env"
         return subprocess.run(
-            ["/usr/bin/env", "sh", str(harness), mirror_path, str(require_writable)],
+            [env_cmd, "sh", str(harness), mirror_path, str(require_writable)],
             capture_output=True,
             text=True,
             env=env,
