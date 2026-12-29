@@ -4,7 +4,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from wildcards.dispute_packet_builder import EvidenceFile, PacketDisclosureError, build_dispute_packet, hmac_token
+from wildcards.packet_disclosure_builder import EvidenceFile, PacketDisclosureError, build_dispute_packet, hmac_token
 
 
 class DisputePacketBuilderTests(unittest.TestCase):

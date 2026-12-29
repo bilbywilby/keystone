@@ -154,6 +154,15 @@ class New10Wave2Tests(unittest.TestCase):
         with self.assertRaises(TypeError):
             dispatch('dispute_letter_compose', {'claim_id':'CLM-3','billed_cents':100,'lines':['{"term_id":"VOB-1","status":"VERIFIED","amount_cents":12.5,"citation":"x"}']})
 
+    def test_new_direct_pay_actions(self):
+        m = dispatch('counter_offer_matrix', {'billed_cents':50000,'posted_cash_cents':30000,'state_median_cents':35000})['result']
+        self.assertTrue(m['ok'])
+        self.assertEqual(m['lowest_reference']['source'], 'posted_cash')
+        c = dispatch('coding_overlay_check', {'lines':[{'line_id':'1','code':'99213','date_of_service':'2026-01-01','units':1,'modifiers':[]},{'line_id':'2','code':'99213','date_of_service':'2026-01-01','units':1,'modifiers':[]}]})['result']
+        self.assertTrue(any(i['code']=='DUPLICATE_LINE_SUSPECT' for i in c['issues']))
+        g = dispatch('dispute_preflight_gate', {'lines':[{'line_id':'1','billed_cents':15000,'benchmark_cents':10000}],'benchmark_source':'posted','benchmark_date':'2026-01-01','text':'ok','cohort_size':20,'min_k':11})['result']
+        self.assertTrue(g['ready_to_compile'])
+
     def test_dispute_letter_compose_statute_warning(self):
         lines = ['{"term_id":"VOB-1","claim_id":"CLM-7","status":"UNVERIFIED_CONTRACT_TERM","amount_cents":7500,"citation":""}']
         out = dispatch('dispute_letter_compose', {'claim_id':'CLM-7','billed_cents':30000,'lines':lines,'statute_window':{'statute_id':'PA_APPEAL_180D','effective_from':'2020-01-01','effective_to':None,'sol_days':180,'date_of_service':'2025-01-01','anchor_date':'2025-01-01','evaluation_date':'2026-12-29'}})['result']

@@ -73,6 +73,9 @@ make wc-api ACTION=wc10_replay
 | `direct_pay_benchmark` | Compares billed lines to posted/state benchmark prices (supports dual ceiling: min of `posted_cash_cents`/`fmv_cents`/`benchmark_cents`); flags over-threshold lines (cents, fail-closed on missing source). |
 | `direct_pay_dispute_draft` | Benchmark audit + fail-closed dispute-letter skeleton + next steps (informational). |
 | `direct_pay_vs_oon_diff` | Side-by-side direct-pay benchmark vs OON/NSA exposure with offer tiers (informational). |
+| `counter_offer_matrix` | Deterministic offer ladder from billed/posted/median/benchmark cents (informational). |
+| `coding_overlay_check` | Local sanity checks for duplicate lines, missing codes, modifier-review hints (informational). |
+| `dispute_preflight_gate` | Fail-closed preflight combining benchmark provenance + disclosure checks before compile. |
 
 ## Bridge actions (existing Keystone modules)
 `bridge_pii_redact`, `bridge_sol_clock`, `bridge_timeline`, `bridge_cost_variance`, `bridge_deadline_copilot`, `bridge_evidence_integrity`, `bridge_evidence_chain`.
