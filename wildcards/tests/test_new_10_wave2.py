@@ -142,11 +142,25 @@ class New10Wave2Tests(unittest.TestCase):
         self.assertTrue(out['blocked'])
         self.assertIsNone(out['final_demand_cents'])
         self.assertIn('WITHHELD', out['letter_text'])
+        self.assertIn('$500.00', out['letter_text_en'])
+        self.assertIn('$500.00', out['letter_text_es'])
+        self.assertIn('$80.00', out['letter_text_en'])
+        self.assertIn('$80.00', out['letter_text_es'])
         ok = dispatch('dispute_letter_compose', {'claim_id':'CLM-2','billed_cents':42000,'lines':['{"term_id":"VOB-1","claim_id":"CLM-2","status":"VERIFIED","amount_cents":12000,"citation":"40 P.S. 991"}']})['result']
         self.assertFalse(ok['blocked'])
         self.assertEqual(ok['final_demand_cents'], 30000)
+        self.assertIn('$300.00', ok['letter_text_en'])
+        self.assertIn('$300.00', ok['letter_text_es'])
         with self.assertRaises(TypeError):
             dispatch('dispute_letter_compose', {'claim_id':'CLM-3','billed_cents':100,'lines':['{"term_id":"VOB-1","status":"VERIFIED","amount_cents":12.5,"citation":"x"}']})
+
+    def test_dispute_letter_compose_statute_warning(self):
+        lines = ['{"term_id":"VOB-1","claim_id":"CLM-7","status":"UNVERIFIED_CONTRACT_TERM","amount_cents":7500,"citation":""}']
+        out = dispatch('dispute_letter_compose', {'claim_id':'CLM-7','billed_cents':30000,'lines':lines,'statute_window':{'statute_id':'PA_APPEAL_180D','effective_from':'2020-01-01','effective_to':None,'sol_days':180,'date_of_service':'2025-01-01','anchor_date':'2025-01-01','evaluation_date':'2026-12-29'}})['result']
+        self.assertTrue(out['blocked'])
+        self.assertTrue(out['statute_eval']['expired'])
+        self.assertIn('EXPIRED_WINDOW', out['letter_text_en'])
+        self.assertIn('EXPIRED_WINDOW', out['letter_text_es'])
 
 
 if __name__ == '__main__':

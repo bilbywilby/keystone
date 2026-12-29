@@ -1,12 +1,14 @@
 """Fail-closed JSONL dispute letter composer gated on vob_term_partition (stdlib-only)."""
 from __future__ import annotations
 
+import hashlib
 import json
 from pathlib import Path
-from typing import Any, Dict, Iterable, List, Tuple
+from typing import Any, Dict, Iterable, List, Optional
 
 from .common import atomic_write_bytes
 from .vob_term_partition import partition_vob_terms
+from .statutory_window import evaluate_statutory_window
 
 
 def _format_usd(cents: int) -> str:
@@ -40,10 +42,36 @@ def load_vob_jsonl(lines: Iterable[str]) -> List[Dict[str, Any]]:
     return terms
 
 
-def compose_dispute_letter(claim_id: str, lines: Iterable[str], *, billed_cents: int = 0, strict_raise: bool = False) -> Dict[str, Any]:
+def _statute_notice_lines(statute_eval: Dict[str, Any]) -> tuple[List[str], List[str]]:
+    en: List[str] = []
+    es: List[str] = []
+    sid = str(statute_eval.get("statute_id") or "")
+    dos = str(statute_eval.get("date_of_service") or "")
+    deadline = str(statute_eval.get("deadline_date") or statute_eval.get("deadline") or "")
+    active = bool(statute_eval.get("active_on_date_of_service"))
+    if not active:
+        en.append(f"STATUTE_WARNING [INACTIVE_ON_DOS]: {sid} was not active on DOS {dos}.")
+        es.append(f"AVISO_LEGAL [INACTIVE_ON_DOS]: {sid} no estaba vigente en la fecha de servicio {dos}.")
+    if deadline:
+        en.append(f"STATUTE_WINDOW: {sid} deadline {deadline} (anchor {statute_eval.get('anchor_date','')}).")
+        es.append(f"PLAZO_LEGAL: plazo de {sid} vence {deadline} (ancla {statute_eval.get('anchor_date','')}).")
+    return en, es
+
+
+def compose_dispute_letter(
+    claim_id: str,
+    lines: Iterable[str],
+    *,
+    billed_cents: int = 0,
+    strict_raise: bool = False,
+    statute_window: Optional[Dict[str, Any]] = None,
+    strict_statute_raise: bool = False,
+) -> Dict[str, Any]:
     if isinstance(billed_cents, bool) or not isinstance(billed_cents, int):
         raise TypeError("billed_cents must be int")
-    terms = load_vob_jsonl(lines)
+    raw_lines = list(lines)
+    ledger_sha256 = hashlib.sha256(("\n".join(raw_lines) + ("\n" if raw_lines else "")).encode("utf-8")).hexdigest()
+    terms = load_vob_jsonl(raw_lines)
     part = partition_vob_terms(terms)
     issues = list(part.get("issues") or [])
     verified = list(part.get("verified") or [])
@@ -53,46 +81,121 @@ def compose_dispute_letter(claim_id: str, lines: Iterable[str], *, billed_cents:
     unverified_ids = [str(t.get("term_id")) for t in unverified]
     blocked = bool(unverified) or bool(issues)
 
+    statute_eval = None
+    statute_expired = False
+    if statute_window:
+        statute_eval = evaluate_statutory_window(
+            statute_id=str(statute_window.get("statute_id") or ""),
+            effective_from=str(statute_window.get("effective_from") or ""),
+            effective_to=statute_window.get("effective_to"),
+            sol_days=int(statute_window.get("sol_days", 0)),
+            date_of_service=str(statute_window.get("date_of_service") or ""),
+            anchor_date=statute_window.get("anchor_date"),
+        )
+        # compute expiration if deadline and evaluation_date provided
+        eval_date = statute_window.get("evaluation_date")
+        deadline = statute_eval.get("deadline_date")
+        if eval_date and deadline:
+            statute_expired = str(eval_date) > str(deadline)
+            statute_eval["evaluation_date"] = str(eval_date)
+            statute_eval["expired"] = statute_expired
+        else:
+            statute_eval["expired"] = False
+        if strict_statute_raise and statute_expired:
+            raise ValueError(f"Statute window expired for {statute_eval.get('statute_id')} deadline={deadline}")
+
     if strict_raise and blocked:
         raise ValueError(f"Blocked final demand: unverified={unverified_ids} issues={issues}")
 
+    billed_str = _format_usd(billed_cents)
+    verified_str = _format_usd(verified_total_cents)
+    unverified_str = _format_usd(unverified_total_cents)
+
     if blocked:
-        hold_lines = [
-            f"CLAIM {claim_id} — DEMAND TOTAL WITHHELD (FAIL-CLOSED GATE)",
-            f"Verified floor subtotal (non-final): {_format_usd(verified_total_cents)}",
-            f"Unverified hold: {_format_usd(unverified_total_cents)} across {len(unverified)} item(s)",
-            "Blocking terms requiring primary contract/EOB citations:",
+        en = [
+            f"CLAIM: {claim_id}",
+            f"LEDGER_SHA256: {ledger_sha256}",
+            "STATUS: BLOCKED_UNVERIFIED_TERMS (FINAL DEMAND TOTAL WITHHELD)",
         ]
+        es = [
+            f"RECLAMO: {claim_id}",
+            f"LEDGER_SHA256: {ledger_sha256}",
+            "ESTADO: BLOCKED_UNVERIFIED_TERMS (TOTAL DE DEMANDA FINAL RETENIDO)",
+        ]
+        if statute_eval:
+            st_en, st_es = _statute_notice_lines(statute_eval)
+            if statute_expired:
+                st_en.insert(0, f"STATUTE_WARNING [EXPIRED_WINDOW]: {statute_eval.get('statute_id')} deadline {statute_eval.get('deadline_date')} (evaluated {statute_eval.get('evaluation_date')}).")
+                st_es.insert(0, f"AVISO_LEGAL [EXPIRED_WINDOW]: El plazo de {statute_eval.get('statute_id')} venció {statute_eval.get('deadline_date')} (evaluado {statute_eval.get('evaluation_date')}).")
+            en.extend(st_en); es.extend(st_es)
+        en += ["", f"Billed Baseline: {billed_str}", f"Verified Floor Subtotal (non-final): {verified_str}", f"Unverified Contract Terms Hold: {unverified_str} across {len(unverified)} item(s)", "", "Blocking Items Requiring Written EOC / SBC Verification:"]
+        es += ["", f"Base facturada: {billed_str}", f"Subtotal verificado (no final): {verified_str}", f"Retención por términos no verificados: {unverified_str} en {len(unverified)} elemento(s)", "", "Elementos bloqueantes que requieren verificación escrita de EOC / SBC:"]
         for t in unverified:
-            hold_lines.append(f"- {t.get('term_id','')} ({_format_usd(int(t.get('amount_cents',0)))}): UNVERIFIED_CONTRACT_TERM")
+            amt = _format_usd(int(t.get("amount_cents", 0)))
+            tid = str(t.get("term_id", ""))
+            desc = str(t.get("description") or "")
+            en.append(f"  - [{tid}] {amt} — {desc or 'No description provided'}")
+            es.append(f"  - [{tid}] {amt} — {desc or 'Sin descripción proporcionada'}")
         for issue in issues:
-            hold_lines.append(f"- ISSUE {issue.get('code')}: {issue}")
-        letter = "\n".join(hold_lines) + "\n"
+            en.append(f"  - ISSUE {issue.get('code')}: {issue}")
+            es.append(f"  - ISSUE {issue.get('code')}: {issue}")
+        letter_en = "\n".join(en) + "\n"
+        letter_es = "\n".join(es) + "\n"
+        final_demand_cents = None
     else:
-        final_demand = billed_cents - verified_total_cents
-        letter = (
-            f"CLAIM {claim_id} — FINAL DEMAND\n"
-            f"Billed Baseline: {_format_usd(billed_cents)}\n"
-            f"Verified Credits / Statutory Floors: {_format_usd(verified_total_cents)}\n"
-            f"Final Demand Total: {_format_usd(final_demand)}\n"
-            f"Verified items: {len(verified)}\n"
-        )
+        final_demand_cents = billed_cents - verified_total_cents
+        demand_str = _format_usd(final_demand_cents)
+        en = [
+            f"CLAIM: {claim_id}",
+            f"LEDGER_SHA256: {ledger_sha256}",
+            "STATUS: READY_FOR_DISPUTE",
+            f"Claim {claim_id}: billed {billed_str}, allowed {verified_str}, delta {demand_str}.",
+        ]
+        es = [
+            f"RECLAMO: {claim_id}",
+            f"LEDGER_SHA256: {ledger_sha256}",
+            "ESTADO: READY_FOR_DISPUTE",
+            f"Reclamo {claim_id}: facturado {billed_str}, permitido {verified_str}, diferencia {demand_str}.",
+        ]
+        if statute_eval:
+            st_en, st_es = _statute_notice_lines(statute_eval)
+            if statute_expired:
+                st_en.insert(0, f"STATUTE_WARNING [EXPIRED_WINDOW]: {statute_eval.get('statute_id')} deadline {statute_eval.get('deadline_date')} (evaluated {statute_eval.get('evaluation_date')}).")
+                st_es.insert(0, f"AVISO_LEGAL [EXPIRED_WINDOW]: El plazo de {statute_eval.get('statute_id')} venció {statute_eval.get('deadline_date')} (evaluado {statute_eval.get('evaluation_date')}).")
+            en.extend(st_en); es.extend(st_es)
+        en += ["", f"Billed Baseline: {billed_str}", f"Verified Credits / Statutory Floors: {verified_str}", f"Final Demand Total: {demand_str}", "", "Verified Authorities:"]
+        es += ["", f"Base facturada: {billed_str}", f"Créditos verificados / topes legales: {verified_str}", f"Total de demanda final: {demand_str}", "", "Autoridades verificadas:"]
+        for t in verified:
+            amt = _format_usd(int(t.get("amount_cents", 0)))
+            en.append(f"  - [{t.get('term_id','')}] {amt} ({t.get('citation','')}) — {t.get('description') or 'Verified adjustment'}")
+            es.append(f"  - [{t.get('term_id','')}] {amt} ({t.get('citation','')}) — {t.get('description') or 'Ajuste verificado'}")
+        letter_en = "\n".join(en) + "\n"
+        letter_es = "\n".join(es) + "\n"
+
+    if blocked:
+        pass
+    letter_text = f"=== ENGLISH / INGLES ===\n{letter_en}\n=== SPANISH / ESPANOL ===\n{letter_es}"
 
     return {
         "claim_id": claim_id,
         "status": "BLOCKED_UNVERIFIED_TERMS" if blocked else "READY_FOR_DISPUTE",
         "blocked": blocked,
+        "ledger_sha256": ledger_sha256,
         "verified_total_cents": verified_total_cents,
         "unverified_total_cents": unverified_total_cents,
-        "final_demand_cents": None if blocked else (billed_cents - verified_total_cents),
+        "final_demand_cents": final_demand_cents,
         "unverified_term_ids": unverified_ids,
         "issues": issues,
-        "letter_text": letter,
+        "statute_eval": statute_eval,
+        "bilingual_sections": {"en": letter_en, "es": letter_es},
+        "letter_text_en": letter_en,
+        "letter_text_es": letter_es,
+        "letter_text": letter_text,
     }
 
 
-def compose_from_jsonl(ledger_path: Path, output_letter_path: Path, *, claim_id: str, billed_cents: int = 0, strict_raise: bool = False) -> Dict[str, Any]:
+def compose_from_jsonl(ledger_path: Path, output_letter_path: Path, *, claim_id: str, billed_cents: int = 0, strict_raise: bool = False, statute_window: Optional[Dict[str, Any]] = None, strict_statute_raise: bool = False) -> Dict[str, Any]:
     with Path(ledger_path).open("r", encoding="utf-8") as fh:
-        result = compose_dispute_letter(claim_id, fh, billed_cents=billed_cents, strict_raise=strict_raise)
+        result = compose_dispute_letter(claim_id, fh, billed_cents=billed_cents, strict_raise=strict_raise, statute_window=statute_window, strict_statute_raise=strict_statute_raise)
     atomic_write_bytes(Path(output_letter_path), result["letter_text"].encode("utf-8"), mode=0o600)
     return result

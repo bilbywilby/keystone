@@ -244,7 +244,7 @@ def dispatch(action: str, payload: Dict[str, Any] | None = None) -> Dict[str, An
         if lines is None:
             text = str(p.get("jsonl_text") or "")
             lines = text.splitlines()
-        return {"action": action, "result": dispute_letter_composer.compose_dispute_letter(str(p.get("claim_id") or ""), list(lines), billed_cents=int(p.get("billed_cents",0)), strict_raise=bool(p.get("strict_raise", False)))}
+        return {"action": action, "result": dispute_letter_composer.compose_dispute_letter(str(p.get("claim_id") or ""), list(lines), billed_cents=int(p.get("billed_cents",0)), strict_raise=bool(p.get("strict_raise", False)), statute_window=p.get("statute_window"), strict_statute_raise=bool(p.get("strict_statute_raise", False)))}
     raise ValueError(f"unknown action: {action}")
 
 
