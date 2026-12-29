@@ -30,3 +30,14 @@ assert 'wildcard_contract_snapshot' in d['actions']
 print('wc_snapshot smoke ok')
 PY2
 rm -f "$TMP2"
+
+python3 -m wildcards.wc_api --list-actions >"${TMPDIR:-/tmp}/wc_actions.$$.json"
+TMP="${TMPDIR:-/tmp}/wc_actions.$$.json" python3 - <<'PY2'
+import json, os
+d=json.load(open(os.environ['TMP']))
+assert d['ok'] is True
+assert 'to_cents' in d['actions']
+assert d['action_count'] == len(set(d['actions']))
+print('wc_list_actions smoke ok')
+PY2
+rm -f "${TMPDIR:-/tmp}/wc_actions.$$.json"
