@@ -32,6 +32,15 @@ class TestContractTermProvenance(unittest.TestCase):
         self.assertTrue(all("provenance" in f for f in flags))
         self.assertEqual(flags[0]["provenance"]["artifact_sha256"], "c" * 64)
 
+    def test_aliases_and_locator_guard(self):
+        flags = collect_bridge_contract_term_flags("bridge_sol_clock", {"provenance": {"source_artifact_sha256": "D" * 64, "extraction_mode": "api_snapshot", "locator": "page:3#clause:12a"}})
+        self.assertEqual(flags[0]["provenance"]["artifact_sha256"], "d" * 64)
+        self.assertEqual(flags[0]["provenance"]["source_locator"], "page:3#clause:12a")
+        with self.assertRaises(ValueError):
+            collect_bridge_contract_term_flags("bridge_sol_clock", {"provenance": {"source_locator": "/tmp/secret.txt"}})
+        with self.assertRaises(ValueError):
+            collect_bridge_contract_term_flags("bridge_sol_clock", {"provenance": {"artifact_sha256": "e" * 64, "unknown": "x"}})
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -32,7 +32,17 @@ def make_term_flag(
         if isinstance(provenance, ProvenanceAttestation):
             att = provenance
         elif isinstance(provenance, dict):
-            att = ProvenanceAttestation(**provenance)
+            raw = dict(provenance)
+            # Accept additive aliases without breaking canonical output keys.
+            if "artifact_sha256" not in raw and "source_artifact_sha256" in raw:
+                raw["artifact_sha256"] = raw.pop("source_artifact_sha256")
+            if "source_locator" not in raw and "locator" in raw:
+                raw["source_locator"] = raw.pop("locator")
+            allowed = {"artifact_sha256", "extraction_mode", "source_locator"}
+            unknown = set(raw.keys()) - allowed
+            if unknown:
+                raise ValueError(f"unknown provenance fields: {sorted(unknown)}")
+            att = ProvenanceAttestation(**raw)
         else:
             raise ValueError("provenance must be dict or ProvenanceAttestation")
         flag = attach_provenance(flag, att)

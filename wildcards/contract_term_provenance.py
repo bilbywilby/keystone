@@ -13,6 +13,9 @@ _ALLOWED_MODES = frozenset({
     "html_table",
     "pdf_text",
     "structured_import",
+    "html_table_parser",
+    "pdf_text_layer",
+    "api_snapshot",
 })
 
 
@@ -38,6 +41,8 @@ class ProvenanceAttestation:
             locator = " ".join(self.source_locator.split())
             if not locator or len(locator) > 160:
                 raise ValueError("source_locator must be 1..160 normalized characters")
+            if "\x00" in locator or locator.startswith("/") or re.match(r"^[A-Za-z]:\\", locator):
+                raise ValueError("source_locator must not contain host filesystem paths/control chars")
             out["source_locator"] = locator
         return out
 
