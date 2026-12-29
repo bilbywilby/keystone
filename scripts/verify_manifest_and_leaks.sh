@@ -8,5 +8,13 @@ umask 077
 REPO_ROOT="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
 cd "$REPO_ROOT"
 
+GUARD_DIR="."
+GUARD_PATTERN="test_manifest_and_leak_guard*.py"
+if [ -f "tests/test_manifest_and_leak_guard.py" ]; then
+    GUARD_DIR="tests"
+elif [ -f "Health/tests/test_manifest_and_leak_guard.py" ]; then
+    GUARD_DIR="Health/tests"
+fi
+
 echo "== manifest/leak guard =="
-python3 -m unittest test_manifest_and_leak_guard -v
+python3 -m unittest discover -s "$GUARD_DIR" -p "$GUARD_PATTERN" -v
