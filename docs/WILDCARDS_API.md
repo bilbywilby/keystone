@@ -81,6 +81,7 @@ make wc-api ACTION=wc10_replay
 | `statutory_crossref` | Lookup CARC/RARC/CPT codes -> exact federal/PA statutory hooks (NSA, FDCPA/Reg F, IRS 501(r), PA acts). |
 | `mrf_delta_tracker` | Diff hospital MRF snapshots vs MPFS/FMV baseline per CPT/ZIP; surface cash-vs-negotiated anomalies. |
 | `adversarial_billing_fuzzer` | Seeded PA RA1-RA9 / 67-county edge-case EOB generator for CI hardening. |
+| `statutory_deadline_engine` | Hard statutory clocks (FDCPA 30d, NSA negotiation/IDR, PA 4y SOL) from exact dates or JSONL ledger. |
 | `cash_rate_snapshot_diff` | Compare billed lines to a posted-cash snapshot (hash/provenance, over-threshold flags). |
 | `reference_ceiling` | Lowest defensible ceiling from posted-cash/state-median/Medicare reference packs (informational). |
 | `itemized_bill_completeness` | Fail-closed missing-field check before dispute compile. |

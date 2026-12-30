@@ -31,7 +31,7 @@ from .wc08_vault_sync import build_hash_chain, verify_hash_chain
 from .wc09_gatekeeper import lint_report_text
 from .wc10_replay_harness import run_golden_replay
 from . import cost_variance, deadline_copilot, evidence_chain, evidence_integrity, pii_redaction_studio, sol_clock_trap, timeline_rail
-from . import appeal_language_lint, case_replay_pack, deadline_evidence_binder, evidence_audit_trail, fee_pack_impact, golden_drift_sentinel, ocr_handoff_queue, packet_preflight, pattern_risk_alerts, pii_safe_export, disclosure_preflight, statute_window_delta, pack_diff_oracle, reconciliation_graph, tolling_scenario_matrix, table_span_normalizer, appeal_packet_compiler, release_bundle_gate, reading_mode, proof_bundle, contradiction_detector, packet_export_gate, provenance_completeness_gate, telemetry_export_gate, rule_effective_window, statutory_window, vob_term_partition, hmac_scrub, dispute_letter_composer, case_next_steps, direct_pay_benchmark, direct_pay_dispute_draft, direct_pay_vs_oon_diff, counter_offer_matrix, coding_overlay_check, dispute_preflight_gate, direct_pay_audit_pack, cash_rate_snapshot_diff, reference_ceiling, itemized_bill_completeness, counter_offer_outcome_simulator, fap_eligibility_preflight, facility_fee_anomaly, dispute_timeline_packet, advocate_handoff_summary, duplicate_line_detector, episode_rollup, pa_fap_escalation, shadow_eob_reprice, itemized_bill_gate, x12_claim_diff, statutory_crossref, mrf_delta_tracker, adversarial_billing_fuzzer
+from . import appeal_language_lint, case_replay_pack, deadline_evidence_binder, evidence_audit_trail, fee_pack_impact, golden_drift_sentinel, ocr_handoff_queue, packet_preflight, pattern_risk_alerts, pii_safe_export, disclosure_preflight, statute_window_delta, pack_diff_oracle, reconciliation_graph, tolling_scenario_matrix, table_span_normalizer, appeal_packet_compiler, release_bundle_gate, reading_mode, proof_bundle, contradiction_detector, packet_export_gate, provenance_completeness_gate, telemetry_export_gate, rule_effective_window, statutory_window, vob_term_partition, hmac_scrub, dispute_letter_composer, case_next_steps, direct_pay_benchmark, direct_pay_dispute_draft, direct_pay_vs_oon_diff, counter_offer_matrix, coding_overlay_check, dispute_preflight_gate, direct_pay_audit_pack, cash_rate_snapshot_diff, reference_ceiling, itemized_bill_completeness, counter_offer_outcome_simulator, fap_eligibility_preflight, facility_fee_anomaly, dispute_timeline_packet, advocate_handoff_summary, duplicate_line_detector, episode_rollup, pa_fap_escalation, shadow_eob_reprice, itemized_bill_gate, x12_claim_diff, statutory_crossref, mrf_delta_tracker, adversarial_billing_fuzzer, statutory_deadline_engine
 from .common import atomic_write_bytes
 from . import dispute_packet_builder
 from . import audit_trail_timeline_merge, bilingual_appeal_pack, evidence_completeness_scorecard, fee_pack_regression_guard, fixture_rule_drift_matrix, oon_dispute_explainer, preflight_policy, redaction_proof_verifier, tolling_scenario_simulator, wildcard_contract_snapshot
@@ -52,7 +52,7 @@ SUPPORTED_ACTIONS = [
     'packet_preflight','dispute_packet_build','pii_safe_export','deadline_evidence_binder','fee_pack_impact','ocr_handoff_queue','appeal_language_lint','pattern_risk_alerts','evidence_audit_trail','case_replay_pack',
     'fixture_rule_drift_matrix','preflight_policy','redaction_proof_verify','evidence_completeness_scorecard','oon_dispute_explainer','tolling_scenario_simulator','fee_pack_regression_guard','bilingual_appeal_pack','audit_trail_timeline_merge','wildcard_contract_snapshot',
     'bridge_pii_redact','bridge_sol_clock','bridge_timeline','bridge_cost_variance','bridge_deadline_copilot','bridge_evidence_integrity','bridge_evidence_chain','to_cents',
-    'pipeline_export','golden_drift_sentinel','disclosure_preflight','statute_window_delta','pack_diff_oracle','reconciliation_graph','tolling_scenario_matrix','table_span_normalizer','appeal_packet_compiler','release_bundle_gate','reading_mode','proof_bundle','contradiction_detector','packet_export_gate','provenance_completeness_gate','telemetry_export_gate','rule_effective_window','statutory_window','vob_term_partition','hmac_scrub','dispute_letter_compose','case_next_steps','direct_pay_benchmark','direct_pay_dispute_draft','direct_pay_vs_oon_diff','counter_offer_matrix','coding_overlay_check','dispute_preflight_gate','direct_pay_audit_pack','cash_rate_snapshot_diff','reference_ceiling','itemized_bill_completeness','counter_offer_outcome_simulator','fap_eligibility_preflight','facility_fee_anomaly','dispute_timeline_packet','advocate_handoff_summary','duplicate_line_detector','episode_rollup','pa_fap_escalation','shadow_eob_reprice','itemized_bill_gate','x12_claim_diff','statutory_crossref','mrf_delta_tracker','adversarial_billing_fuzzer']
+    'pipeline_export','golden_drift_sentinel','disclosure_preflight','statute_window_delta','pack_diff_oracle','reconciliation_graph','tolling_scenario_matrix','table_span_normalizer','appeal_packet_compiler','release_bundle_gate','reading_mode','proof_bundle','contradiction_detector','packet_export_gate','provenance_completeness_gate','telemetry_export_gate','rule_effective_window','statutory_window','vob_term_partition','hmac_scrub','dispute_letter_compose','case_next_steps','direct_pay_benchmark','direct_pay_dispute_draft','direct_pay_vs_oon_diff','counter_offer_matrix','coding_overlay_check','dispute_preflight_gate','direct_pay_audit_pack','cash_rate_snapshot_diff','reference_ceiling','itemized_bill_completeness','counter_offer_outcome_simulator','fap_eligibility_preflight','facility_fee_anomaly','dispute_timeline_packet','advocate_handoff_summary','duplicate_line_detector','episode_rollup','pa_fap_escalation','shadow_eob_reprice','itemized_bill_gate','x12_claim_diff','statutory_crossref','mrf_delta_tracker','adversarial_billing_fuzzer','statutory_deadline_engine']
 
 
 def dispatch(action: str, payload: Dict[str, Any] | None = None) -> Dict[str, Any]:
@@ -356,6 +356,19 @@ def dispatch(action: str, payload: Dict[str, Any] | None = None) -> Dict[str, An
         if bool(p.get("include_cases", False)):
             result["cases"] = cases
         return {"action": action, "result": result}
+
+    if action == "statutory_deadline_engine":
+        if p.get("ledger_path"):
+            return {"action": action, "result": statutory_deadline_engine.deadlines_from_ledger(ledger_path=str(p.get("ledger_path")), as_of=p.get("as_of") or date.today().isoformat())}
+        return {"action": action, "result": statutory_deadline_engine.compute_deadlines(
+            as_of=p.get("as_of") or date.today().isoformat(),
+            first_collection_notice_date=p.get("first_collection_notice_date"),
+            denial_date=p.get("denial_date"),
+            open_negotiation_start_date=p.get("open_negotiation_start_date"),
+            open_negotiation_end_date=p.get("open_negotiation_end_date"),
+            service_date=p.get("service_date"),
+            toll_days=int(p.get("toll_days", 0)),
+        )}
 
     if action == "advocate_handoff_summary":
         return {"action": action, "result": advocate_handoff_summary.build_advocate_handoff_summary(case_id=str(p.get("case_id") or ""), flagged_lines=list(p.get("flagged_lines") or []), total_billed_cents=int(p.get("total_billed_cents",0)), total_target_cents=int(p.get("total_target_cents",0)), citation_ids=list(p.get("citation_ids") or []), evidence_hashes=list(p.get("evidence_hashes") or []), next_steps=list(p.get("next_steps") or []))}
