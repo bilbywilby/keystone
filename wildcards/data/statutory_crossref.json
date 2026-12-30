@@ -1,0 +1,289 @@
+{
+  "carc": {
+    "1": [
+      {
+        "citation": "45 C.F.R. § 149.410(b)",
+        "scope": "federal",
+        "title": "No Surprises Act - notice and consent exception limits"
+      },
+      {
+        "citation": "40 P.S. § 991.2101 et seq. (Act 6 of 2024)",
+        "scope": "pa",
+        "title": "PA Fair Contracting for Health Care Practitioners Act"
+      }
+    ],
+    "119": [
+      {
+        "citation": "45 C.F.R. § 149.420",
+        "scope": "federal",
+        "title": "No Surprises Act - benefit maximum / out-of-network protections"
+      }
+    ],
+    "131": [
+      {
+        "citation": "45 C.F.R. § 149.30",
+        "scope": "federal",
+        "title": "No Surprises Act - negotiated rate applies"
+      }
+    ],
+    "167": [
+      {
+        "citation": "45 C.F.R. § 149.410",
+        "scope": "federal",
+        "title": "No Surprises Act - diagnosis not covered basis (verify)"
+      }
+    ],
+    "18": [
+      {
+        "citation": "45 C.F.R. § 149.30",
+        "scope": "federal",
+        "title": "No Surprises Act - out-of-network emergency/air ambulance"
+      }
+    ],
+    "197": [
+      {
+        "citation": "45 C.F.R. § 149.30",
+        "scope": "federal",
+        "title": "No Surprises Act - precert/authorization absent not a basis for emergency NSA balance"
+      }
+    ],
+    "2": [
+      {
+        "citation": "45 C.F.R. § 149.410",
+        "scope": "federal",
+        "title": "No Surprises Act - cost-sharing limits"
+      }
+    ],
+    "22": [
+      {
+        "citation": "45 C.F.R. Part 149",
+        "scope": "federal",
+        "title": "No Surprises Act - coverage coordination (verify plan terms)"
+      }
+    ],
+    "234": [
+      {
+        "citation": "CMS NCCI PTP edits",
+        "scope": "federal",
+        "title": "Procedure not separately payable / bundling"
+      }
+    ],
+    "242": [
+      {
+        "citation": "45 C.F.R. § 149.30",
+        "scope": "federal",
+        "title": "No Surprises Act - services not provided by network/primary provider (ancillary protections)"
+      }
+    ],
+    "253": [
+      {
+        "citation": "45 C.F.R. § 149.410",
+        "scope": "federal",
+        "title": "No Surprises Act - sequestration/adj; verify calculation"
+      }
+    ],
+    "27": [
+      {
+        "citation": "45 C.F.R. § 149.30",
+        "scope": "federal",
+        "title": "No Surprises Act - emergency services"
+      }
+    ],
+    "29": [
+      {
+        "citation": "12 C.F.R. Part 1022 (Reg V) / 15 U.S.C. § 1681 et seq.",
+        "scope": "federal",
+        "title": "FCRA/medical debt reporting accuracy"
+      }
+    ],
+    "3": [
+      {
+        "citation": "45 C.F.R. § 149.410",
+        "scope": "federal",
+        "title": "No Surprises Act - co-payment/coinsurance limits"
+      }
+    ],
+    "4": [
+      {
+        "citation": "45 C.F.R. § 149.410",
+        "scope": "federal",
+        "title": "No Surprises Act - modifier/coordination requirements"
+      }
+    ],
+    "45": [
+      {
+        "citation": "45 C.F.R. § 162.1002",
+        "scope": "federal",
+        "title": "HIPAA standard transaction/allowable reduction code (verify contract)"
+      }
+    ],
+    "50": [
+      {
+        "citation": "45 C.F.R. § 149.30",
+        "scope": "federal",
+        "title": "No Surprises Act - medical necessity not a basis for NSA emergency balance"
+      }
+    ],
+    "96": [
+      {
+        "citation": "45 C.F.R. § 149.420",
+        "scope": "federal",
+        "title": "No Surprises Act - QPA / IDR dispute"
+      }
+    ],
+    "97": [
+      {
+        "citation": "CMS NCCI PTP edits",
+        "scope": "federal",
+        "title": "Bundled service / PTP edit (review modifier 59/X{EPSU})"
+      }
+    ]
+  },
+  "cpt_hcpcs": {
+    "97110": [
+      {
+        "citation": "CMS NCCI PTP edits",
+        "scope": "federal",
+        "title": "Therapeutic procedure - review PTP/bundling edits"
+      }
+    ],
+    "99213": [
+      {
+        "citation": "CMS Claims Processing Manual, Pub. 100-04, Ch. 12 § 30.6.6",
+        "scope": "federal",
+        "title": "E/M with modifier 25 (distinct significant service)"
+      }
+    ],
+    "99214": [
+      {
+        "citation": "CMS Claims Processing Manual, Pub. 100-04, Ch. 12 § 30.6.6",
+        "scope": "federal",
+        "title": "E/M with modifier 25 (distinct significant service)"
+      }
+    ],
+    "99215": [
+      {
+        "citation": "CMS Claims Processing Manual, Pub. 100-04, Ch. 12 § 30.6.6",
+        "scope": "federal",
+        "title": "E/M with modifier 25 (distinct significant service)"
+      }
+    ]
+  },
+  "federal": [
+    {
+      "citation": "45 C.F.R. Part 149",
+      "id": "NSA",
+      "scope": "federal",
+      "title": "No Surprises Act (patient protections, QPA, IDR)"
+    },
+    {
+      "citation": "15 U.S.C. § 1692 et seq.; 12 C.F.R. Part 1006 (Reg F)",
+      "id": "FDCPA_REG_F",
+      "scope": "federal",
+      "title": "Fair Debt Collection Practices Act / Regulation F"
+    },
+    {
+      "citation": "26 U.S.C. § 501(r); 26 C.F.R. § 1.501(r)-1 et seq.",
+      "id": "IRS_501R",
+      "scope": "federal",
+      "title": "Charitable hospital financial assistance / limitation on charges / billing-collection"
+    },
+    {
+      "citation": "45 C.F.R. § 162.1002 / § 162.1102 / § 162.1602",
+      "id": "HIPAA_TXN",
+      "scope": "federal",
+      "title": "HIPAA standard transactions (837P/835)"
+    },
+    {
+      "citation": "15 U.S.C. § 1681 et seq.",
+      "id": "FCRA",
+      "scope": "federal",
+      "title": "Fair Credit Reporting Act (medical debt reporting)"
+    }
+  ],
+  "meta": {
+    "disclaimer": "Informational only, not legal advice. Verify citations against current official sources before use.",
+    "schema_version": 1,
+    "sorted": true
+  },
+  "pa": [
+    {
+      "citation": "40 P.S. § 991.2101 et seq. (Act 146 of 2022, PA)",
+      "id": "ACT_146",
+      "scope": "pa",
+      "title": "PA Fair Contracting for Health Care Practitioners (coverage/disclosure context)"
+    },
+    {
+      "citation": "Pa. Act 52 of 2025",
+      "id": "ACT_52_2025",
+      "scope": "pa",
+      "title": "PA 2025 health-insurance related act (verify effective/applicability)"
+    },
+    {
+      "citation": "Pa. Act 85 of 2026",
+      "id": "ACT_85_2026",
+      "scope": "pa",
+      "title": "PA 2026 health-insurance related act (verify effective/applicability)"
+    },
+    {
+      "citation": "Pa. Act 252",
+      "id": "ACT_252",
+      "scope": "pa",
+      "title": "PA ground-ambulance/related out-of-network protections (verify applicability)"
+    },
+    {
+      "citation": "Pa. SB 88",
+      "id": "SB_88",
+      "scope": "pa",
+      "title": "PA SB 88 (verify enactment status/applicability)"
+    },
+    {
+      "citation": "73 P.S. § 2270.1 et seq.",
+      "id": "FCEUA",
+      "scope": "pa",
+      "title": "PA Fair Credit Extension Uniformity Act (collection conduct)"
+    },
+    {
+      "citation": "40 P.S. § 991.2101 et seq. (Act 6 of 2024)",
+      "id": "PA_ACT_6",
+      "scope": "pa",
+      "title": "PA Fair Contracting for Health Care Practitioners Act"
+    },
+    {
+      "citation": "42 Pa.C.S. § 5525(a)",
+      "id": "PA_SOL_CONTRACT",
+      "scope": "pa",
+      "title": "PA written-contract limitations period (4 years)"
+    }
+  ],
+  "rarc": {
+    "M1": [
+      {
+        "citation": "45 C.F.R. § 149.410",
+        "scope": "federal",
+        "title": "X-ray/diagnostic/service code alert (verify)"
+      }
+    ],
+    "N122": [
+      {
+        "citation": "CMS Claims Processing Manual, Pub. 100-04, Ch. 12 § 30.6.6",
+        "scope": "federal",
+        "title": "Add-on code cannot be billed alone / modifier context"
+      }
+    ],
+    "N20": [
+      {
+        "citation": "45 C.F.R. § 149.30",
+        "scope": "federal",
+        "title": "Service not payable with other service - review NCCI/NSA"
+      }
+    ],
+    "N56": [
+      {
+        "citation": "45 C.F.R. § 149.410",
+        "scope": "federal",
+        "title": "Procedure code billed not appropriate (downcode risk)"
+      }
+    ]
+  }
+}

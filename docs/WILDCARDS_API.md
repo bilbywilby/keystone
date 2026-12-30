@@ -77,6 +77,8 @@ make wc-api ACTION=wc10_replay
 | `coding_overlay_check` | Local sanity checks for duplicate lines, missing codes, modifier-review hints (informational). |
 | `dispute_preflight_gate` | Fail-closed preflight combining benchmark provenance + disclosure checks before compile. |
 | `direct_pay_audit_pack` | One-call direct-pay audit: benchmark + coding sanity + preflight + next steps (informational). | (optional `shadow_lines`/`shadow_threshold_bps` add a shadow-EOB repricing block).
+| `x12_claim_diff` | Diff 837P (submitted) vs 835 (remittance); flags silent downcoding, NCCI PTP/bundle denials, missing 25/59 modifiers; can append flags to hash-chained JSONL ledger. |
+| `statutory_crossref` | Lookup CARC/RARC/CPT codes -> exact federal/PA statutory hooks (NSA, FDCPA/Reg F, IRS 501(r), PA acts). |
 | `cash_rate_snapshot_diff` | Compare billed lines to a posted-cash snapshot (hash/provenance, over-threshold flags). |
 | `reference_ceiling` | Lowest defensible ceiling from posted-cash/state-median/Medicare reference packs (informational). |
 | `itemized_bill_completeness` | Fail-closed missing-field check before dispute compile. |
