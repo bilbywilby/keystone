@@ -23,6 +23,7 @@ from wildcards.cash_price_benchmark_gate import evaluate_cash_price_benchmark_ga
 from wildcards.charge_code_crosswalk import apply_charge_code_crosswalk
 from wildcards.unbundling_stripper import strip_unbundling_and_duplicates
 from wildcards.statute_packet_router import route_statute_packet
+from wildcards.money import to_cents as _money_to_cents
 
 
 def _load_json(path: str | Path):
@@ -120,6 +121,26 @@ def main(argv=None) -> int:
         # use raw MRF rows as benchmark reference when no explicit benchmark provided
         benchmark_rows = mrf_rows
 
+    resolved_billed_cents = args.billed_cents
+    if resolved_billed_cents is None and isinstance(bill_obj, dict):
+        for key in ("billed_cents", "total_cents", "amount_due_cents", "balance_due_cents", "charged_cents", "total_due_cents", "amount_cents"):
+            if key in bill_obj and bill_obj[key] is not None and str(bill_obj[key]).strip() != "":
+                try:
+                    resolved_billed_cents = _money_to_cents(bill_obj[key], key)
+                    break
+                except Exception:
+                    pass
+        if resolved_billed_cents is None:
+            for key in ("total", "amount_due", "balance_due", "total_due", "amount", "patient_balance"):
+                if key in bill_obj and bill_obj[key] is not None and str(bill_obj[key]).strip() != "":
+                    try:
+                        from decimal import Decimal, ROUND_HALF_UP
+                        s = str(bill_obj[key]).strip().replace("$","").replace(",","")
+                        resolved_billed_cents = int((Decimal(s) * Decimal("100")).quantize(Decimal("1"), rounding=ROUND_HALF_UP))
+                        break
+                    except Exception:
+                        pass
+
     packet = autobuild_dispute_packet(
         case_id=args.case_id,
         billed_lines=billed_lines,
@@ -130,7 +151,7 @@ def main(argv=None) -> int:
         claim_lines=claim_lines,
         as_of=args.as_of,
         bill_date=bill_date,
-        billed_cents=args.billed_cents,
+        billed_cents=resolved_billed_cents,
     )
     if mrf_meta:
         packet["mrf_source"] = mrf_meta
@@ -159,9 +180,9 @@ def main(argv=None) -> int:
     letter = plan_settlement_offer(
         account_ref=args.account_ref or args.case_id,
         provider_or_collector=args.provider or str(bill_obj.get("provider") or "Provider"),
-        billed_cents=args.billed_cents if args.billed_cents is not None else int(bill_obj.get("billed_cents") or 0),
-        cash_cents=bill_obj.get("cash_cents"),
-        medicare_cents=bill_obj.get("medicare_cents"),
+        billed_cents=resolved_billed_cents if resolved_billed_cents is not None else 0,
+        cash_cents=bill_obj.get("cash_cents") if isinstance(bill_obj, dict) else None,
+        medicare_cents=bill_obj.get("medicare_cents") if isinstance(bill_obj, dict) else None,
     )
 
     out = Path(args.out_dir)
@@ -183,11 +204,13 @@ def main(argv=None) -> int:
         "letter_es_txt": str(out / "settlement_letter_es.txt"),
         "summary_json": str(out / "summary.json"),
         "packet_sha256": packet.get("packet_sha256"),
+        "billed_cents": resolved_billed_cents,
     }
     if args.summary_format == "text":
         lines = [
             f"ok: true",
             f"case_id: {args.case_id}",
+            f"billed_cents: {resolved_billed_cents}",
             f"out_dir: {out}",
             f"packet_sha256: {packet.get('packet_sha256')}",
             f"packet_json: {out / 'dispute_packet.json'}",
