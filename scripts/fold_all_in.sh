@@ -42,7 +42,7 @@ PYTHONDONTWRITEBYTECODE=1 PYTHONPATH="Health:Health/src" python3 -m unittest dis
 
 echo ""
 echo "[6/7] Run manifest/leak guard"
-python3 -m unittest test_manifest_and_leak_guard -v
+python3 -m unittest tests.test_manifest_and_leak_guard -v
 
 echo ""
 echo "[7/7] Validate wiki"

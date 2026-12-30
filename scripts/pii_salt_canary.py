@@ -33,6 +33,27 @@ PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
     ("phone_literal", re.compile(r"\b(?:\+1[-.\s]?)?\(?\d{3}\)?[-.\s]\d{3}[-.\s]\d{4}\b")),
 )
 
+# Narrow allowlist: verified public consumer helplines referenced in repo docs.
+# Do NOT add personal numbers. Keep this list minimal and auditable.
+PUBLIC_PHONE_ALLOWLIST = {
+    "18665504355",  # PA DHS/COMPASS Consumer Service Center
+    "18448448040",  # Pennie Customer Service
+    "18006334227",  # Medicare (1-800-MEDICARE)
+    "18778394782",  # PA DHS outreach automated calls
+    "18009853059",  # CMS No Surprises Help Desk
+}
+
+# Canonical fake/example values used in docs demonstrating redaction detection.
+# These are not real PII.
+EXAMPLE_VALUE_ALLOWLIST = {
+    "123-45-6789",       # common fake SSN used in docs/examples
+    "test@example.com",  # RFC-reserved example email
+}
+
+
+def _digits(s: str) -> str:
+    return re.sub(r"\D", "", s)
+
 
 def check_salt_permissions(salt_path: Path, *, required: bool) -> list[str]:
     errors: list[str] = []
@@ -92,8 +113,17 @@ def scan_paths_for_pii(roots: list[Path]) -> list[str]:
                 if "PATTERNS" in line or "re.compile" in line:
                     continue
                 for label, rx in PATTERNS:
-                    if rx.search(line):
-                        findings.append(f"pii_canary_hit: {path}:{lineno} [{label}]")
+                    m = rx.search(line)
+                    if not m:
+                        continue
+                    matched = m.group(0)
+                    if label == "phone_literal":
+                        d = _digits(matched)
+                        if d in PUBLIC_PHONE_ALLOWLIST or (len(d) == 10 and "1" + d in PUBLIC_PHONE_ALLOWLIST):
+                            continue
+                    if matched in EXAMPLE_VALUE_ALLOWLIST:
+                        continue
+                    findings.append(f"pii_canary_hit: {path}:{lineno} [{label}]")
     return findings
 
 

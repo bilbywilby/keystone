@@ -36,6 +36,10 @@ def to_cents(value: Any, field: str) -> int:
         raise ValueError(f"{field} must not be bool/float")
     if isinstance(value, int):
         return value
+    if isinstance(value, Decimal):
+        if not value.is_finite() or value != value.to_integral_value():
+            raise ValueError(f"{field} Decimal cents must be a finite integer")
+        return int(value)
     if isinstance(value, str) and value.strip():
         s = value.strip().replace("$", "").replace(",", "")
         try:

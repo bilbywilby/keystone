@@ -50,6 +50,7 @@ ALLOWED_PREFIXES = (
     "fixtures/",
     "folded_sources/",
     "keystone-health-ui/",
+    "keystone_dispute/",
     "profile/",
     "scripts/",
     "src/",
