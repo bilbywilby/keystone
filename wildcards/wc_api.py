@@ -557,9 +557,11 @@ def _human_summary(result: Dict[str, Any]) -> str:
         return "\n".join(lines) + "\n"
     res = result.get("result")
     if isinstance(res, dict):
-        for k in ("gate_status","ppdr_eligible","over_threshold","total_disputed","total_disputed_cents","unquoted_total_cents","unquoted_line_count","quarantined_count","poison_pill_detected","packet_sha256","route","status","flagged_count","over_count","incomplete_count","entry_count","head_hash"):
+        for k in ("gate_status","ppdr_eligible","over_threshold","total_disputed","total_disputed_cents","unquoted_total_cents","unquoted_line_count","quarantined_count","poison_pill_detected","packet_sha256","route","status","flagged_count","over_count","incomplete_count","entry_count","head_hash","line_count","missing_benchmark_count","total_overage_cents"):
             if k in res:
                 lines.append(f"{k}: {res[k]}")
+        if isinstance(res.get("summary"), str) and res.get("summary"):
+            lines.append(f"summary: {res['summary']}")
         totals = res.get("totals")
         if isinstance(totals, dict):
             for k in ("billed_total","gfe_total","gfe_variance","gfe_ppdr_eligible","flagged_line_count"):

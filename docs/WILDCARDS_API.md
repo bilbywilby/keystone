@@ -132,6 +132,20 @@ make wc-api ACTION=wc10_replay
 | `dispute_letter_compose` | Builds a bilingual dispute letter from JSONL VoB terms; withholds final demand if anything is unverified. |
 | `case_next_steps` | Plain-language EN/ES checklist of what to do next (informational, not legal advice). |
 | `direct_pay_benchmark` | Compares billed lines to posted/state benchmark prices (supports dual ceiling: min of `posted_cash_cents`/`fmv_cents`/`benchmark_cents`); flags over-threshold lines (cents, fail-closed on missing source). |
+
+**`direct_pay_benchmark` payload (common fields):**
+```json
+{
+  "lines": [
+    {"line_id":"1","code":"99213","billed_cents":25000,"benchmark_cents":12000},
+    {"code":"80053","billed_cents":5000,"cash_cents":1800}
+  ],
+  "threshold_pct": 10,
+  "benchmark_source": "hospital posted cash / MRF snapshot",
+  "benchmark_date": "2026-01-15"
+}
+```
+Accepted billed aliases: `billed_cents`, `charged_cents`, `amount_cents`, `charge_cents` (int cents or decimal string). Benchmark aliases: `benchmark_cents`, `cash_cents`, `median_cents`, `reference_cents`, `allowed_cents`, `posted_cash_cents`, `fmv_cents`.
 | `direct_pay_dispute_draft` | Benchmark audit + fail-closed dispute-letter skeleton + next steps (informational). |
 | `direct_pay_vs_oon_diff` | Side-by-side direct-pay benchmark vs OON/NSA exposure with offer tiers (informational). |
 | `counter_offer_matrix` | Deterministic offer ladder from billed/posted/median/benchmark cents (informational). |

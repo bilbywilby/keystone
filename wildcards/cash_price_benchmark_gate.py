@@ -115,4 +115,5 @@ def evaluate_cash_price_benchmark_gate(
         next_steps.append("Dispute over-benchmark lines with benchmark source and request cash-price correction/counter-offer.")
     else:
         next_steps.append("No over-benchmark lines detected from provided references; retain evidence.")
-    return {"engine": "cash_price_benchmark_gate", "threshold_pct": str(pct), "gate_status": gate, "status": gate, "line_count": len(findings), "missing_benchmark_count": missing, "over_count": over, "total_overage_cents": total_over, "findings": findings, "next_steps": next_steps, "disclaimer": "Informational only. Verify benchmark provenance/source/date before dispute."}
+    summary = f"{over}/{len(findings)} line(s) over {pct}% benchmark; {missing} missing benchmark; total overage {total_over} cents. Gate: {gate}."
+    return {"engine": "cash_price_benchmark_gate", "threshold_pct": str(pct), "gate_status": gate, "status": gate, "line_count": len(findings), "missing_benchmark_count": missing, "over_count": over, "total_overage_cents": total_over, "summary": summary, "findings": findings, "next_steps": next_steps, "disclaimer": "Informational only. Verify benchmark provenance/source/date before dispute."}
