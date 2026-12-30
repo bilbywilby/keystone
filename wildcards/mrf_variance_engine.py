@@ -9,35 +9,11 @@ from __future__ import annotations
 from decimal import Decimal, ROUND_HALF_UP
 from typing import Any, Dict, List, Optional
 
+from .money import to_decimal as _to_decimal, to_cents as _to_cents
+
 BAND = Decimal("1.10")
 CENTS = Decimal("0.01")
 HUNDRED = Decimal("100")
-
-
-def _to_decimal(v: Any, field: str) -> Decimal:
-    if isinstance(v, Decimal):
-        return v
-    if isinstance(v, bool):
-        raise ValueError(f"{field} must not be boolean")
-    if isinstance(v, int):
-        return Decimal(v)
-    if isinstance(v, str) and v.strip():
-        return Decimal(v.strip())
-    raise ValueError(f"{field} must be decimal-compatible")
-
-
-def _to_cents(v: Any, field: str) -> int:
-    if isinstance(v, bool):
-        raise ValueError(f"{field} must not be boolean")
-    if isinstance(v, int):
-        return v
-    if isinstance(v, str) and v.strip():
-        # accept "12.34" or "1234"
-        s = v.strip()
-        if "." in s:
-            return int((_to_decimal(s, field) * HUNDRED).quantize(Decimal("1"), rounding=ROUND_HALF_UP))
-        return int(s)
-    raise ValueError(f"{field} must be integer cents or decimal string")
 
 
 def _fmt_cents(c: int) -> str:
