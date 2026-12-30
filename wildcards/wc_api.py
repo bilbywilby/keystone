@@ -534,7 +534,7 @@ def _human_summary(result: Dict[str, Any]) -> str:
         return "\n".join(lines) + "\n"
     res = result.get("result")
     if isinstance(res, dict):
-        for k in ("gate_status","ppdr_eligible","over_threshold","total_disputed","total_disputed_cents","unquoted_total_cents","quarantined_count","poison_pill_detected"):
+        for k in ("gate_status","ppdr_eligible","over_threshold","total_disputed","total_disputed_cents","unquoted_total_cents","unquoted_line_count","quarantined_count","poison_pill_detected","packet_sha256","route","status","flagged_count","over_count","incomplete_count","entry_count","head_hash"):
             if k in res:
                 lines.append(f"{k}: {res[k]}")
         totals = res.get("totals")
@@ -547,6 +547,14 @@ def _human_summary(result: Dict[str, Any]) -> str:
             lines.append("next_steps:")
             for step in next_steps[:8]:
                 lines.append(f"- {step}")
+        actions = res.get("actions")
+        if isinstance(actions, list) and actions and not next_steps:
+            lines.append("actions:")
+            for a in actions[:8]:
+                if isinstance(a, dict):
+                    lines.append(f"- {a.get('action')} (priority {a.get('priority')})")
+                else:
+                    lines.append(f"- {a}")
         reason_codes = res.get("reason_codes")
         if isinstance(reason_codes, list) and reason_codes:
             lines.append("reason_codes: " + ", ".join(str(x) for x in reason_codes[:12]))
