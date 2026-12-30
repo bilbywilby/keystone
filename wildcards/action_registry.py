@@ -400,4 +400,45 @@ ACTION_METADATA: Dict[str, Dict[str, Dict[str, Any]]] = {
         "en": {"label":"Split-Bill Reconciler","summary":"Reconciles ancillary/provider split bills against convening-facility GFE to surface unquoted charges.","talkback":"Split bill reconciler. Flags unquoted ancillary charges not in the GFE. Informational.","category":"validation","statute_refs":["45 C.F.R. § 149.610"],"requires_cents":True,"unverified_term_policy":"flag_as_unverified"},
         "es": {"label":"Conciliador de facturas divididas","summary":"Concilia facturas auxiliares/proveedor contra GFE de instalación para detectar cargos no cotizados.","talkback":"Conciliador de facturas divididas. Marca cargos auxiliares no cotizados. Informativo.","category":"validation","statute_refs":["45 C.F.R. § 149.610"],"requires_cents":True,"unverified_term_policy":"flag_as_unverified"},
     },
+    "mrf_snapshot_indexer": {
+        "en": {"label":"MRF Snapshot Indexer","summary":"Indexes local MRF rows (hash/provenance-guarded) by NPI+code+setting for direct-pay variance checks.","talkback":"MRF snapshot indexer. Quarantines bad rows and builds a local price index. Informational.","category":"validation","statute_refs":["45 C.F.R. Part 180"],"requires_cents":False,"unverified_term_policy":"flag_as_unverified"},
+        "es": {"label":"Indexador de instantáneas MRF","summary":"Indexa filas MRF locales (con guardia de procedencia) por NPI+código+entorno para variación de autopago.","talkback":"Indexador de instantáneas MRF. Pone en cuarentena filas malas y crea un índice local. Informativo.","category":"validation","statute_refs":["45 C.F.R. Part 180"],"requires_cents":False,"unverified_term_policy":"flag_as_unverified"},
+    },
+    "state_rate_benchmark": {
+        "en": {"label":"State/Area Rate Benchmark","summary":"Compares billed lines to a local state/area benchmark table and flags >band (default 110%).","talkback":"State rate benchmark. Flags charges above local benchmark band. Informational.","category":"validation","statute_refs":[],"requires_cents":True,"unverified_term_policy":"flag_as_unverified"},
+        "es": {"label":"Referencia de tarifas estatal/área","summary":"Compara líneas facturadas con una tabla local estatal/área y marca >banda (110% por defecto).","talkback":"Referencia de tarifas estatal. Marca cargos sobre la banda. Informativo.","category":"validation","statute_refs":[],"requires_cents":True,"unverified_term_policy":"flag_as_unverified"},
+    },
+    "itemized_bill_gate_v2": {
+        "en": {"label":"Itemized Bill Gate v2","summary":"Fail-closed preflight: requires code/amount/DOS/NPI/units before dispute review.","talkback":"Itemized bill gate. Requests a complete itemized bill before dispute. Informational.","category":"validation","statute_refs":[],"requires_cents":False,"unverified_term_policy":"flag_as_unverified"},
+        "es": {"label":"Puerta de factura detallada v2","summary":"Prevuelo fail-closed: requiere código/monto/fecha/NPI/unidades antes de disputar.","talkback":"Puerta de factura detallada. Pide factura completa antes de disputar. Informativo.","category":"validation","statute_refs":[],"requires_cents":False,"unverified_term_policy":"flag_as_unverified"},
+    },
+    "junk_fee_detector": {
+        "en": {"label":"Junk Fee Detector","summary":"Heuristic flags for facility/supply/unclassified junk-fee lines in direct-pay bills.","talkback":"Junk fee detector. Flags facility and junk fee lines for review. Informational.","category":"validation","statute_refs":[],"requires_cents":True,"unverified_term_policy":"flag_as_unverified"},
+        "es": {"label":"Detector de cargos basura","summary":"Heurísticas para cargos de instalación/suministros/no clasificados en facturas de autopago.","talkback":"Detector de cargos basura. Marca cargos para revisión. Informativo.","category":"validation","statute_refs":[],"requires_cents":True,"unverified_term_policy":"flag_as_unverified"},
+    },
+    "gfe_ppdr_autopack": {
+        "en": {"label":"GFE/PPDR Autopack","summary":"Combines GFE drift + per-provider PPDR eligibility into one evidence pack.","talkback":"GFE PPDR autopack. Builds PPDR evidence summary. Informational.","category":"validation","statute_refs":["45 C.F.R. § 149.610","45 C.F.R. § 149.620"],"requires_cents":True,"unverified_term_policy":"flag_as_unverified"},
+        "es": {"label":"Autopaquete GFE/PPDR","summary":"Combina deriva GFE + elegibilidad PPDR por proveedor en un paquete de evidencia.","talkback":"Autopaquete GFE PPDR. Crea resumen de evidencia. Informativo.","category":"validation","statute_refs":["45 C.F.R. § 149.610","45 C.F.R. § 149.620"],"requires_cents":True,"unverified_term_policy":"flag_as_unverified"},
+    },
+    "settlement_offer_planner": {
+        "en": {"label":"Settlement Offer Planner","summary":"Builds a cash settlement ladder and bilingual counter-offer letter from local anchors.","talkback":"Settlement offer planner. Creates counter offer ladder and letter. Informational.","category":"letters","statute_refs":[],"requires_cents":True,"unverified_term_policy":"flag_as_unverified"},
+        "es": {"label":"Planificador de oferta de liquidación","summary":"Crea escalera de liquidación y carta bilingüe de contraoferta con anclas locales.","talkback":"Planificador de oferta. Crea escalera y carta de contraoferta. Informativo.","category":"letters","statute_refs":[],"requires_cents":True,"unverified_term_policy":"flag_as_unverified"},
+    },
+    "coverage_charity_router": {
+        "en": {"label":"Coverage/Charity Router","summary":"Routes case to 501(r)/FAP screening or self-pay negotiation based on inputs.","talkback":"Coverage and charity router. Routes to FAP hold or negotiation. Informational.","category":"validation","statute_refs":["26 U.S.C. § 501(r)"],"requires_cents":False,"unverified_term_policy":"flag_as_unverified"},
+        "es": {"label":"Enrutador de cobertura/caridad","summary":"Dirige el caso a 501(r)/FAP o negociación de autopago según insumos.","talkback":"Enrutador de cobertura y caridad. Dirige a FAP o negociación. Informativo.","category":"validation","statute_refs":["26 U.S.C. § 501(r)"],"requires_cents":False,"unverified_term_policy":"flag_as_unverified"},
+    },
+    "dispute_packet_autobuilder": {
+        "en": {"label":"Dispute Packet Autobuilder","summary":"Composes itemized-bill gate, junk fees, split-bill, and self-pay dispute into one packet summary.","talkback":"Dispute packet autobuilder. Builds one dispute packet summary. Informational.","category":"validation","statute_refs":["45 C.F.R. Part 180","45 C.F.R. § 149.610"],"requires_cents":True,"unverified_term_policy":"flag_as_unverified"},
+        "es": {"label":"Autoconstructor de paquete de disputa","summary":"Compone puerta de factura, cargos basura, factura dividida y disputa de autopago en un resumen.","talkback":"Autoconstructor de paquete de disputa. Crea un resumen. Informativo.","category":"validation","statute_refs":["45 C.F.R. Part 180","45 C.F.R. § 149.610"],"requires_cents":True,"unverified_term_policy":"flag_as_unverified"},
+    },
+    "dispute_timeline_ledger": {
+        "en": {"label":"Dispute Timeline Ledger","summary":"Builds a hash-chained local timeline of dispute events (no network).","talkback":"Dispute timeline ledger. Hash chained local event record. Informational.","category":"evidence","statute_refs":[],"requires_cents":False,"unverified_term_policy":"flag_as_unverified"},
+        "es": {"label":"Libro mayor de cronología de disputa","summary":"Crea cronología local encadenada por hash de eventos de disputa (sin red).","talkback":"Libro mayor de cronología. Registro local encadenado por hash. Informativo.","category":"evidence","statute_refs":[],"requires_cents":False,"unverified_term_policy":"flag_as_unverified"},
+    },
+    "escalation_playbook": {
+        "en": {"label":"Escalation Playbook","summary":"Deterministic next-action router (itemized bill, 501(r) hold, dispute, PPDR, complaint).","talkback":"Escalation playbook. Routes next dispute actions. Informational.","category":"workflow","statute_refs":["45 C.F.R. § 149.620","26 U.S.C. § 501(r)"],"requires_cents":False,"unverified_term_policy":"flag_as_unverified"},
+        "es": {"label":"Guía de escalamiento","summary":"Enrutador determinista de próximas acciones (factura detallada, retención 501(r), disputa, PPDR, queja).","talkback":"Guía de escalamiento. Indica próximas acciones. Informativo.","category":"workflow","statute_refs":["45 C.F.R. § 149.620","26 U.S.C. § 501(r)"],"requires_cents":False,"unverified_term_policy":"flag_as_unverified"},
+    },
+
 }
