@@ -8,6 +8,18 @@ from __future__ import annotations
 from typing import Any, Dict, List
 
 
+def _int_cents(v: Any, field: str) -> int:
+    if isinstance(v, bool):
+        raise ValueError(f"{field} must not be boolean")
+    if isinstance(v, int):
+        return v
+    if isinstance(v, str) and v.strip():
+        s = v.strip()
+        if s.lstrip("-").isdigit():
+            return int(s)
+    raise ValueError(f"{field} must be integer cents")
+
+
 def reconcile_split_bills(
     *,
     gfe_lines: List[Dict[str, Any]],
@@ -15,26 +27,32 @@ def reconcile_split_bills(
 ) -> Dict[str, Any]:
     # index GFE by (dos, facility_npi, code)
     gfe_index = {}
-    for ln in gfe_lines:
+    for idx, ln in enumerate(gfe_lines or []):
+        if not isinstance(ln, dict):
+            raise ValueError(f"gfe_lines[{idx}] must be an object")
         key = (
             str(ln.get("dos") or ln.get("service_date") or "").strip(),
             str(ln.get("facility_npi") or ln.get("npi") or "").strip(),
             str(ln.get("code") or ln.get("cpt") or "").strip().upper(),
         )
         gfe_index.setdefault(key, 0)
-        gfe_index[key] += int(ln.get("cents") or ln.get("estimated_cents") or 0)
+        gfe_index[key] += _int_cents(ln.get("cents") if "cents" in ln else ln.get("estimated_cents", 0), "gfe_lines.cents")
 
     findings = []
     unquoted_total = 0
     quoted_total = 0
-    for inv in invoices:
+    for iidx, inv in enumerate(invoices or []):
+        if not isinstance(inv, dict):
+            raise ValueError(f"invoices[{iidx}] must be an object")
         dos = str(inv.get("dos") or inv.get("service_date") or "").strip()
         facility = str(inv.get("facility_npi") or inv.get("npi") or "").strip()
         provider_type = str(inv.get("provider_type") or "unknown").strip().lower()
         lines = list(inv.get("lines") or [])
-        for ln in lines:
+        for lidx, ln in enumerate(lines):
+            if not isinstance(ln, dict):
+                raise ValueError(f"invoices[{iidx}].lines[{lidx}] must be an object")
             code = str(ln.get("code") or ln.get("cpt") or "").strip().upper()
-            cents = int(ln.get("cents") or ln.get("charged_cents") or 0)
+            cents = _int_cents(ln.get("cents") if "cents" in ln else ln.get("charged_cents", 0), "invoice.lines.cents")
             key = (dos, facility, code)
             quoted = key in gfe_index
             if quoted:

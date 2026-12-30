@@ -27,14 +27,29 @@ def evaluate_direct_bill_ncci(payload: dict[str, Any]) -> dict[str, Any]:
       - lines: list of dicts with code, charge, modifiers (optional list[str]), dos (optional str)
       - ptp_pairs: list of dicts with col1, col2, indicator (0|1|9), effective_start, effective_end
     """
+    if not isinstance(payload, dict):
+        raise ValueError("payload must be an object")
     lines = list(payload.get("lines") or [])
     pairs = list(payload.get("ptp_pairs") or [])
 
     by_code: dict[str, list[dict[str, Any]]] = {}
+    quarantined: list[dict[str, Any]] = []
+    accepted: list[dict[str, Any]] = []
     for idx, line in enumerate(lines):
+        if not isinstance(line, dict):
+            quarantined.append({"index": idx, "reasons": ["MALFORMED_LINE_NOT_OBJECT"]})
+            continue
         code = str(line.get("code", "")).strip().upper()
-        mods = [str(m).strip().upper() for m in (line.get("modifiers") or [])]
-        charge_cents = _to_cents(line.get("charge", "0.00"))
+        raw_mods = line.get("modifiers") or []
+        if not isinstance(raw_mods, list):
+            quarantined.append({"index": idx, "reasons": ["INVALID_MODIFIERS_NOT_LIST"]})
+            continue
+        mods = [str(m).strip().upper() for m in raw_mods]
+        try:
+            charge_cents = _to_cents(line.get("charge", "0.00"))
+        except Exception as e:
+            quarantined.append({"index": idx, "reasons": [f"INVALID_CHARGE:{e}"]})
+            continue
         entry = {
             "index": idx,
             "code": code,
@@ -43,6 +58,7 @@ def evaluate_direct_bill_ncci(payload: dict[str, Any]) -> dict[str, Any]:
             "dos": str(line.get("dos", "")),
         }
         by_code.setdefault(code, []).append(entry)
+        accepted.append(entry)
 
     findings: list[dict[str, Any]] = []
     flagged_cents = 0
@@ -91,8 +107,10 @@ def evaluate_direct_bill_ncci(payload: dict[str, Any]) -> dict[str, Any]:
                 }
             )
 
-    total_billed_cents = sum(_to_cents(line.get("charge", "0.00")) for line in lines)
+    total_billed_cents = sum(int(e["charge_cents"]) for e in accepted)
     next_steps = []
+    if quarantined:
+        next_steps.append("Quarantined malformed line(s); fix line objects/modifiers/charges before relying on NCCI results.")
     if findings:
         next_steps.append("Request itemized bill/coding notes and dispute flagged unbundled lines in writing (cite NCCI PTP pair/indicator); verify modifier documentation where present.")
     else:
@@ -100,6 +118,9 @@ def evaluate_direct_bill_ncci(payload: dict[str, Any]) -> dict[str, Any]:
     return {
         "engine": "ncci_unbundling_engine",
         "line_count": len(lines),
+        "accepted_line_count": len(lines) - len(quarantined),
+        "quarantined_count": len(quarantined),
+        "quarantined": quarantined,
         "finding_count": len(findings),
         "total_billed": _from_cents(total_billed_cents),
         "total_disputed": _from_cents(flagged_cents),

@@ -25,8 +25,13 @@ def evaluate_501r_gate(payload: dict[str, Any]) -> dict[str, Any]:
       - billed_above_agb: bool
       - agb_method: str (optional: "lookback" | "prospective")
     """
+    if not isinstance(payload, dict):
+        raise ValueError("payload must be an object")
     is_501c3 = bool(payload.get("hospital_tax_exempt_501c3", False))
-    eca_actions = sorted({str(a).strip().lower() for a in (payload.get("eca_actions_taken") or []) if str(a).strip()})
+    raw_actions = payload.get("eca_actions_taken") or []
+    if not isinstance(raw_actions, list):
+        raise ValueError("eca_actions_taken must be a list")
+    eca_actions = sorted({str(a).strip().lower() for a in raw_actions if str(a).strip()})
     fap_pending = bool(payload.get("fap_application_pending", False))
     billed_above_agb = bool(payload.get("billed_above_agb", False))
 
