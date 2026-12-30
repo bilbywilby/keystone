@@ -191,7 +191,11 @@ def main(argv=None) -> int:
     _atomic_write(out / "settlement_letter_es.txt", (letter["letter"]["es"] or "") + "\n")
     _atomic_write(out / "summary.json", json.dumps({
         "case_id": args.case_id,
+        "billed_cents": resolved_billed_cents,
         "packet_sha256": packet.get("packet_sha256"),
+        "benchmark_gate": (packet.get("benchmark_gate") or {}).get("gate_status") or (packet.get("benchmark_gate") or {}).get("status"),
+        "coding_checks_present": bool(packet.get("coding_checks")),
+        "statute_ids": [i.get("id") for i in (packet.get("statute_route") or {}).get("includes", []) if isinstance(i, dict)],
         "next_steps": packet.get("next_steps", []),
         "recommended_counter_cents": letter.get("recommended_counter_cents"),
         "mrf_source": mrf_meta,
