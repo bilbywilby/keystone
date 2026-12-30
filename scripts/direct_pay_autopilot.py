@@ -25,8 +25,10 @@ from wildcards.unbundling_stripper import strip_unbundling_and_duplicates
 from wildcards.statute_packet_router import route_statute_packet
 
 
-def _load_json(path: Path):
-    return json.loads(path.read_text(encoding="utf-8"))
+def _load_json(path: str | Path):
+    if str(path) == "-":
+        return json.loads(sys.stdin.read())
+    return json.loads(Path(path).read_text(encoding="utf-8"))
 
 
 def _atomic_write(path: Path, text: str) -> None:
