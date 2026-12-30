@@ -153,6 +153,10 @@ def main(argv: list[str] | None = None) -> int:
         _require_regular_file(Path(args.mrf_json), "mrf-json")
     if args.gfe_json:
         _require_regular_file(Path(args.gfe_json), "gfe-json")
+    if args.benchmark_json:
+        _require_regular_file(Path(args.benchmark_json), "benchmark-json")
+    if args.crosswalk_json:
+        _require_regular_file(Path(args.crosswalk_json), "crosswalk-json")
     out_dir = _require_safe_dir_target(Path(args.out_dir), "out-dir")
 
     lock_base = Path(os.environ.get("TMPDIR") or "/data/user/0/ai.antigem/files/usr/tmp/opencode")
