@@ -31,7 +31,7 @@ from .wc08_vault_sync import build_hash_chain, verify_hash_chain
 from .wc09_gatekeeper import lint_report_text
 from .wc10_replay_harness import run_golden_replay
 from . import cost_variance, deadline_copilot, evidence_chain, evidence_integrity, pii_redaction_studio, sol_clock_trap, timeline_rail
-from . import appeal_language_lint, case_replay_pack, deadline_evidence_binder, evidence_audit_trail, fee_pack_impact, golden_drift_sentinel, ocr_handoff_queue, packet_preflight, pattern_risk_alerts, pii_safe_export, disclosure_preflight, statute_window_delta, pack_diff_oracle, reconciliation_graph, tolling_scenario_matrix, table_span_normalizer, appeal_packet_compiler, release_bundle_gate, reading_mode, proof_bundle, contradiction_detector, packet_export_gate, provenance_completeness_gate, telemetry_export_gate, rule_effective_window, statutory_window, vob_term_partition, hmac_scrub, dispute_letter_composer, case_next_steps, direct_pay_benchmark, direct_pay_dispute_draft, direct_pay_vs_oon_diff, counter_offer_matrix, coding_overlay_check, dispute_preflight_gate, direct_pay_audit_pack, cash_rate_snapshot_diff, reference_ceiling, itemized_bill_completeness, counter_offer_outcome_simulator, fap_eligibility_preflight, facility_fee_anomaly, dispute_timeline_packet, advocate_handoff_summary, duplicate_line_detector, episode_rollup, pa_fap_escalation, shadow_eob_reprice, itemized_bill_gate, x12_claim_diff, x12_835_837_diff, statutory_crossref, mrf_delta_tracker, adversarial_billing_fuzzer, statutory_deadline_engine, mrf_variance_engine, gfe_drift_engine, cash_settlement_ladder, ncci_unbundling_engine, section_501r_gate, provenance_poison_pill, bilingual_counter_offer
+from . import appeal_language_lint, case_replay_pack, deadline_evidence_binder, evidence_audit_trail, fee_pack_impact, golden_drift_sentinel, ocr_handoff_queue, packet_preflight, pattern_risk_alerts, pii_safe_export, disclosure_preflight, statute_window_delta, pack_diff_oracle, reconciliation_graph, tolling_scenario_matrix, table_span_normalizer, appeal_packet_compiler, release_bundle_gate, reading_mode, proof_bundle, contradiction_detector, packet_export_gate, provenance_completeness_gate, telemetry_export_gate, rule_effective_window, statutory_window, vob_term_partition, hmac_scrub, dispute_letter_composer, case_next_steps, direct_pay_benchmark, direct_pay_dispute_draft, direct_pay_vs_oon_diff, counter_offer_matrix, coding_overlay_check, dispute_preflight_gate, direct_pay_audit_pack, cash_rate_snapshot_diff, reference_ceiling, itemized_bill_completeness, counter_offer_outcome_simulator, fap_eligibility_preflight, facility_fee_anomaly, dispute_timeline_packet, advocate_handoff_summary, duplicate_line_detector, episode_rollup, pa_fap_escalation, shadow_eob_reprice, itemized_bill_gate, x12_claim_diff, x12_835_837_diff, statutory_crossref, mrf_delta_tracker, adversarial_billing_fuzzer, statutory_deadline_engine, mrf_variance_engine, gfe_drift_engine, cash_settlement_ladder, ncci_unbundling_engine, section_501r_gate, provenance_poison_pill, bilingual_counter_offer, self_pay_dispute_engine
 from .common import atomic_write_bytes
 from . import dispute_packet_builder
 from . import audit_trail_timeline_merge, bilingual_appeal_pack, evidence_completeness_scorecard, fee_pack_regression_guard, fixture_rule_drift_matrix, oon_dispute_explainer, preflight_policy, redaction_proof_verifier, tolling_scenario_simulator, wildcard_contract_snapshot
@@ -52,7 +52,7 @@ SUPPORTED_ACTIONS = [
     'packet_preflight','dispute_packet_build','pii_safe_export','deadline_evidence_binder','fee_pack_impact','ocr_handoff_queue','appeal_language_lint','pattern_risk_alerts','evidence_audit_trail','case_replay_pack',
     'fixture_rule_drift_matrix','preflight_policy','redaction_proof_verify','evidence_completeness_scorecard','oon_dispute_explainer','tolling_scenario_simulator','fee_pack_regression_guard','bilingual_appeal_pack','audit_trail_timeline_merge','wildcard_contract_snapshot',
     'bridge_pii_redact','bridge_sol_clock','bridge_timeline','bridge_cost_variance','bridge_deadline_copilot','bridge_evidence_integrity','bridge_evidence_chain','to_cents',
-    'pipeline_export','golden_drift_sentinel','disclosure_preflight','statute_window_delta','pack_diff_oracle','reconciliation_graph','tolling_scenario_matrix','table_span_normalizer','appeal_packet_compiler','release_bundle_gate','reading_mode','proof_bundle','contradiction_detector','packet_export_gate','provenance_completeness_gate','telemetry_export_gate','rule_effective_window','statutory_window','vob_term_partition','hmac_scrub','dispute_letter_compose','case_next_steps','direct_pay_benchmark','direct_pay_dispute_draft','direct_pay_vs_oon_diff','counter_offer_matrix','coding_overlay_check','dispute_preflight_gate','direct_pay_audit_pack','cash_rate_snapshot_diff','reference_ceiling','itemized_bill_completeness','counter_offer_outcome_simulator','fap_eligibility_preflight','facility_fee_anomaly','dispute_timeline_packet','advocate_handoff_summary','duplicate_line_detector','episode_rollup','pa_fap_escalation','shadow_eob_reprice','itemized_bill_gate','x12_claim_diff','x12_835_837_diff','statutory_crossref','mrf_delta_tracker','adversarial_billing_fuzzer','statutory_deadline_engine','mrf_variance_engine','gfe_drift_engine','cash_settlement_ladder','ncci_unbundling_engine','section_501r_gate','provenance_poison_pill','bilingual_counter_offer']
+    'pipeline_export','golden_drift_sentinel','disclosure_preflight','statute_window_delta','pack_diff_oracle','reconciliation_graph','tolling_scenario_matrix','table_span_normalizer','appeal_packet_compiler','release_bundle_gate','reading_mode','proof_bundle','contradiction_detector','packet_export_gate','provenance_completeness_gate','telemetry_export_gate','rule_effective_window','statutory_window','vob_term_partition','hmac_scrub','dispute_letter_compose','case_next_steps','direct_pay_benchmark','direct_pay_dispute_draft','direct_pay_vs_oon_diff','counter_offer_matrix','coding_overlay_check','dispute_preflight_gate','direct_pay_audit_pack','cash_rate_snapshot_diff','reference_ceiling','itemized_bill_completeness','counter_offer_outcome_simulator','fap_eligibility_preflight','facility_fee_anomaly','dispute_timeline_packet','advocate_handoff_summary','duplicate_line_detector','episode_rollup','pa_fap_escalation','shadow_eob_reprice','itemized_bill_gate','x12_claim_diff','x12_835_837_diff','statutory_crossref','mrf_delta_tracker','adversarial_billing_fuzzer','statutory_deadline_engine','mrf_variance_engine','gfe_drift_engine','cash_settlement_ladder','ncci_unbundling_engine','section_501r_gate','provenance_poison_pill','bilingual_counter_offer','self_pay_dispute_engine']
 
 
 def dispatch(action: str, payload: Dict[str, Any] | None = None) -> Dict[str, Any]:
@@ -418,6 +418,24 @@ def dispatch(action: str, payload: Dict[str, Any] | None = None) -> Dict[str, An
 
     if action == "bilingual_counter_offer":
         return {"action": action, "result": bilingual_counter_offer.build_bilingual_counter_offer(p)}
+
+    if action == "self_pay_dispute_engine":
+        return {"action": action, "result": self_pay_dispute_engine.build_self_pay_dispute(
+            billed_lines=list(p.get("billed_lines") or []),
+            reference_rows=list(p.get("reference_rows") or []),
+            gfe_lines=list(p.get("gfe_lines") or []),
+            actual_lines=list(p.get("actual_lines") or []),
+            gfe_date=p.get("gfe_date"),
+            bill_date=p.get("bill_date"),
+            as_of=p.get("as_of"),
+            billed_cents=p.get("billed_cents"),
+            medicare_cents=p.get("medicare_cents"),
+            fmv_cents=p.get("fmv_cents"),
+            mrf_p10_cents=p.get("mrf_p10_cents"),
+            mrf_p50_cents=p.get("mrf_p50_cents"),
+            cash_cents=p.get("cash_cents"),
+            prompt_pay_discount_pct=str(p.get("prompt_pay_discount_pct", "0.05")),
+        )}
 
     if action == "advocate_handoff_summary":
         return {"action": action, "result": advocate_handoff_summary.build_advocate_handoff_summary(case_id=str(p.get("case_id") or ""), flagged_lines=list(p.get("flagged_lines") or []), total_billed_cents=int(p.get("total_billed_cents",0)), total_target_cents=int(p.get("total_target_cents",0)), citation_ids=list(p.get("citation_ids") or []), evidence_hashes=list(p.get("evidence_hashes") or []), next_steps=list(p.get("next_steps") or []))}
