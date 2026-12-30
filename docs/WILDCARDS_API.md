@@ -6,6 +6,7 @@ Stable JSON-in/JSON-out facade for Keystone wildcard modules.
 ```sh
 sh scripts/wc_api.sh --action <action> --input payload.json
 echo '{"value":"12.34"}' | sh scripts/wc_api.sh --action to_cents
+python3 -m wildcards.wc_api --action gfe_ppdr_eligibility --input payload.json --format text  # human summary
 make wc-api ACTION=wc10_replay
 ```
 
