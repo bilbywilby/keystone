@@ -78,6 +78,7 @@ make wc-api ACTION=wc10_replay
 | `dispute_preflight_gate` | Fail-closed preflight combining benchmark provenance + disclosure checks before compile. |
 | `direct_pay_audit_pack` | One-call direct-pay audit: benchmark + coding sanity + preflight + next steps (informational). | (optional `shadow_lines`/`shadow_threshold_bps` add a shadow-EOB repricing block).
 | `x12_claim_diff` | Diff 837P (submitted) vs 835 (remittance); flags silent downcoding, NCCI PTP/bundle denials, missing 25/59 modifiers; can append flags to hash-chained JSONL ledger. |
+| `x12_835_837_diff` | Strict X12 837P vs 835 SVC diff; flags silent downcoding, unbundled NCCI PTP denials, missing 25/59 overrides, missing/extra lines. |
 | `statutory_crossref` | Lookup CARC/RARC/CPT codes -> exact federal/PA statutory hooks (NSA, FDCPA/Reg F, IRS 501(r), PA acts). |
 | `mrf_delta_tracker` | Diff hospital MRF snapshots vs MPFS/FMV baseline per CPT/ZIP; surface cash-vs-negotiated anomalies. |
 | `adversarial_billing_fuzzer` | Seeded PA RA1-RA9 / 67-county edge-case EOB generator for CI hardening. |
