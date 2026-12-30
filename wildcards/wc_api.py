@@ -632,6 +632,12 @@ def main(argv: list[str] | None = None) -> int:
             result: Dict[str, Any] = {"ok": True, "actions": actions, "action_count": len(actions)}
             if args.search:
                 result["search"] = args.search
+                if not actions:
+                    all_actions = sorted(set(SUPPORTED_ACTIONS))
+                    q = search
+                    close = [a for a in all_actions if q in a or a in q or q[:4] in a][:10]
+                    if close:
+                        result["suggestions"] = close
             if args.describe or args.format == "text":
                 descriptions = {}
                 for action_name in actions:
@@ -652,9 +658,10 @@ def main(argv: list[str] | None = None) -> int:
                     label = meta.get("label") or action_name
                     cat = meta.get("category") or ""
                     summary = meta.get("summary") or ""
+                    cents = " [cents]" if meta.get("requires_cents") else ""
                     suffix = f" — {summary}" if summary else ""
                     prefix = f"[{cat}] " if cat else ""
-                    lines.append(f"- {action_name}: {prefix}{label}{suffix}")
+                    lines.append(f"- {action_name}: {prefix}{label}{cents}{suffix}")
                 sys.stdout.write("\n".join(lines) + "\n")
                 return 0
             text = json.dumps(result, sort_keys=True, ensure_ascii=False, indent=2) + "\n"
