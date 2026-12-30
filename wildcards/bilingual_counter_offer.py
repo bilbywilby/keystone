@@ -50,6 +50,12 @@ def build_bilingual_counter_offer(payload: dict[str, Any]) -> dict[str, Any]:
         en_body += "\nPursuant to 15 U.S.C. § 1692g / Reg F, cease collection pending written validation."
         es_body += "\nConforme a 15 U.S.C. § 1692g / Reg. F, suspenda el cobro hasta validar por escrito."
 
+    next_steps = [
+        "Send the letter by a trackable method and keep a copy with exhibits (itemized bill, GFE/MRF evidence, EOBs).",
+        "Do not admit liability or waive dispute/appeal/PPDR rights in payment notes.",
+    ]
+    if include_validation:
+        next_steps.insert(0, "If this is third-party debt collection, send within the validation window and request debt validation under 15 U.S.C. §1692g / Reg F.")
     return {
         "engine": "bilingual_counter_offer",
         "account_ref": ref,
@@ -57,4 +63,5 @@ def build_bilingual_counter_offer(payload: dict[str, Any]) -> dict[str, Any]:
         "include_validation_demand": include_validation,
         "en": en_body,
         "es": es_body,
+        "next_steps": next_steps,
     }

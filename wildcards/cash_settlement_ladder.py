@@ -70,6 +70,10 @@ def build_ladder(
     add("prompt_pay_target", prompt_target, f"Lowest anchor minus {discount*Decimal('100')}% prompt-pay discount (negotiation anchor only).")
 
     anchors.sort(key=lambda a: (a["cents"], a["name"]))
+    next_steps = [
+        "Start with the recommended counter-offer anchor and request written settlement terms before paying.",
+        "Attach supporting evidence (itemized bill, MRF/GFE/cash-price citations, coding/coverage notes) with the offer.",
+    ]
     return {
         "billed_cents": billed,
         "billed_usd": _usd(billed),
@@ -81,5 +85,6 @@ def build_ladder(
             "Confirm no waiver of PPDR/appeal/FDCPA rights in any settlement text.",
             "Preserve ledger hash/MANIFEST before sending packet.",
         ],
+        "next_steps": next_steps,
         "disclaimer": "Informational negotiation planner only; not legal/financial advice. Confirm applicability and do not waive rights by partial payment.",
     }
