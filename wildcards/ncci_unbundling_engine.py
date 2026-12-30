@@ -92,6 +92,11 @@ def evaluate_direct_bill_ncci(payload: dict[str, Any]) -> dict[str, Any]:
             )
 
     total_billed_cents = sum(_to_cents(line.get("charge", "0.00")) for line in lines)
+    next_steps = []
+    if findings:
+        next_steps.append("Request itemized bill/coding notes and dispute flagged unbundled lines in writing (cite NCCI PTP pair/indicator); verify modifier documentation where present.")
+    else:
+        next_steps.append("No NCCI PTP unbundling flags detected from provided lines/pairs; verify against current payer/NCCI tables.")
     return {
         "engine": "ncci_unbundling_engine",
         "line_count": len(lines),
@@ -99,4 +104,5 @@ def evaluate_direct_bill_ncci(payload: dict[str, Any]) -> dict[str, Any]:
         "total_billed": _from_cents(total_billed_cents),
         "total_disputed": _from_cents(flagged_cents),
         "findings": findings,
+        "next_steps": next_steps,
     }
