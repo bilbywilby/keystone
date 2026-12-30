@@ -1,22 +1,60 @@
-"""Cash-price vs benchmark gate (degrades to itemized-bill demand when no valid rate)."""
+"""Cash-price vs benchmark gate (degrades to itemized-bill demand when no valid rate).
+
+Stdlib-only, deterministic. Strict money normalization: integer cents or decimal
+dollar strings; bool/float rejected. Explicit alias precedence to avoid
+MRF/autopilot schema drift.
+"""
 from __future__ import annotations
 
-from decimal import Decimal, ROUND_HALF_UP
-from typing import Any, Dict, List
+from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
+from typing import Any, Dict, List, Mapping, Tuple
+
+CASH_PRECEDENCE: Tuple[str, ...] = (
+    "cash_cents", "cash_price_cents", "billed_cents", "charged_cents", "amount_cents",
+    "cash_price", "cash_amount", "amount",
+)
+BENCH_PRECEDENCE: Tuple[str, ...] = (
+    "benchmark_cents", "median_cents", "median_cash_cents", "cash_cents", "allowed_cents",
+    "min_allowed_cents", "negotiated_cents",
+    "benchmark_price", "median_price", "median_cash_price", "cash_price", "allowed_amount",
+    "min_allowed", "negotiated_rate", "gross_charge",
+)
+CENT_KEYS = frozenset({
+    "cash_cents", "cash_price_cents", "billed_cents", "charged_cents", "amount_cents",
+    "benchmark_cents", "median_cents", "median_cash_cents", "allowed_cents", "min_allowed_cents", "negotiated_cents",
+})
 
 
-def _cents(v: Any, field: str) -> int:
-    if isinstance(v, bool):
-        raise ValueError(f"{field} must not be boolean")
-    if isinstance(v, int):
-        return v
-    if isinstance(v, str) and v.strip():
-        s = v.strip()
-        if "." in s:
-            return int((Decimal(s) * Decimal("100")).quantize(Decimal("1"), rounding=ROUND_HALF_UP))
-        if s.lstrip("-").isdigit():
-            return int(s)
-    raise ValueError(f"{field} must be integer cents or decimal string")
+def _to_cents(key: str, value: Any) -> int:
+    if isinstance(value, bool) or isinstance(value, float):
+        raise ValueError(f"{key} must not be bool/float; use int cents or decimal string")
+    if isinstance(value, int):
+        return value
+    if isinstance(value, str):
+        cleaned = value.strip().replace("$", "").replace(",", "")
+        if not cleaned:
+            raise ValueError(f"{key} must not be empty")
+        try:
+            parsed = Decimal(cleaned)
+        except InvalidOperation as exc:
+            raise ValueError(f"{key} invalid decimal string") from exc
+        if key in CENT_KEYS:
+            if parsed != parsed.to_integral_value():
+                raise ValueError(f"{key} cent field must be an integer value")
+            return int(parsed)
+        return int((parsed * Decimal("100")).quantize(Decimal("1"), rounding=ROUND_HALF_UP))
+    raise ValueError(f"{key} must be int cents or decimal string")
+
+
+def _resolve_cents(row: Mapping[str, Any], precedence: Tuple[str, ...], *, default: int | None = None) -> Tuple[str | None, int | None]:
+    # strict: validate any present alias value (even shadowed) to prevent poisoned inputs
+    for key in precedence:
+        if key in row and row[key] is not None and str(row[key]).strip() != "":
+            _to_cents(key, row[key])
+    for key in precedence:
+        if key in row and row[key] is not None and str(row[key]).strip() != "":
+            return key, _to_cents(key, row[key])
+    return None, default
 
 
 def evaluate_cash_price_benchmark_gate(
@@ -48,20 +86,27 @@ def evaluate_cash_price_benchmark_gate(
             raise ValueError(f"billed_lines[{idx}] must be an object")
         code = str(line.get("code") or line.get("cpt") or line.get("hcpcs") or "").strip().upper()
         geo = str(line.get("geo") or line.get("state") or "ANY").strip().upper()
-        billed = _cents(line.get("billed_cents", line.get("charged_cents", line.get("amount_cents", 0))), "billed_cents")
+        cash_key, billed = _resolve_cents(line, CASH_PRECEDENCE, default=None)
+        if billed is None:
+            raise ValueError(f"billed_lines[{idx}] missing billed/cash amount")
         ref = bidx.get((geo, code)) or bidx.get(("ANY", code))
         if not ref:
             missing += 1
-            findings.append({"index": idx, "code": code, "geo": geo, "billed_cents": billed, "status": "MISSING_BENCHMARK", "reason_codes": ["ITEMIZED_BILL_DEMAND", "BENCHMARK_REFERENCE_MISSING"]})
+            findings.append({"index": idx, "code": code, "geo": geo, "billed_cents": billed, "billed_source": cash_key, "status": "MISSING_BENCHMARK", "reason_codes": ["ITEMIZED_BILL_DEMAND", "BENCHMARK_REFERENCE_MISSING"]})
             continue
-        bench = _cents(ref.get("benchmark_cents", ref.get("cash_cents", ref.get("median_cents", 0))), "benchmark_cents")
+        bench_key, bench = _resolve_cents(ref, BENCH_PRECEDENCE, default=None)
+        if bench is None or bench <= 0:
+            missing += 1
+            findings.append({"index": idx, "code": code, "geo": geo, "billed_cents": billed, "billed_source": cash_key, "status": "MISSING_BENCHMARK", "reason_codes": ["ITEMIZED_BILL_DEMAND", "BENCHMARK_REFERENCE_MISSING"]})
+            continue
         threshold = int((Decimal(bench) * mult).quantize(Decimal("1"), rounding=ROUND_HALF_UP))
         overage = max(0, billed - threshold)
         status = "OVER_BENCHMARK" if overage > 0 else "WITHIN_BENCHMARK"
         if overage > 0:
             over += 1
             total_over += overage
-        findings.append({"index": idx, "code": code, "geo": geo, "billed_cents": billed, "benchmark_cents": bench, "threshold_cents": threshold, "overage_cents": overage, "status": status, "reason_codes": ["OVER_BENCHMARK_10PCT"] if overage > 0 else ["WITHIN_BAND"]})
+        ratio_pct = str(((Decimal(billed) * Decimal("100")) / Decimal(bench)).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP))
+        findings.append({"index": idx, "code": code, "geo": geo, "billed_cents": billed, "billed_source": cash_key, "benchmark_cents": bench, "benchmark_source": bench_key, "threshold_cents": threshold, "overage_cents": overage, "ratio_pct": ratio_pct, "status": status, "reason_codes": ["OVER_BENCHMARK_10PCT"] if overage > 0 else ["WITHIN_BAND"]})
     gate = "ITEMIZED_BILL_DEMAND" if (missing > 0 and not bidx) or (missing == len(findings) and findings) else ("DISPUTE_OVER_BENCHMARK" if over > 0 else "READY")
     next_steps = []
     if gate == "ITEMIZED_BILL_DEMAND":
@@ -70,4 +115,4 @@ def evaluate_cash_price_benchmark_gate(
         next_steps.append("Dispute over-benchmark lines with benchmark source and request cash-price correction/counter-offer.")
     else:
         next_steps.append("No over-benchmark lines detected from provided references; retain evidence.")
-    return {"engine": "cash_price_benchmark_gate", "threshold_pct": str(threshold_pct), "gate_status": gate, "line_count": len(findings), "missing_benchmark_count": missing, "over_count": over, "total_overage_cents": total_over, "findings": findings, "next_steps": next_steps, "disclaimer": "Informational only. Verify benchmark provenance/source/date before dispute."}
+    return {"engine": "cash_price_benchmark_gate", "threshold_pct": str(pct), "gate_status": gate, "line_count": len(findings), "missing_benchmark_count": missing, "over_count": over, "total_overage_cents": total_over, "findings": findings, "next_steps": next_steps, "disclaimer": "Informational only. Verify benchmark provenance/source/date before dispute."}

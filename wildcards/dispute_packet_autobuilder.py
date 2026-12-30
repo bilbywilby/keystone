@@ -17,6 +17,15 @@ def _sha(obj: Any) -> str:
     return hashlib.sha256(json.dumps(obj, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")).hexdigest()
 
 
+def verify_packet_sha256(packet: Dict[str, Any]) -> bool:
+    """Verify packet_sha256 over canonical JSON excluding the packet_sha256 field."""
+    expected = packet.get("packet_sha256")
+    if not isinstance(expected, str) or len(expected) != 64:
+        return False
+    payload = {k: v for k, v in packet.items() if k != "packet_sha256"}
+    return _sha(payload) == expected
+
+
 def autobuild_dispute_packet(
     *,
     case_id: str,

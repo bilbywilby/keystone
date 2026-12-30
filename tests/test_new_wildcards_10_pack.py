@@ -80,6 +80,14 @@ class TestNewWildcards10Pack(unittest.TestCase):
         self.assertEqual(out["case_id"], "CASE1")
         self.assertIn("packet_sha256", out)
         self.assertIsNotNone(out["dispute"]["variance"])
+        from wildcards.dispute_packet_autobuilder import verify_packet_sha256, _sha
+        self.assertTrue(verify_packet_sha256(out))
+        tampered = dict(out); tampered["next_steps"] = ["tampered"]
+        self.assertFalse(verify_packet_sha256(tampered))
+        tampered2 = dict(out); tampered2["disclaimer"] = "tampered"
+        self.assertFalse(verify_packet_sha256(tampered2))
+        payload = {k:v for k,v in out.items() if k!="packet_sha256"}
+        self.assertEqual(out["packet_sha256"], _sha(payload))
 
     def test_dispute_timeline_ledger(self):
         out = dispatch("dispute_timeline_ledger", {

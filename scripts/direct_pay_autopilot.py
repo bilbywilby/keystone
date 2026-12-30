@@ -40,7 +40,14 @@ def _atomic_write(path: Path, text: str) -> None:
 
 
 def _as_list(v):
-    return list(v) if isinstance(v, list) else []
+    if isinstance(v, list):
+        return list(v)
+    if isinstance(v, dict):
+        for k in ("rows", "items", "rates", "data", "benchmark_rows", "reference_rows", "allowed_amounts", "gfe_lines", "gfe_items", "claim_lines"):
+            vv = v.get(k)
+            if isinstance(vv, list):
+                return list(vv)
+    return []
 
 
 def main(argv=None) -> int:
