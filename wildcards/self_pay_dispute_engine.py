@@ -107,6 +107,22 @@ def build_self_pay_dispute(
         if c not in seen:
             seen.add(c); deduped.append(c)
 
+    next_steps: List[str] = []
+    if mrf_guard_result and mrf_guard_result.get("quarantined_count"):
+        next_steps.append("Review quarantined MRF rows (stale/zero/missing-hash/unit mismatch) before citing prices.")
+    if provenance_result and provenance_result.get("poison_pill_detected"):
+        next_steps.append("Poison-pill/provenance mismatch detected; do not use quarantined records in dispute exhibits.")
+    if ppdr and ppdr.get("ppdr_eligible"):
+        next_steps.append("GFE PPDR appears eligible for at least one provider; collect GFE, itemized bill, and file within the 120-day window.")
+    elif ppdr and any(p.get("threshold_met") for p in (ppdr.get("providers") or {}).values()):
+        next_steps.append("GFE threshold met but PPDR window/date may block filing; verify initial bill date and evaluation date.")
+    if gfe and gfe.get("ppdr_eligible"):
+        next_steps.append("GFE drift indicates PPDR threshold met; confirm dates and provider scope.")
+    if ladder and ladder.get("recommended_counter_cents") is not None:
+        next_steps.append(f"Use the recommended counter-offer ({ladder.get('recommended_counter_cents')} cents) as a negotiation starting point; verify with source documents.")
+    if not next_steps:
+        next_steps.append("Add billed/reference/GFE inputs to generate a dispute summary, or verify existing inputs before taking action.")
+
     out: Dict[str, Any] = {
         "engine": "self_pay_dispute_engine",
         "variance": variance,
@@ -114,6 +130,7 @@ def build_self_pay_dispute(
         "gfe_ppdr_eligibility": ppdr,
         "settlement_ladder": ladder,
         "reason_codes": deduped,
+        "next_steps": next_steps,
         "disclaimer": "Informational only. Verify MRF provenance, GFE eligibility, and rights before dispute/payment. Not legal/medical/financial advice.",
     }
     if mrf_guard_result is not None:

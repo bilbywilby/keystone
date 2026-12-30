@@ -155,6 +155,23 @@ def evaluate_gfe_ppdr_eligibility(
             "ppdr_eligible": ppdr_eligible,
         }
 
+    next_steps: List[str] = []
+    if not gfe_items:
+        next_steps.append("Add GFE line items (provider, code, estimated amount) to evaluate PPDR eligibility.")
+    if not claim_lines:
+        next_steps.append("Add billed/claim lines to compare against the GFE.")
+    if eligible_providers:
+        next_steps.append("PPDR threshold met and filing window appears open for eligible provider(s); gather GFE, itemized bill, and proof of payment/charges before filing.")
+    else:
+        if any(p["threshold_met"] for p in providers.values()) and not timely_providers and eval_day is not None:
+            next_steps.append("Threshold met but filing window appears expired/missing for providers checked; verify initial bill date and any tolling/exception.")
+        elif providers and not any(p["threshold_met"] for p in providers.values()):
+            next_steps.append("Billed-vs-GFE delta is below $400 per provider; consider negotiation/cash-rate review instead of PPDR.")
+    if any(p["filing_window"]["status"] == "MISSING_BILL_DATE" for p in providers.values()):
+        next_steps.append("Add initial_bill_date (or per-provider initial_bill_date) to compute the 120-day PPDR filing deadline.")
+    if eval_day is None and any(p["filing_window"]["status"] == "DEADLINE_ONLY" for p in providers.values()):
+        next_steps.append("Add evaluation_date/as_of to confirm whether the 120-day filing window is still open.")
+
     return {
         "engine": "gfe_ppdr_eligibility",
         "statute": "45 CFR 149.620",
@@ -168,5 +185,6 @@ def evaluate_gfe_ppdr_eligibility(
         "eligible_providers": eligible_providers,
         "timely_providers": timely_providers,
         "providers": providers,
+        "next_steps": next_steps,
         "disclaimer": "Informational only. PPDR eligibility depends on self-pay/uninsured status, notice, and timely filing. Not legal advice.",
     }

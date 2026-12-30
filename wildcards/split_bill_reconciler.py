@@ -52,13 +52,20 @@ def reconcile_split_bills(
             })
 
     findings.sort(key=lambda r: (0 if not r["quoted_in_gfe"] else 1, r["dos"], r["facility_npi"], r["provider_type"], r["code"]))
+    unquoted_count = sum(1 for f in findings if not f["quoted_in_gfe"])
+    next_steps = []
+    if unquoted_count:
+        next_steps.append("Request itemized bills and the convening-provider/facility GFE for the same date of service; dispute unquoted ancillary charges in writing.")
+    else:
+        next_steps.append("No unquoted lines detected against the provided GFE; keep GFE/invoices for records.")
     return {
         "engine": "split_bill_reconciler",
         "invoice_count": len(invoices),
         "line_count": len(findings),
-        "unquoted_line_count": sum(1 for f in findings if not f["quoted_in_gfe"]),
+        "unquoted_line_count": unquoted_count,
         "unquoted_total_cents": unquoted_total,
         "quoted_total_cents": quoted_total,
         "findings": findings,
+        "next_steps": next_steps,
         "disclaimer": "Informational only. Verify convening provider/facility GFE obligations and service grouping before dispute.",
     }
