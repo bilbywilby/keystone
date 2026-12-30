@@ -255,6 +255,17 @@ class New10Wave2Tests(unittest.TestCase):
         self.assertIn('DUPLICATE_LINE', codes)
         self.assertIn('SUSPICIOUS_UNITS', codes)
 
+    def test_episode_rollup(self):
+        r = dispatch('episode_rollup', {'lines':[
+            {'line_id':'1','claim_id':'C1','date_of_service':'2026-01-01','provider_npi':'1234567893','code':'99213','billed_cents':10000},
+            {'line_id':'2','claim_id':'C1','date_of_service':'2026-01-01','provider_npi':'1234567893','code':'71046','billed_cents':5000},
+            {'line_id':'3','claim_id':'C1','date_of_service':'2026-01-02','provider_npi':'1982736450','code':'99213','billed_cents':7000},
+        ]})['result']
+        self.assertTrue(r['ok'])
+        self.assertEqual(r['episode_count'], 2)
+        self.assertEqual(r['total_billed_cents'], 22000)
+        self.assertEqual(r['episodes'][0]['total_billed_cents'], 15000)
+
     def test_direct_pay_vs_oon_diff(self):
         out = dispatch('direct_pay_vs_oon_diff', {'claim_id':'CLM-DP-2','billed_cents':500000,'qpa_cents':200000,'plan_paid_cents':150000,'sb1071_cap_cents':100000,'has_act252_disclosure':False,'threshold_pct':10,'benchmark_source':'hospital_posted_price','benchmark_date':'2026-01-01','lines':[{'line_id':'1','code':'99213','billed_cents':500000,'benchmark_cents':300000}]})['result']
         self.assertIn('direct_pay_benchmark', out)
