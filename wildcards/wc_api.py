@@ -423,6 +423,8 @@ def dispatch(action: str, payload: Dict[str, Any] | None = None) -> Dict[str, An
         return {"action": action, "result": self_pay_dispute_engine.build_self_pay_dispute(
             billed_lines=list(p.get("billed_lines") or []),
             reference_rows=list(p.get("reference_rows") or []),
+            mrf_rows=list(p.get("mrf_rows") or []),
+            provenance_records=list(p.get("provenance_records") or []),
             gfe_lines=list(p.get("gfe_lines") or []),
             actual_lines=list(p.get("actual_lines") or []),
             gfe_date=p.get("gfe_date"),
@@ -435,6 +437,7 @@ def dispatch(action: str, payload: Dict[str, Any] | None = None) -> Dict[str, An
             mrf_p50_cents=p.get("mrf_p50_cents"),
             cash_cents=p.get("cash_cents"),
             prompt_pay_discount_pct=str(p.get("prompt_pay_discount_pct", "0.05")),
+            mrf_max_age_days=int(p.get("mrf_max_age_days", 365)),
         )}
 
     if action == "mrf_provenance_guard":

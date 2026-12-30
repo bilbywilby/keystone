@@ -9,13 +9,17 @@ from typing import Any, Dict, List
 
 from .cash_settlement_ladder import build_ladder
 from .gfe_drift_engine import evaluate_gfe_drift
+from .mrf_provenance_guard import evaluate_mrf_rows
 from .mrf_variance_engine import evaluate_variance
+from .provenance_poison_pill import verify_provenance_records
 
 
 def build_self_pay_dispute(
     *,
     billed_lines: List[Dict[str, Any]] | None = None,
     reference_rows: List[Dict[str, Any]] | None = None,
+    mrf_rows: List[Dict[str, Any]] | None = None,
+    provenance_records: List[Dict[str, Any]] | None = None,
     gfe_lines: List[Dict[str, Any]] | None = None,
     actual_lines: List[Dict[str, Any]] | None = None,
     gfe_date: str | None = None,
@@ -28,11 +32,27 @@ def build_self_pay_dispute(
     mrf_p50_cents: int | str | None = None,
     cash_cents: int | str | None = None,
     prompt_pay_discount_pct: str = "0.05",
+    mrf_max_age_days: int = 365,
 ) -> Dict[str, Any]:
     billed_lines = list(billed_lines or [])
     reference_rows = list(reference_rows or [])
     gfe_lines = list(gfe_lines or [])
     actual_lines = list(actual_lines or [])
+    mrf_rows = list(mrf_rows or [])
+    provenance_records = list(provenance_records or [])
+
+    mrf_guard_result = None
+    if mrf_rows:
+        mrf_guard_result = evaluate_mrf_rows(rows=mrf_rows, as_of=as_of, max_age_days=mrf_max_age_days)
+        accepted_indexes = {int(r["index"]) for r in mrf_guard_result.get("accepted", [])}
+        # only accepted rows flow into variance reference set; preserve original row objects
+        for i, row in enumerate(mrf_rows):
+            if i in accepted_indexes:
+                reference_rows.append(row)
+
+    provenance_result = None
+    if provenance_records:
+        provenance_result = verify_provenance_records({"records": provenance_records})
 
     variance = evaluate_variance(billed_lines=billed_lines, reference_rows=reference_rows) if (billed_lines or reference_rows) else None
     gfe = evaluate_gfe_drift(gfe_lines=gfe_lines, actual_lines=actual_lines, gfe_date=gfe_date, bill_date=bill_date, as_of=as_of) if (gfe_lines or actual_lines) else None
@@ -66,7 +86,7 @@ def build_self_pay_dispute(
         if c not in seen:
             seen.add(c); deduped.append(c)
 
-    return {
+    out: Dict[str, Any] = {
         "engine": "self_pay_dispute_engine",
         "variance": variance,
         "gfe_drift": gfe,
@@ -74,3 +94,19 @@ def build_self_pay_dispute(
         "reason_codes": deduped,
         "disclaimer": "Informational only. Verify MRF provenance, GFE eligibility, and rights before dispute/payment. Not legal/medical/financial advice.",
     }
+    if mrf_guard_result is not None:
+        out["mrf_guard"] = {
+            "accepted_count": mrf_guard_result.get("accepted_count", 0),
+            "quarantined_count": mrf_guard_result.get("quarantined_count", 0),
+            "quarantined": mrf_guard_result.get("quarantined", []),
+        }
+        out["quarantined_mrf_row_count"] = mrf_guard_result.get("quarantined_count", 0)
+    if provenance_result is not None:
+        out["provenance"] = {
+            "verified_count": provenance_result.get("verified_count", 0),
+            "quarantined_count": provenance_result.get("quarantined_count", 0),
+            "quarantined": provenance_result.get("quarantined", []),
+            "poison_pill_detected": provenance_result.get("poison_pill_detected", False),
+        }
+        out["quarantined_provenance_count"] = provenance_result.get("quarantined_count", 0)
+    return out
