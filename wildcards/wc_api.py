@@ -686,7 +686,10 @@ def main(argv: list[str] | None = None) -> int:
             sys.stdout.write(text)
         return 0
     except Exception as e:
-        err = {"ok": False, "error": {"type": e.__class__.__name__, "message": str(e)}, "action": getattr(args, "action", None)}
+        msg = str(e)
+        if isinstance(e, KeyError) and e.args:
+            msg = f"missing required field: {e.args[0]}"
+        err = {"ok": False, "error": {"type": e.__class__.__name__, "message": msg}, "action": getattr(args, "action", None)}
         text = _human_summary(err) if getattr(args, "format", "json") == "text" else (json.dumps(err, sort_keys=True, ensure_ascii=False, indent=2) + "\n")
         sys.stdout.write(text)
         return 2
