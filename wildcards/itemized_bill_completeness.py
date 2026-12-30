@@ -4,9 +4,26 @@ from typing import Any, Dict, List
 
 REQUIRED = ["line_id","code","billed_cents","units","date_of_service"]
 
+def _luhn_check_digit(number: str) -> int:
+    digits = [int(c) for c in number]
+    parity = (len(digits) + 1) % 2
+    total = 0
+    for i, d in enumerate(digits):
+        if i % 2 == parity:
+            d *= 2
+            if d > 9:
+                d -= 9
+        total += d
+    return (10 - (total % 10)) % 10
+
+
 def _valid_npi(npi: str) -> bool:
     n = str(npi).strip()
-    return len(n) == 10 and n.isdigit()
+    if len(n) != 10 or not n.isdigit():
+        return False
+    # CMS NPI Luhn: prefix 80840 + first 9 digits, check digit must match 10th.
+    expected = _luhn_check_digit("80840" + n[:9])
+    return int(n[9]) == expected
 
 
 def check_itemized_bill_completeness(*, lines: List[Dict[str,Any]], claim_id:str="", provider_name:str="", provider_npi:str="") -> Dict[str,Any]:

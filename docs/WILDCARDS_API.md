@@ -85,6 +85,7 @@ make wc-api ACTION=wc10_replay
 | `facility_fee_anomaly` | Flags duplicate/misc/facility-fee anomalies for review. |
 | `dispute_timeline_packet` | Neutral timeline from ledger/dispute events. |
 | `advocate_handoff_summary` | Privacy-safe handoff summary (no raw PII). |
+| `duplicate_line_detector` | Deterministic duplicate/overlap and suspicious-units detector for itemized lines (informational). |
 
 ## Bridge actions (existing Keystone modules)
 `bridge_pii_redact`, `bridge_sol_clock`, `bridge_timeline`, `bridge_cost_variance`, `bridge_deadline_copilot`, `bridge_evidence_integrity`, `bridge_evidence_chain`.

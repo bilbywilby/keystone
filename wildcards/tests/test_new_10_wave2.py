@@ -167,13 +167,16 @@ class New10Wave2Tests(unittest.TestCase):
         bad = dispatch('itemized_bill_completeness', {'claim_id':'C1','provider_npi':'12345','lines':[{'line_id':'1','code':'99213','billed_cents':100,'units':1,'date_of_service':'2026-01-01'}]})['result']
         self.assertFalse(bad['ok'])
         self.assertTrue(any(i['code']=='INVALID_PROVIDER_NPI' for i in bad['issues']))
+        bad_luhn = dispatch('itemized_bill_completeness', {'claim_id':'C1','provider_npi':'1234567890','lines':[{'line_id':'1','code':'99213','billed_cents':100,'units':1,'date_of_service':'2026-01-01'}]})['result']
+        self.assertFalse(bad_luhn['ok'])
+        self.assertTrue(any(i['code']=='INVALID_PROVIDER_NPI' for i in bad_luhn['issues']))
         ok = dispatch('direct_pay_audit_pack', {'claim_id':'C1','provider_name':'Clinic','lines':[{'line_id':'1','code':'99213','date_of_service':'2026-01-01','units':1,'billed_cents':15000,'benchmark_cents':10000}],'benchmark_source':'posted','benchmark_date':'2026-01-01','text':'ok','cohort_size':20,'min_k':11,'lang':'en'})['result']
         self.assertTrue(ok['completeness']['ok'])
 
     def test_more_direct_pay_actions(self):
         r = dispatch('reference_ceiling', {'snapshot_source':'mrf','snapshot_date':'2026-01-01','lines':[{'line_id':'1','code':'99213','billed_cents':15000}],'posted_cash_rates':[{'code':'99213','cents':9000}],'state_median_rates':[{'code':'99213','cents':10000}]})['result']
         self.assertTrue(r['source_verified']); self.assertEqual(r['lines'][0]['lowest_reference_source'],'posted_cash')
-        r = dispatch('itemized_bill_completeness', {'claim_id':'C1','provider_npi':'1234567890','lines':[{'line_id':'1','code':'99213','billed_cents':100,'units':1,'date_of_service':'2026-01-01'}]})['result']
+        r = dispatch('itemized_bill_completeness', {'claim_id':'C1','provider_npi':'1234567893','lines':[{'line_id':'1','code':'99213','billed_cents':100,'units':1,'date_of_service':'2026-01-01'}]})['result']
         self.assertTrue(r['ok'])
         r = dispatch('counter_offer_outcome_simulator', {'billed_cents':50000,'posted_cash_cents':30000,'reference_ceiling_cents':33000})['result']
         self.assertEqual(r['lowest_option']['option'],'posted_cash')
@@ -191,7 +194,7 @@ class New10Wave2Tests(unittest.TestCase):
         self.assertTrue(r['ok']); self.assertEqual(r['flagged_count'],1); self.assertIn('snapshot_sha256', r)
 
     def test_direct_pay_audit_pack(self):
-        r = dispatch('direct_pay_audit_pack', {'claim_id':'C1','provider_npi':'1234567890','lines':[{'line_id':'1','code':'99213','date_of_service':'2026-01-01','units':1,'billed_cents':15000,'benchmark_cents':10000}],'benchmark_source':'posted','benchmark_date':'2026-01-01','text':'ok','cohort_size':20,'min_k':11,'lang':'en'})['result']
+        r = dispatch('direct_pay_audit_pack', {'claim_id':'C1','provider_npi':'1234567893','lines':[{'line_id':'1','code':'99213','date_of_service':'2026-01-01','units':1,'billed_cents':15000,'benchmark_cents':10000}],'benchmark_source':'posted','benchmark_date':'2026-01-01','text':'ok','cohort_size':20,'min_k':11,'lang':'en'})['result']
         self.assertTrue(r['ok'])
         self.assertIn('benchmark', r)
         self.assertIn('coding_overlay', r)
@@ -239,6 +242,18 @@ class New10Wave2Tests(unittest.TestCase):
         self.assertEqual(out['lines'][0]['benchmark_basis'], 'fmv')
         self.assertEqual(out['lines'][0]['benchmark_cents'], 10000)
         self.assertTrue(out['lines'][0]['over_threshold'])
+
+    def test_duplicate_line_detector(self):
+        r = dispatch('duplicate_line_detector', {'lines':[
+            {'line_id':'1','code':'99213','date_of_service':'2026-01-01','units':1,'billed_cents':10000},
+            {'line_id':'2','code':'99213','date_of_service':'2026-01-01','units':1,'billed_cents':10000},
+            {'line_id':'3','code':'J2001','date_of_service':'2026-01-01','units':99,'billed_cents':5000},
+        ]})['result']
+        self.assertFalse(r['ok'])
+        self.assertEqual(r['duplicate_count'], 1)
+        codes = [i['code'] for i in r['issues']]
+        self.assertIn('DUPLICATE_LINE', codes)
+        self.assertIn('SUSPICIOUS_UNITS', codes)
 
     def test_direct_pay_vs_oon_diff(self):
         out = dispatch('direct_pay_vs_oon_diff', {'claim_id':'CLM-DP-2','billed_cents':500000,'qpa_cents':200000,'plan_paid_cents':150000,'sb1071_cap_cents':100000,'has_act252_disclosure':False,'threshold_pct':10,'benchmark_source':'hospital_posted_price','benchmark_date':'2026-01-01','lines':[{'line_id':'1','code':'99213','billed_cents':500000,'benchmark_cents':300000}]})['result']
