@@ -184,10 +184,12 @@ class New10Wave2Tests(unittest.TestCase):
         self.assertTrue(r['ok']); self.assertEqual(r['flagged_count'],1); self.assertIn('snapshot_sha256', r)
 
     def test_direct_pay_audit_pack(self):
-        r = dispatch('direct_pay_audit_pack', {'claim_id':'C1','lines':[{'line_id':'1','code':'99213','date_of_service':'2026-01-01','units':1,'billed_cents':15000,'benchmark_cents':10000}],'benchmark_source':'posted','benchmark_date':'2026-01-01','text':'ok','cohort_size':20,'min_k':11,'lang':'en'})['result']
+        r = dispatch('direct_pay_audit_pack', {'claim_id':'C1','provider_npi':'1234567890','lines':[{'line_id':'1','code':'99213','date_of_service':'2026-01-01','units':1,'billed_cents':15000,'benchmark_cents':10000}],'benchmark_source':'posted','benchmark_date':'2026-01-01','text':'ok','cohort_size':20,'min_k':11,'lang':'en'})['result']
         self.assertTrue(r['ok'])
         self.assertIn('benchmark', r)
         self.assertIn('coding_overlay', r)
+        self.assertIn('completeness', r)
+        self.assertIn('facility_fee_anomalies', r)
 
     def test_dispute_letter_compose_statute_warning(self):
         lines = ['{"term_id":"VOB-1","claim_id":"CLM-7","status":"UNVERIFIED_CONTRACT_TERM","amount_cents":7500,"citation":""}']
