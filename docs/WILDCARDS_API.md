@@ -42,6 +42,18 @@ python3 -m wildcards.wc_api --action gfe_ppdr_eligibility --input payload.json -
 make wc-api ACTION=wc10_replay
 ```
 
+## New direct-pay integration actions
+- `bill_intake` / `bill_intake_csv` — normalize bill lines/CSV into canonical `code/billed_cents`.
+- `mrf_index_build` / `mrf_index_lookup` — build/lookup local MRF benchmark index (SHA-256 provenance).
+- `ppdr_packet_build` — GFE-vs-final-bill PPDR triage packet.
+- `itemized_demand` — bilingual itemized-bill/records demand letter (`lang: en|es`).
+- `relief_triage` — cash-price/501(r)/charity/collections routing.
+- `collections_defense_kit` — hash-chained collections timeline + validation letter.
+- `cohort_audit` / `cohort_audit_csv` — provider/code spread audit.
+- `packet_verify_manifest` — verify `MANIFEST.sha256` (+ packet hash if present).
+- `case_workspace_init` — safe case folder layout.
+- `outcome_library_aggregate` — de-identified k-anonymity aggregate (min_k).
+
 ## Core actions
 | Action | Payload (key fields) | Result |
 |---|---|---|
