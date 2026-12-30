@@ -252,7 +252,8 @@ def dispatch(action: str, payload: Dict[str, Any] | None = None) -> Dict[str, An
     if action == "case_next_steps":
         return {"action": action, "result": case_next_steps.build_next_steps(lang=str(p.get("lang") or "en"), blocked=bool(p.get("blocked", False)), unverified_term_ids=list(p.get("unverified_term_ids") or []), missing_evidence=bool(p.get("missing_evidence", False)), expired_window=bool(p.get("expired_window", False)), disclosure_blocked=bool(p.get("disclosure_blocked", False)))}
     if action == "direct_pay_benchmark":
-        return {"action": action, "result": direct_pay_benchmark.benchmark_bill_lines(list(p.get("lines") or []), threshold_pct=int(p.get("threshold_pct",10)), benchmark_source=str(p.get("benchmark_source") or ""), benchmark_date=str(p.get("benchmark_date") or ""))}
+        lines = list(p.get("lines") or p.get("billed_lines") or p.get("items") or p.get("line_items") or [])
+        return {"action": action, "result": direct_pay_benchmark.benchmark_bill_lines(lines, threshold_pct=int(p.get("threshold_pct",10)), benchmark_source=str(p.get("benchmark_source") or ""), benchmark_date=str(p.get("benchmark_date") or ""))}
     if action == "direct_pay_dispute_draft":
         return {"action": action, "result": direct_pay_dispute_draft.build_direct_pay_dispute_draft(claim_id=str(p.get("claim_id") or ""), lines=list(p.get("lines") or []), threshold_pct=int(p.get("threshold_pct",10)), benchmark_source=str(p.get("benchmark_source") or ""), benchmark_date=str(p.get("benchmark_date") or ""), lang=str(p.get("lang") or "en"))}
     if action == "direct_pay_vs_oon_diff":
