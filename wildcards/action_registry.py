@@ -453,4 +453,29 @@ ACTION_METADATA: Dict[str, Dict[str, Dict[str, Any]]] = {
         "es": {"label":"Guía de escalamiento","summary":"Enrutador determinista de próximas acciones (factura detallada, retención 501(r), disputa, PPDR, queja).","talkback":"Guía de escalamiento. Indica próximas acciones. Informativo.","category":"workflow","statute_refs":["45 C.F.R. § 149.620","26 U.S.C. § 501(r)"],"requires_cents":False,"unverified_term_policy":"flag_as_unverified"},
     },
 
+    "cash_price_benchmark_gate": {
+        "en": {"label":"Cash-Price Benchmark Gate","summary":"Flags billed lines over benchmark threshold (default 110%); degrades to itemized-bill demand when no valid benchmark exists.","talkback":"Cash price benchmark gate. Flags over benchmark or requests itemized bill. Informational.","category":"validation","statute_refs":[],"requires_cents":True,"unverified_term_policy":"flag_as_unverified"},
+        "es": {"label":"Puerta de referencia de precio en efectivo","summary":"Marca líneas sobre umbral de referencia (110% por defecto); pide factura detallada si no hay referencia válida.","talkback":"Puerta de referencia de precio. Marca sobre umbral o pide factura detallada. Informativo.","category":"validation","statute_refs":[],"requires_cents":True,"unverified_term_policy":"flag_as_unverified"},
+    },
+    "charge_code_crosswalk": {
+        "en": {"label":"Charge Code Crosswalk","summary":"Maps rev/chargemaster codes to CPT/HCPCS before variance/NCCI scoring.","talkback":"Charge code crosswalk. Maps codes before scoring. Informational.","category":"validation","statute_refs":[],"requires_cents":False,"unverified_term_policy":"flag_as_unverified"},
+        "es": {"label":"Cruce de códigos de cargo","summary":"Mapea códigos rev/chargemaster a CPT/HCPCS antes de puntuar variación/NCCI.","talkback":"Cruce de códigos. Mapea códigos antes de puntuar. Informativo.","category":"validation","statute_refs":[],"requires_cents":False,"unverified_term_policy":"flag_as_unverified"},
+    },
+    "multi_encounter_cohort": {
+        "en": {"label":"Multi-Encounter Cohort","summary":"Detects systemic price creep across encounters for same facility/code.","talkback":"Multi encounter cohort. Detects price creep across visits. Informational.","category":"analysis","statute_refs":[],"requires_cents":True,"unverified_term_policy":"flag_as_unverified"},
+        "es": {"label":"Cohorte multi-encuentro","summary":"Detecta aumento sistémico de precios entre encuentros para misma instalación/código.","talkback":"Cohorte multi encuentro. Detecta aumento de precios. Informativo.","category":"analysis","statute_refs":[],"requires_cents":True,"unverified_term_policy":"flag_as_unverified"},
+    },
+    "exhibit_hash_binder": {
+        "en": {"label":"Exhibit Hash Binder","summary":"Builds deterministic SHA-256 manifest for packet exhibits.","talkback":"Exhibit hash binder. Creates SHA-256 exhibit manifest. Informational.","category":"evidence","statute_refs":[],"requires_cents":False,"unverified_term_policy":"flag_as_unverified"},
+        "es": {"label":"Vinculador de hash de anexos","summary":"Crea manifiesto SHA-256 determinista para anexos del paquete.","talkback":"Vinculador de anexos. Crea manifiesto SHA-256. Informativo.","category":"evidence","statute_refs":[],"requires_cents":False,"unverified_term_policy":"flag_as_unverified"},
+    },
+    "statute_packet_router": {
+        "en": {"label":"Statute Packet Router","summary":"Selects applicable statute/notice sections for a dispute packet based on facts.","talkback":"Statute packet router. Selects applicable notices. Informational.","category":"workflow","statute_refs":["45 CFR 149.610/149.620","26 U.S.C. § 501(r)","15 U.S.C. § 1692g"],"requires_cents":False,"unverified_term_policy":"flag_as_unverified"},
+        "es": {"label":"Enrutador de estatutos del paquete","summary":"Selecciona secciones legales/avisos aplicables para un paquete de disputa según hechos.","talkback":"Enrutador de estatutos. Selecciona avisos aplicables. Informativo.","category":"workflow","statute_refs":["45 CFR 149.610/149.620","26 U.S.C. § 501(r)","15 U.S.C. § 1692g"],"requires_cents":False,"unverified_term_policy":"flag_as_unverified"},
+    },
+    "unbundling_stripper": {
+        "en": {"label":"Unbundling Stripper","summary":"Composes NCCI unbundling and duplicate-line checks into one deterministic pre-packet pass.","talkback":"Unbundling stripper. Runs NCCI and duplicate checks. Informational.","category":"validation","statute_refs":[],"requires_cents":True,"unverified_term_policy":"flag_as_unverified"},
+        "es": {"label":"Depurador de desagregación","summary":"Compone verificaciones NCCI y líneas duplicadas en un pase determinista previo al paquete.","talkback":"Depurador de desagregación. Ejecuta NCCI y duplicados. Informativo.","category":"validation","statute_refs":[],"requires_cents":True,"unverified_term_policy":"flag_as_unverified"},
+    },
+
 }
