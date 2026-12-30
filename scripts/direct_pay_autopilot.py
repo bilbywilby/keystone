@@ -19,6 +19,10 @@ if str(REPO) not in sys.path:
 from wildcards.mrf_file_loader import load_mrf_rows
 from wildcards.dispute_packet_autobuilder import autobuild_dispute_packet
 from wildcards.settlement_offer_planner import plan_settlement_offer
+from wildcards.cash_price_benchmark_gate import evaluate_cash_price_benchmark_gate
+from wildcards.charge_code_crosswalk import apply_charge_code_crosswalk
+from wildcards.unbundling_stripper import strip_unbundling_and_duplicates
+from wildcards.statute_packet_router import route_statute_packet
 
 
 def _load_json(path: Path):
@@ -45,6 +49,8 @@ def main(argv=None) -> int:
     ap.add_argument("--mrf-json", help="Optional local MRF snapshot JSON/CSV")
     ap.add_argument("--mrf-format", default="auto", choices=["auto", "json", "csv"])
     ap.add_argument("--gfe-json", help="Optional GFE JSON (array or object with gfe_lines/gfe_items)")
+    ap.add_argument("--benchmark-json", help="Optional benchmark/reference JSON array (cash/state rates)")
+    ap.add_argument("--crosswalk-json", help="Optional charge-code crosswalk JSON array")
     ap.add_argument("--case-id", default="CASE-LOCAL")
     ap.add_argument("--account-ref", default="")
     ap.add_argument("--provider", default="")
@@ -88,6 +94,19 @@ def main(argv=None) -> int:
         else:
             raise ValueError("gfe-json must be a JSON object or array")
 
+    crosswalk_rows = _as_list(_load_json(Path(args.crosswalk_json))) if args.crosswalk_json else []
+    if crosswalk_rows:
+        cw = apply_charge_code_crosswalk(lines=billed_lines, crosswalk=crosswalk_rows)
+        billed_lines = list(cw.get("lines") or billed_lines)
+        claim_lines = list(billed_lines)
+    else:
+        cw = None
+
+    benchmark_rows = _as_list(_load_json(Path(args.benchmark_json))) if args.benchmark_json else []
+    if not benchmark_rows and mrf_rows:
+        # use raw MRF rows as benchmark reference when no explicit benchmark provided
+        benchmark_rows = mrf_rows
+
     packet = autobuild_dispute_packet(
         case_id=args.case_id,
         billed_lines=billed_lines,
@@ -102,6 +121,27 @@ def main(argv=None) -> int:
     )
     if mrf_meta:
         packet["mrf_source"] = mrf_meta
+    if cw is not None:
+        packet["charge_code_crosswalk"] = {"unmapped_count": cw.get("unmapped_count"), "line_count": cw.get("line_count")}
+    benchmark_gate = evaluate_cash_price_benchmark_gate(billed_lines=billed_lines, benchmark_rows=benchmark_rows, threshold_pct="110") if (billed_lines) else None
+    if benchmark_gate is not None:
+        packet["benchmark_gate"] = benchmark_gate
+        packet.setdefault("next_steps", [])
+        # prepend gate next steps (deduped) to keep demand/over-benchmark visible
+        seen=set(packet.get("next_steps") or [])
+        merged=[]
+        for step in (benchmark_gate.get("next_steps") or []) + (packet.get("next_steps") or []):
+            if step not in seen: seen.add(step); merged.append(step)
+        packet["next_steps"]=merged
+    ncci = strip_unbundling_and_duplicates(payload={"lines": billed_lines})
+    packet["coding_checks"] = {"ncci": ncci.get("ncci"), "duplicates": ncci.get("duplicates")}
+    packet["statute_route"] = route_statute_packet(
+        facility_type=str(bill_obj.get("facility_type") or ""),
+        nonprofit_501c3=bill_obj.get("nonprofit_501c3") if isinstance(bill_obj.get("nonprofit_501c3"), bool) else None,
+        has_gfe=bool(gfe_lines or gfe_items),
+        has_collections=bool(bill_obj.get("collections") or bill_obj.get("collector_contacted")),
+        state=str(bill_obj.get("state") or "PA"),
+    )
 
     letter = plan_settlement_offer(
         account_ref=args.account_ref or args.case_id,

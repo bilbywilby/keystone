@@ -134,6 +134,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--mrf-json")
     ap.add_argument("--mrf-format", default="auto", choices=["auto", "json", "csv"])
     ap.add_argument("--gfe-json")
+    ap.add_argument("--benchmark-json")
+    ap.add_argument("--crosswalk-json")
     ap.add_argument("--case-id", default="CASE-LOCAL")
     ap.add_argument("--account-ref", default="")
     ap.add_argument("--provider", default="")
@@ -179,6 +181,10 @@ def main(argv: list[str] | None = None) -> int:
                 cmd += ["--mrf-json", args.mrf_json]
             if args.gfe_json:
                 cmd += ["--gfe-json", args.gfe_json]
+            if args.benchmark_json:
+                cmd += ["--benchmark-json", args.benchmark_json]
+            if args.crosswalk_json:
+                cmd += ["--crosswalk-json", args.crosswalk_json]
             if args.billed_cents is not None:
                 cmd += ["--billed-cents", str(args.billed_cents)]
             if args.as_of:
