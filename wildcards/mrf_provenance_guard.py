@@ -81,6 +81,11 @@ def evaluate_mrf_rows(
         else:
             accepted.append(rec)
 
+    next_steps = []
+    if quarantined:
+        next_steps.append("Quarantine flagged MRF rows; refresh stale/missing-hash snapshots and confirm code/unit/amount fields before citing rates.")
+    else:
+        next_steps.append("MRF rows passed provenance checks; retain snapshot hash/date with any cited rate.")
     return {
         "engine": "mrf_provenance_guard",
         "as_of": as_of_d.isoformat(),
@@ -90,4 +95,5 @@ def evaluate_mrf_rows(
         "quarantined_count": len(quarantined),
         "accepted": accepted,
         "quarantined": quarantined,
+        "next_steps": next_steps,
     }

@@ -69,6 +69,11 @@ def verify_provenance_records(payload: dict[str, Any]) -> dict[str, Any]:
         else:
             verified_count += 1
 
+    next_steps = []
+    if quarantined:
+        next_steps.append("Do not cite or export quarantined records; obtain verified source records with matching SHA-256 provenance before use.")
+    else:
+        next_steps.append("All records verified; keep provenance hashes with any exported dispute packet.")
     return {
         "engine": "provenance_poison_pill",
         "total_records": len(records),
@@ -76,4 +81,5 @@ def verify_provenance_records(payload: dict[str, Any]) -> dict[str, Any]:
         "quarantined_count": len(quarantined),
         "poison_pill_detected": bool(quarantined),
         "quarantined": quarantined,
+        "next_steps": next_steps,
     }
