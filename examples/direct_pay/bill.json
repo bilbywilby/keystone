@@ -1,0 +1,12 @@
+{
+  "case_id": "CASE-001",
+  "provider": "Example Imaging Center",
+  "facility_type": "imaging",
+  "state": "PA",
+  "bill_date": "2026-01-10",
+  "billed_cents": 60000,
+  "lines": [
+    {"code": "99213", "billed_cents": 25000, "date_of_service": "2026-01-10"},
+    {"code": "71046", "billed_cents": 35000, "date_of_service": "2026-01-10"}
+  ]
+}
