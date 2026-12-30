@@ -34,6 +34,9 @@ def verify_provenance_records(payload: dict[str, Any]) -> dict[str, Any]:
     verified_count = 0
 
     for idx, rec in enumerate(records):
+        if not isinstance(rec, dict):
+            quarantined.append({"index": idx, "id": f"rec_{idx}", "reasons": ["MALFORMED_RECORD_NOT_OBJECT"], "computed_sha256": ""})
+            continue
         rec_id = str(rec.get("id") or f"rec_{idx}")
         prov = rec.get("provenance") if isinstance(rec.get("provenance"), dict) else {}
         content = rec.get("content", "")
