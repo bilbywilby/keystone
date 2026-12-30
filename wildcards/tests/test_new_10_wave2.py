@@ -205,6 +205,14 @@ class New10Wave2Tests(unittest.TestCase):
         self.assertIn('pa_fap_escalation', r2)
         self.assertEqual(r2['pa_fap_escalation']['fap']['tier'], 'FREE_CARE')
 
+    def test_direct_pay_audit_pack_shadow_lines(self):
+        base = {'claim_id':'C1','provider_npi':'1234567893','lines':[{'line_id':'1','code':'99213','date_of_service':'2026-01-01','units':1,'billed_cents':15000,'benchmark_cents':10000}],'benchmark_source':'posted','benchmark_date':'2026-01-01','text':'ok','cohort_size':20,'min_k':11,'lang':'en'}
+        r = dispatch('direct_pay_audit_pack', base)['result']
+        self.assertNotIn('shadow_eob_reprice', r)
+        r2 = dispatch('direct_pay_audit_pack', dict(base, shadow_lines=[{'line_id':'S1','code':'99214','units':1,'billed_total_cents':11000,'benchmarks':{'STATE_MEDIAN':10000}}], shadow_threshold_bps=1000))['result']
+        self.assertIn('shadow_eob_reprice', r2)
+        self.assertEqual(r2['shadow_eob_reprice']['lines'][0]['status_code'], 'WITHIN_THRESHOLD')
+
     def test_dispute_letter_compose_statute_warning(self):
         lines = ['{"term_id":"VOB-1","claim_id":"CLM-7","status":"UNVERIFIED_CONTRACT_TERM","amount_cents":7500,"citation":""}']
         out = dispatch('dispute_letter_compose', {'claim_id':'CLM-7','billed_cents':30000,'lines':lines,'statute_window':{'statute_id':'PA_APPEAL_180D','effective_from':'2020-01-01','effective_to':None,'sol_days':180,'date_of_service':'2025-01-01','anchor_date':'2025-01-01','evaluation_date':'2026-12-29'}})['result']
@@ -279,6 +287,22 @@ class New10Wave2Tests(unittest.TestCase):
         # fail-closed: bool is not valid cents
         with self.assertRaises(ValueError):
             dispatch('pa_fap_escalation', {'household_size':1,'annual_income_cents':True,'billed_cents':100,'anchor_rate_cents':100})
+
+    def test_itemized_bill_gate_blocks_and_emits_demand(self):
+        r = dispatch('itemized_bill_gate', {'claim_id':'C1','provider_name':'Clinic','lines':[]})['result']
+        self.assertFalse(r['ok'])
+        self.assertTrue(r['blocked'])
+        self.assertEqual(r['status'], 'BLOCKED_NEEDS_ITEMIZED_BILL')
+        self.assertEqual(r['demand_template']['template'], 'ITEMIZED_BILL_DEMAND_AND_HOLD')
+        ok = dispatch('itemized_bill_gate', {'claim_id':'C1','provider_npi':'1234567893','lines':[{'line_id':'1','code':'99213','billed_cents':100,'units':1,'date_of_service':'2026-01-01'}]})['result']
+        self.assertTrue(ok['ok'])
+        self.assertIsNone(ok['demand_template'])
+
+    def test_shadow_eob_reprice_action_fail_closed(self):
+        r = dispatch('shadow_eob_reprice', {'lines':[{'line_id':'L1','code':'99214','units':1,'billed_total_cents':11000,'benchmarks':{'STATE_MEDIAN':10000}}],'threshold_bps':1000})['result']
+        self.assertEqual(r['summary']['flagged_count'], 0)
+        with self.assertRaises(ValueError):
+            dispatch('shadow_eob_reprice', {'lines':[{'line_id':'L1','code':'99214','units':1,'billed_total_cents':True,'benchmarks':{'STATE_MEDIAN':10000}}]})
 
     def test_episode_rollup(self):
         r = dispatch('episode_rollup', {'lines':[

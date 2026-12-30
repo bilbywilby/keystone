@@ -76,10 +76,11 @@ make wc-api ACTION=wc10_replay
 | `counter_offer_matrix` | Deterministic offer ladder from billed/posted/median/benchmark cents (informational). |
 | `coding_overlay_check` | Local sanity checks for duplicate lines, missing codes, modifier-review hints (informational). |
 | `dispute_preflight_gate` | Fail-closed preflight combining benchmark provenance + disclosure checks before compile. |
-| `direct_pay_audit_pack` | One-call direct-pay audit: benchmark + coding sanity + preflight + next steps (informational). |
+| `direct_pay_audit_pack` | One-call direct-pay audit: benchmark + coding sanity + preflight + next steps (informational). | (optional `shadow_lines`/`shadow_threshold_bps` add a shadow-EOB repricing block).
 | `cash_rate_snapshot_diff` | Compare billed lines to a posted-cash snapshot (hash/provenance, over-threshold flags). |
 | `reference_ceiling` | Lowest defensible ceiling from posted-cash/state-median/Medicare reference packs (informational). |
 | `itemized_bill_completeness` | Fail-closed missing-field check before dispute compile. |
+| `itemized_bill_gate` | Fail-closed gate: blocks dispute compile until itemized; emits demand/hold template. |
 | `counter_offer_outcome_simulator` | Deterministic pay/offer worksheet in cents (informational). |
 | `fap_eligibility_preflight` | Evidence-only financial assistance/charity-care checklist (informational). |
 | `facility_fee_anomaly` | Flags duplicate/misc/facility-fee anomalies for review. |
