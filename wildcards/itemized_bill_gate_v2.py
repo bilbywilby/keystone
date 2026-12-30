@@ -14,6 +14,8 @@ def evaluate_itemized_bill_gate_v2(*, lines: List[Dict[str, Any]], require_rev_c
     findings = []
     missing_any = False
     for idx, line in enumerate(lines or []):
+        if not isinstance(line, dict):
+            raise ValueError(f"lines[{idx}] must be an object")
         missing = []
         # normalize common aliases
         code = line.get("code") or line.get("cpt") or line.get("hcpcs") or line.get("cpt_hcpcs")

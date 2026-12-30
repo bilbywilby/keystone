@@ -39,6 +39,8 @@ def evaluate_state_rate_benchmark(
     findings = []
     total_over = 0
     for idx, line in enumerate(billed_lines or []):
+        if not isinstance(line, dict):
+            raise ValueError(f"billed_lines[{idx}] must be an object")
         code = str(line.get("code") or line.get("cpt") or line.get("hcpcs") or "").strip().upper()
         geo = str(line.get("geo") or line.get("state") or line.get("rating_area") or "ANY").strip().upper()
         billed = _cents(line.get("billed_cents", line.get("charged_cents", line.get("amount_cents", 0))), "billed_cents")

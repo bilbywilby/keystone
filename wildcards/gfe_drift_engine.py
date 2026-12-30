@@ -22,6 +22,8 @@ def _d(v: Any, field: str) -> date:
 
 
 def _cents(v: Any, field: str) -> int:
+    if isinstance(v, bool):
+        raise ValueError(f"{field} must not be boolean")
     if isinstance(v, int):
         return v
     if isinstance(v, str) and v.strip():
@@ -47,18 +49,27 @@ def evaluate_gfe_drift(
     threshold_cents: int = PPDR_THRESHOLD_CENTS,
     window_days: int = PPDR_WINDOW_DAYS,
 ) -> Dict[str, Any]:
+    if isinstance(threshold_cents, bool) or not isinstance(threshold_cents, int):
+        raise ValueError("threshold_cents must be an integer")
     if threshold_cents < 0:
         raise ValueError("threshold_cents must be non-negative")
+    if isinstance(window_days, bool) or not isinstance(window_days, int):
+        raise ValueError("window_days must be an integer")
     if window_days < 0:
         raise ValueError("window_days must be non-negative")
 
     def index(lines: List[Dict[str, Any]], kind: str) -> Dict[str, int]:
         out: Dict[str, int] = {}
-        for ln in lines:
+        for idx, ln in enumerate(lines):
+            if not isinstance(ln, dict):
+                raise ValueError(f"{kind}_lines[{idx}] must be an object")
             key = str(ln.get("code") or ln.get("cpt") or ln.get("hcpcs") or ln.get("description") or "").strip().upper()
             if not key:
                 key = f"__{kind}_{len(out)}__"
-            out[key] = out.get(key, 0) + _cents(ln.get("cents") if "cents" in ln else ln.get("estimated_cents", ln.get("charged_cents")), f"{kind}.cents")
+            amount = ln.get("cents") if "cents" in ln else ln.get("estimated_cents", ln.get("charged_cents", ln.get("billed_cents", ln.get("amount_cents", ln.get("billed_amount_usd")))))
+            if amount is None:
+                raise ValueError(f"{kind}_lines[{idx}] missing amount/cents")
+            out[key] = out.get(key, 0) + _cents(amount, f"{kind}.cents")
         return out
 
     g = index(gfe_lines, "gfe")

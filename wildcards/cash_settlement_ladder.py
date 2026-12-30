@@ -10,6 +10,8 @@ from typing import Any, Dict, List, Optional
 
 
 def _cents(v: Any, field: str) -> int:
+    if isinstance(v, bool):
+        raise ValueError(f"{field} must not be boolean")
     if isinstance(v, int):
         return v
     if isinstance(v, str) and v.strip():

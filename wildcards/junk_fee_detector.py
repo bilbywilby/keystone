@@ -20,6 +20,8 @@ def detect_junk_fees(*, lines: List[Dict[str, Any]]) -> Dict[str, Any]:
     findings = []
     total = 0
     for idx, line in enumerate(lines or []):
+        if not isinstance(line, dict):
+            raise ValueError(f"lines[{idx}] must be an object")
         code = str(line.get("code") or line.get("cpt") or line.get("hcpcs") or "").strip().upper()
         rev = str(line.get("rev_code") or line.get("revenue_code") or "").strip()
         desc = str(line.get("description") or line.get("desc") or "").lower()

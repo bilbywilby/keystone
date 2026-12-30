@@ -17,6 +17,8 @@ HUNDRED = Decimal("100")
 def _to_decimal(v: Any, field: str) -> Decimal:
     if isinstance(v, Decimal):
         return v
+    if isinstance(v, bool):
+        raise ValueError(f"{field} must not be boolean")
     if isinstance(v, int):
         return Decimal(v)
     if isinstance(v, str) and v.strip():
@@ -25,6 +27,8 @@ def _to_decimal(v: Any, field: str) -> Decimal:
 
 
 def _to_cents(v: Any, field: str) -> int:
+    if isinstance(v, bool):
+        raise ValueError(f"{field} must not be boolean")
     if isinstance(v, int):
         return v
     if isinstance(v, str) and v.strip():
