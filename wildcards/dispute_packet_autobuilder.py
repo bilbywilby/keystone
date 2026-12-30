@@ -87,7 +87,6 @@ def autobuild_dispute_packet(
         "charity_route": charity,
         "escalation": escalation,
     }
-    packet["packet_sha256"] = _sha(packet)
     next_steps = []
     next_steps.extend(gate.get("next_steps") or [])
     if charity:
@@ -103,4 +102,5 @@ def autobuild_dispute_packet(
         if s not in seen: seen.add(s); deduped.append(s)
     packet["next_steps"] = deduped
     packet["disclaimer"] = "Informational only. Verify all amounts, codes, provenance, and deadlines before sending any dispute."
+    packet["packet_sha256"] = _sha(packet)
     return packet
