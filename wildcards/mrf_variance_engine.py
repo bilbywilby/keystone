@@ -145,9 +145,17 @@ def evaluate_variance(
         })
 
     findings.sort(key=lambda r: (0 if r["status"] == "OVER_BAND" else 1 if r["status"] == "MISSING_REFERENCE" else 2, -(r.get("overage_unit_cents") or 0), r["npi"], r["code"], r["line_index"]))
+    next_steps = []
+    if totals["over_band"] > 0:
+        next_steps.append("Dispute over-band lines in writing with MRF snapshot/cash-rate citation, NPI, code, and unit details.")
+    if totals["missing_reference"] > 0:
+        next_steps.append("Obtain MRF/reference rates for missing-reference lines before citing a price variance.")
+    if not next_steps:
+        next_steps.append("No over-band variance detected from provided references; keep MRF snapshot and bill for records.")
     return {
         "band": str(band.normalize()),
         "totals": {**totals, "total_overage_cents": total_overage_cents, "total_overage_usd": _fmt_cents(total_overage_cents)},
         "findings": findings,
+        "next_steps": next_steps,
         "disclaimer": "Informational only. Verify MRF provenance, units, NPI/setting, and payer/patient contract before dispute. Posted MRF/cash rates are not by themselves a binding cap.",
     }

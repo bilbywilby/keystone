@@ -111,6 +111,17 @@ def evaluate_gfe_drift(
         if days_remaining is not None and days_remaining < 0 and over_threshold:
             reason_codes.append("PPDR_WINDOW_EXPIRED")
 
+    next_steps = []
+    if over_threshold and not (deadline and deadline.get("expired")):
+        next_steps.append("GFE-vs-actual delta meets the $400 PPDR threshold; gather GFE, itemized bill, and file within the 120-day window if eligible.")
+    if over_threshold and deadline and deadline.get("expired"):
+        next_steps.append("PPDR threshold met but filing window appears expired; verify dates and consider other dispute/negotiation paths.")
+    if not over_threshold and total_delta > 0:
+        next_steps.append("Charges exceed GFE but are below the $400 PPDR threshold; request correction/discount in writing with line-item evidence.")
+    if any(rc == "UNQUOTED_SERVICE_LINE" for rc in reason_codes):
+        next_steps.append("Unquoted service lines detected; request a written explanation and convening-provider GFE coverage.")
+    if not next_steps:
+        next_steps.append("No GFE overage detected from provided inputs; retain GFE and itemized bill for records.")
     return {
         "gfe_date": _d(gfe_date, "gfe_date").isoformat() if gfe_date is not None else None,
         "gfe_total_cents": gfe_total,
@@ -122,5 +133,6 @@ def evaluate_gfe_drift(
         "deadline": deadline,
         "line_deltas": line_deltas,
         "reason_codes": sorted(set(reason_codes)),
+        "next_steps": next_steps,
         "disclaimer": "Informational only. PPDR eligibility depends on qualifying self-pay/uninsured GFE context, billed-vs-GFE total, and timely filing. Verify facts before filing.",
     }
