@@ -255,6 +255,27 @@ class New10Wave2Tests(unittest.TestCase):
         self.assertIn('DUPLICATE_LINE', codes)
         self.assertIn('SUSPICIOUS_UNITS', codes)
 
+    def test_pa_fap_escalation(self):
+        r = dispatch('pa_fap_escalation', {
+            'household_size': 4,
+            'annual_income_cents': 3300000,  # 100% FPL for size 4 (2026)
+            'billed_cents': 500000,
+            'anchor_rate_cents': 200000,
+            'free_care_max_fpl_pct': 200,
+            'discount_max_fpl_pct': 400,
+            'hospital_responded': False,
+            'days_since_initial_dispute': 45,
+        })['result']
+        self.assertTrue(r['ok'])
+        self.assertEqual(r['fap']['fpl_benchmark_cents'], 3300000)
+        self.assertEqual(r['fap']['tier'], 'FREE_CARE')
+        self.assertEqual(r['fap']['estimated_max_payable_cents'], 0)
+        self.assertTrue(r['fap']['medicaid_expansion_138_eligible'])
+        self.assertEqual(r['escalation']['primary_agency'], 'PA_ATTORNEY_GENERAL_HEALTH_CARE')
+        # fail-closed: bool is not valid cents
+        with self.assertRaises(ValueError):
+            dispatch('pa_fap_escalation', {'household_size':1,'annual_income_cents':True,'billed_cents':100,'anchor_rate_cents':100})
+
     def test_episode_rollup(self):
         r = dispatch('episode_rollup', {'lines':[
             {'line_id':'1','claim_id':'C1','date_of_service':'2026-01-01','provider_npi':'1234567893','code':'99213','billed_cents':10000},
