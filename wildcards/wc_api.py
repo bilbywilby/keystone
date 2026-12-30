@@ -587,39 +587,76 @@ def _human_summary(result: Dict[str, Any]) -> str:
 
 
 def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(description="Keystone wildcards JSON API")
-    ap.add_argument("--action", help="Action name (see --list-actions)")
-    ap.add_argument("--input", help="JSON input file or '-' for stdin (default: stdin)")
-    ap.add_argument("--output", help="JSON output file or '-' for stdout (default: stdout)")
-    ap.add_argument("--list-actions", action='store_true', help="List supported actions as JSON and exit")
-    ap.add_argument("--describe", action='store_true', help="Include plain-language action descriptions (use with --list-actions)")
-    ap.add_argument("--lang", default='en', help="Language for --describe (en|es)")
-    ap.add_argument("--format", choices=["json", "text"], default="json", help="Output format (json default; text prints a human summary)")
+    ap = argparse.ArgumentParser(
+        description="Keystone wildcards API (JSON in/out, stdlib-only).",
+        epilog=(
+            "Examples:\n"
+            "  python3 -m wildcards.wc_api --list-actions --describe --lang en\n"
+            "  python3 -m wildcards.wc_api --list-actions --search direct_pay --format text\n"
+            "  python3 -m wildcards.wc_api --action direct_pay_benchmark --input bill.json\n"
+            "  echo '{\"billed_cents\":20000}' | python3 -m wildcards.wc_api --action cash_price_benchmark_gate --input -\n"
+        ),
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+    )
+    ap.add_argument("--action", help="Action name (use --list-actions to discover)")
+    ap.add_argument("--input", help="JSON input file path, or '-' for stdin (default: stdin)")
+    ap.add_argument("--output", help="Output file path, or '-' for stdout (default: stdout)")
+    ap.add_argument("--list-actions", action='store_true', help="List supported actions and exit")
+    ap.add_argument("--describe", action='store_true', help="Include plain-language descriptions (with --list-actions)")
+    ap.add_argument("--search", help="Filter --list-actions by keyword (matches action name/category/label)")
+    ap.add_argument("--lang", default='en', help="Language for descriptions (en|es)")
+    ap.add_argument("--format", choices=["json", "text"], default="json", help="Output format: json (default, machine-stable) or text (human summary)")
     args = ap.parse_args(argv)
     try:
         if args.list_actions:
             actions = sorted(set(SUPPORTED_ACTIONS))
+            lang = args.lang or 'en'
+            if lang not in SUPPORTED_LANGS:
+                err = {
+                    "ok": False,
+                    "action": args.action,
+                    "error": {"type": "ValueError", "message": f"unsupported lang: {lang}; supported: {','.join(SUPPORTED_LANGS)}"},
+                    "supported_langs": list(SUPPORTED_LANGS),
+                }
+                sys.stdout.write(json.dumps(err, sort_keys=True, ensure_ascii=False, indent=2) + "\n")
+                return 2
+            search = (args.search or "").strip().lower()
+            if search:
+                filtered = []
+                for action_name in actions:
+                    meta = ACTION_METADATA.get(action_name, {}).get(lang) or ACTION_METADATA.get(action_name, {}).get('en') or {}
+                    hay = " ".join([action_name, str(meta.get('label','')), str(meta.get('category','')), str(meta.get('summary',''))]).lower()
+                    if search in hay:
+                        filtered.append(action_name)
+                actions = filtered
             result: Dict[str, Any] = {"ok": True, "actions": actions, "action_count": len(actions)}
-            if args.describe:
-                lang = args.lang or 'en'
-                if lang not in SUPPORTED_LANGS:
-                    err = {
-                        "ok": False,
-                        "action": args.action,
-                        "error": {"type": "ValueError", "message": f"unsupported lang: {lang}; supported: {','.join(SUPPORTED_LANGS)}"},
-                        "supported_langs": list(SUPPORTED_LANGS),
-                    }
-                    sys.stdout.write(json.dumps(err, sort_keys=True, ensure_ascii=False, indent=2) + "\n")
-                    return 2
+            if args.search:
+                result["search"] = args.search
+            if args.describe or args.format == "text":
                 descriptions = {}
                 for action_name in actions:
                     meta = ACTION_METADATA.get(action_name, {}).get(lang)
+                    if meta is None:
+                        # fall back to en metadata if present, else fail closed
+                        meta = ACTION_METADATA.get(action_name, {}).get('en')
                     if meta is None:
                         raise ValueError(f"missing action metadata for {action_name} lang={lang}")
                     descriptions[action_name] = meta
                 result["schema_version"] = "1.1"
                 result["lang"] = lang
                 result["descriptions"] = descriptions
+            if args.format == "text":
+                lines = [f"Keystone wildcard actions ({len(actions)})" + (f" [search={args.search}]" if args.search else "") + f" [lang={lang}]"]
+                for action_name in actions:
+                    meta = (result.get("descriptions") or {}).get(action_name, {})
+                    label = meta.get("label") or action_name
+                    cat = meta.get("category") or ""
+                    summary = meta.get("summary") or ""
+                    suffix = f" — {summary}" if summary else ""
+                    prefix = f"[{cat}] " if cat else ""
+                    lines.append(f"- {action_name}: {prefix}{label}{suffix}")
+                sys.stdout.write("\n".join(lines) + "\n")
+                return 0
             text = json.dumps(result, sort_keys=True, ensure_ascii=False, indent=2) + "\n"
             sys.stdout.write(text)
             return 0

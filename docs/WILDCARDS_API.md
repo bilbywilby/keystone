@@ -1,6 +1,32 @@
 # Wildcards API (wc01–wc10 + integrations)
 
-Stable JSON-in/JSON-out facade for Keystone wildcard modules.
+Stable JSON-in/JSON-out facade for Keystone wildcard modules (stdlib-only, deterministic).
+
+## Quickstart (human)
+```sh
+# Discover actions (search + plain-language labels)
+python3 -m wildcards.wc_api --list-actions --search direct_pay --format text
+python3 -m wildcards.wc_api --list-actions --describe --lang es --search gfe --format text
+
+# Run an action (JSON output by default)
+python3 -m wildcards.wc_api --action direct_pay_benchmark --input payload.json
+
+# Human-readable summary
+python3 -m wildcards.wc_api --action cash_price_benchmark_gate --input payload.json --format text
+```
+
+## One-command direct-pay autopilot
+```sh
+# Bill + optional MRF/GFE/benchmark/crosswalk -> dispute packet + counter-offer letter
+python3 scripts/direct_pay_autopilot.py \
+  --bill-json bill.json \
+  --mrf-json hospital_mrf.json \
+  --gfe-json gfe.json \
+  --out-dir out/case1
+
+# Atomic/locked wrapper (writes MANIFEST.sha256, promotes only after verify)
+python3 scripts/run_direct_pay_autopilot.py --bill-json bill.json --out-dir out/case1
+```
 
 ## CLI
 ```sh

@@ -51,7 +51,10 @@ def _as_list(v):
 
 
 def main(argv=None) -> int:
-    ap = argparse.ArgumentParser(description="Direct-pay dispute autopilot (bill + optional MRF/GFE -> packet + letter)")
+    ap = argparse.ArgumentParser(
+        description="Direct-pay dispute autopilot: bill + optional MRF/GFE/benchmark/crosswalk -> dispute packet + counter-offer letter.",
+        epilog="Example: python3 scripts/direct_pay_autopilot.py --bill-json bill.json --mrf-json rates.json --out-dir out/case1",
+    )
     ap.add_argument("--bill-json", required=True, help="Bill JSON (object with billed_lines/lines/items or array)")
     ap.add_argument("--mrf-json", help="Optional local MRF snapshot JSON/CSV")
     ap.add_argument("--mrf-format", default="auto", choices=["auto", "json", "csv"])
@@ -169,7 +172,13 @@ def main(argv=None) -> int:
         "recommended_counter_cents": letter.get("recommended_counter_cents"),
         "mrf_source": mrf_meta,
     }, indent=2, sort_keys=True, ensure_ascii=False) + "\n")
-    print(json.dumps({"ok": True, "out_dir": str(out), "packet_sha256": packet.get("packet_sha256")}, sort_keys=True))
+    print(json.dumps({
+        "ok": True,
+        "out_dir": str(out),
+        "packet_json": str(out / "dispute_packet.json"),
+        "letter_txt": str(out / "counter_offer_letter.txt"),
+        "packet_sha256": packet.get("packet_sha256"),
+    }, sort_keys=True))
     return 0
 
 
