@@ -163,10 +163,17 @@ class New10Wave2Tests(unittest.TestCase):
         g = dispatch('dispute_preflight_gate', {'lines':[{'line_id':'1','billed_cents':15000,'benchmark_cents':10000}],'benchmark_source':'posted','benchmark_date':'2026-01-01','text':'ok','cohort_size':20,'min_k':11})['result']
         self.assertTrue(g['ready_to_compile'])
 
+    def test_itemized_bill_completeness_npi_validation(self):
+        bad = dispatch('itemized_bill_completeness', {'claim_id':'C1','provider_npi':'12345','lines':[{'line_id':'1','code':'99213','billed_cents':100,'units':1,'date_of_service':'2026-01-01'}]})['result']
+        self.assertFalse(bad['ok'])
+        self.assertTrue(any(i['code']=='INVALID_PROVIDER_NPI' for i in bad['issues']))
+        ok = dispatch('direct_pay_audit_pack', {'claim_id':'C1','provider_name':'Clinic','lines':[{'line_id':'1','code':'99213','date_of_service':'2026-01-01','units':1,'billed_cents':15000,'benchmark_cents':10000}],'benchmark_source':'posted','benchmark_date':'2026-01-01','text':'ok','cohort_size':20,'min_k':11,'lang':'en'})['result']
+        self.assertTrue(ok['completeness']['ok'])
+
     def test_more_direct_pay_actions(self):
         r = dispatch('reference_ceiling', {'snapshot_source':'mrf','snapshot_date':'2026-01-01','lines':[{'line_id':'1','code':'99213','billed_cents':15000}],'posted_cash_rates':[{'code':'99213','cents':9000}],'state_median_rates':[{'code':'99213','cents':10000}]})['result']
         self.assertTrue(r['source_verified']); self.assertEqual(r['lines'][0]['lowest_reference_source'],'posted_cash')
-        r = dispatch('itemized_bill_completeness', {'claim_id':'C1','provider_npi':'123','lines':[{'line_id':'1','code':'99213','billed_cents':100,'units':1,'date_of_service':'2026-01-01'}]})['result']
+        r = dispatch('itemized_bill_completeness', {'claim_id':'C1','provider_npi':'1234567890','lines':[{'line_id':'1','code':'99213','billed_cents':100,'units':1,'date_of_service':'2026-01-01'}]})['result']
         self.assertTrue(r['ok'])
         r = dispatch('counter_offer_outcome_simulator', {'billed_cents':50000,'posted_cash_cents':30000,'reference_ceiling_cents':33000})['result']
         self.assertEqual(r['lowest_option']['option'],'posted_cash')

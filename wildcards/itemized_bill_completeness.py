@@ -4,10 +4,20 @@ from typing import Any, Dict, List
 
 REQUIRED = ["line_id","code","billed_cents","units","date_of_service"]
 
+def _valid_npi(npi: str) -> bool:
+    n = str(npi).strip()
+    return len(n) == 10 and n.isdigit()
+
+
 def check_itemized_bill_completeness(*, lines: List[Dict[str,Any]], claim_id:str="", provider_name:str="", provider_npi:str="") -> Dict[str,Any]:
     issues=[]
     if not str(claim_id).strip(): issues.append({"code":"MISSING_CLAIM_ID"})
-    if not str(provider_name).strip() and not str(provider_npi).strip(): issues.append({"code":"MISSING_PROVIDER_ID"})
+    npi_raw = str(provider_npi).strip()
+    name_raw = str(provider_name).strip()
+    if npi_raw and not _valid_npi(npi_raw):
+        issues.append({"code":"INVALID_PROVIDER_NPI","field":"provider_npi"})
+    if not name_raw and not _valid_npi(npi_raw):
+        issues.append({"code":"MISSING_PROVIDER_ID"})
     for i,line in enumerate(lines or []):
         if not isinstance(line,dict): issues.append({"code":"INVALID_LINE","index":i}); continue
         for f in REQUIRED:
