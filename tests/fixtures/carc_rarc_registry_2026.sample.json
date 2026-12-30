@@ -1,0 +1,12 @@
+{
+  "version": "2026-11-01-sample",
+  "disclaimer": "Sample fixture only; verify against current CMS/WPC/X12 code releases before production use.",
+  "codes": [
+    {"kind":"CARC","code":"1","effective_date":"2010-01-01","deactivated_date":null,"nsa_idr_eligible":false,"allowed_groups":["PR","OA"]},
+    {"kind":"CARC","code":"23","effective_date":"2010-01-01","deactivated_date":null,"nsa_idr_eligible":false,"allowed_groups":["OA","CO","PR"]},
+    {"kind":"CARC","code":"45","effective_date":"2010-01-01","deactivated_date":null,"nsa_idr_eligible":true,"allowed_groups":["CO"]},
+    {"kind":"CARC","code":"999","effective_date":"2020-01-01","deactivated_date":"2026-11-01","nsa_idr_eligible":false,"allowed_groups":["CO","OA","PI","PR"]},
+    {"kind":"RARC","code":"N830","effective_date":"2026-11-01","deactivated_date":null,"nsa_idr_eligible":true,"allowed_groups":["CO","OA","PI","PR"]},
+    {"kind":"RARC","code":"MA130","effective_date":"2015-01-01","deactivated_date":null,"nsa_idr_eligible":false,"allowed_groups":["CO","OA","PI","PR"]}
+  ]
+}
