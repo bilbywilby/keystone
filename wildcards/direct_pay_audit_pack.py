@@ -10,9 +10,10 @@ from .itemized_bill_completeness import check_itemized_bill_completeness
 from .facility_fee_anomaly import detect_facility_fee_anomalies
 from .reference_ceiling import compute_reference_ceiling
 from .duplicate_line_detector import detect_duplicate_lines
+from .pa_fap_escalation import build_pa_fap_escalation
 
 
-def build_direct_pay_audit_pack(*, claim_id: str = "", lines: List[Dict[str, Any]], benchmark_source: str = "", benchmark_date: str = "", threshold_pct: int = 10, text: str = "", cohort_size: int = 0, min_k: int = 11, lang: str = "en", posted_rates: List[Dict[str, Any]] | None = None, snapshot_source: str = "", snapshot_date: str = "", provider_name: str = "", provider_npi: str = "", posted_cash_rates: List[Dict[str, Any]] | None = None, state_median_rates: List[Dict[str, Any]] | None = None, medicare_rates: List[Dict[str, Any]] | None = None) -> Dict[str, Any]:
+def build_direct_pay_audit_pack(*, claim_id: str = "", lines: List[Dict[str, Any]], benchmark_source: str = "", benchmark_date: str = "", threshold_pct: int = 10, text: str = "", cohort_size: int = 0, min_k: int = 11, lang: str = "en", posted_rates: List[Dict[str, Any]] | None = None, snapshot_source: str = "", snapshot_date: str = "", provider_name: str = "", provider_npi: str = "", posted_cash_rates: List[Dict[str, Any]] | None = None, state_median_rates: List[Dict[str, Any]] | None = None, medicare_rates: List[Dict[str, Any]] | None = None, household_size: int | None = None, annual_income_cents: int | None = None, anchor_rate_cents: int | None = None, free_care_max_fpl_pct: Any = 200, discount_max_fpl_pct: Any = 400, hardship_balance_to_income_pct: Any = 10, medicaid_screen_completed: bool = False, has_coverage_or_network_issue: bool = False, act_252_disclosure_violation: bool = False, gfe_variance_over_400_cents: bool = False, fap_noncompliance_or_improper_eca: bool = False, payer_eob_conflict: bool = False, hospital_responded: bool = True, days_since_initial_dispute: int = 0, response_sla_days: int = 30) -> Dict[str, Any]:
     completeness = check_itemized_bill_completeness(lines=lines, claim_id=claim_id, provider_name=provider_name, provider_npi=provider_npi)
     bench = benchmark_bill_lines(lines, threshold_pct=threshold_pct, benchmark_source=benchmark_source, benchmark_date=benchmark_date)
     coding = check_coding_overlays(lines)
@@ -38,4 +39,25 @@ def build_direct_pay_audit_pack(*, claim_id: str = "", lines: List[Dict[str, Any
         out["cash_rate_snapshot_diff"] = snapshot
     if ref_ceiling is not None:
         out["reference_ceiling"] = ref_ceiling
+    if household_size is not None and annual_income_cents is not None:
+        billed_total = int(bench.get("total_billed_cents") or 0)
+        anchor = anchor_rate_cents if anchor_rate_cents is not None else int(bench.get("total_target_cents") or 0)
+        out["pa_fap_escalation"] = build_pa_fap_escalation(
+            household_size=household_size,
+            annual_income_cents=annual_income_cents,
+            billed_cents=billed_total,
+            anchor_rate_cents=anchor,
+            free_care_max_fpl_pct=free_care_max_fpl_pct,
+            discount_max_fpl_pct=discount_max_fpl_pct,
+            hardship_balance_to_income_pct=hardship_balance_to_income_pct,
+            medicaid_screen_completed=medicaid_screen_completed,
+            has_coverage_or_network_issue=has_coverage_or_network_issue,
+            act_252_disclosure_violation=act_252_disclosure_violation,
+            gfe_variance_over_400_cents=gfe_variance_over_400_cents,
+            fap_noncompliance_or_improper_eca=fap_noncompliance_or_improper_eca,
+            payer_eob_conflict=payer_eob_conflict,
+            hospital_responded=hospital_responded,
+            days_since_initial_dispute=days_since_initial_dispute,
+            response_sla_days=response_sla_days,
+        )
     return out
