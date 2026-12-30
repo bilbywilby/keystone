@@ -24,6 +24,9 @@ python3 scripts/direct_pay_autopilot.py \
   --gfe-json gfe.json \
   --out-dir out/case1
 
+# Stdin also supported for JSON inputs (use '-' instead of a file path)
+cat bill.json | python3 scripts/direct_pay_autopilot.py --bill-json - --out-dir out/case1
+
 # Atomic/locked wrapper (writes MANIFEST.sha256, promotes only after verify)
 python3 scripts/run_direct_pay_autopilot.py --bill-json bill.json --out-dir out/case1
 ```
