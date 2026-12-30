@@ -10,6 +10,7 @@ from .self_pay_dispute_engine import build_self_pay_dispute
 from .junk_fee_detector import detect_junk_fees
 from .split_bill_reconciler import reconcile_split_bills
 from .escalation_playbook import route_escalation
+from .coverage_charity_router import route_coverage_charity
 
 
 def _sha(obj: Any) -> str:
@@ -36,6 +37,10 @@ def autobuild_dispute_packet(
     mrf_p10_cents: int | str | None = None,
     mrf_p50_cents: int | str | None = None,
     cash_cents: int | str | None = None,
+    section_501r: Dict[str, Any] | None = None,
+    fap_profile: Dict[str, Any] | None = None,
+    ncci_unbundled: bool = False,
+    provider_unresponsive: bool = False,
 ) -> Dict[str, Any]:
     billed_lines = list(billed_lines or [])
     gate = evaluate_itemized_bill_gate_v2(lines=billed_lines)
@@ -61,14 +66,16 @@ def autobuild_dispute_packet(
         mrf_p50_cents=mrf_p50_cents,
         cash_cents=cash_cents,
     )
+    charity = route_coverage_charity(section_501r=section_501r, fap_profile=fap_profile) if (section_501r is not None or fap_profile is not None) else None
+    section_501r_hold = bool(charity and charity.get("route") == "501R_FAP_HOLD")
     escalation = route_escalation(
         itemized_bill_ready=(gate.get("status") == "READY_FOR_DISPUTE_REVIEW"),
         over_benchmark=bool((dispute.get("variance") or {}).get("totals", {}).get("over_band")) or bool(junk.get("flagged_count")),
         ppdr_eligible=bool(((dispute.get("gfe_ppdr_eligibility") or {}).get("ppdr_eligible")) or ((dispute.get("gfe_drift") or {}).get("ppdr_eligible"))),
-        section_501r_hold=False,
-        ncci_unbundled=False,
+        section_501r_hold=section_501r_hold,
+        ncci_unbundled=bool(ncci_unbundled),
         junk_fees=bool(junk.get("flagged_count")),
-        provider_unresponsive=False,
+        provider_unresponsive=bool(provider_unresponsive),
     )
     packet = {
         "engine": "dispute_packet_autobuilder",
@@ -77,11 +84,14 @@ def autobuild_dispute_packet(
         "junk_fees": junk,
         "split_bill": split,
         "dispute": dispute,
+        "charity_route": charity,
         "escalation": escalation,
     }
     packet["packet_sha256"] = _sha(packet)
     next_steps = []
     next_steps.extend(gate.get("next_steps") or [])
+    if charity:
+        next_steps.extend(charity.get("next_steps") or [])
     if gate.get("status") == "READY_FOR_DISPUTE_REVIEW":
         next_steps.extend(dispute.get("next_steps") or [])
         next_steps.extend(junk.get("next_steps") or [])
