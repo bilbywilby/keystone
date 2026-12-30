@@ -388,4 +388,8 @@ ACTION_METADATA: Dict[str, Dict[str, Dict[str, Any]]] = {
         "en": {"label":"Self-Pay Dispute Composer","summary":"Composes MRF variance, GFE/PPDR drift, and cash-settlement ladder into one deterministic dispute packet result.","talkback":"Self pay dispute composer. Combines variance, GFE drift, and settlement ladder. Informational.","category":"validation","statute_refs":["45 C.F.R. Part 180","45 C.F.R. § 149.610"],"requires_cents":True,"unverified_term_policy":"flag_as_unverified"},
         "es": {"label":"Compositor de disputa de autopago","summary":"Compone variación MRF, deriva GFE/PPDR y escalera de liquidación en un resultado determinista.","talkback":"Compositor de disputa de autopago. Combina variación, deriva GFE y escalera de liquidación. Informativo.","category":"validation","statute_refs":["45 C.F.R. Part 180","45 C.F.R. § 149.610"],"requires_cents":True,"unverified_term_policy":"flag_as_unverified"},
     },
+    "mrf_provenance_guard": {
+        "en": {"label":"MRF Provenance Guard","summary":"Quarantines stale/zeroed/unit-mismatched/missing-hash MRF rows before citing prices in disputes.","talkback":"MRF provenance guard. Quarantines bad price rows before dispute use. Informational.","category":"security","statute_refs":["45 C.F.R. Part 180"],"requires_cents":False,"unverified_term_policy":"flag_as_unverified"},
+        "es": {"label":"Guardia de procedencia MRF","summary":"Pone en cuarentena filas MRF obsoletas/cero/incompatibles o sin hash antes de citarlas en disputas.","talkback":"Guardia de procedencia MRF. Pone en cuarentena filas de precios inválidas. Informativo.","category":"security","statute_refs":["45 C.F.R. Part 180"],"requires_cents":False,"unverified_term_policy":"flag_as_unverified"},
+    },
 }
