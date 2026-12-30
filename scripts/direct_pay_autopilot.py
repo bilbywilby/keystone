@@ -69,6 +69,7 @@ def main(argv=None) -> int:
     ap.add_argument("--billed-cents", type=int, default=None)
     ap.add_argument("--as-of", default=None)
     ap.add_argument("--out-dir", required=True)
+    ap.add_argument("--summary-format", choices=["json","text"], default="json", help="Stdout summary format (default: json)")
     args = ap.parse_args(argv)
 
     bill = _load_json(Path(args.bill_json))
@@ -174,7 +175,7 @@ def main(argv=None) -> int:
         "recommended_counter_cents": letter.get("recommended_counter_cents"),
         "mrf_source": mrf_meta,
     }, indent=2, sort_keys=True, ensure_ascii=False) + "\n")
-    print(json.dumps({
+    payload = {
         "ok": True,
         "out_dir": str(out),
         "packet_json": str(out / "dispute_packet.json"),
@@ -182,7 +183,32 @@ def main(argv=None) -> int:
         "letter_es_txt": str(out / "settlement_letter_es.txt"),
         "summary_json": str(out / "summary.json"),
         "packet_sha256": packet.get("packet_sha256"),
-    }, sort_keys=True))
+    }
+    if args.summary_format == "text":
+        lines = [
+            f"ok: true",
+            f"case_id: {args.case_id}",
+            f"out_dir: {out}",
+            f"packet_sha256: {packet.get('packet_sha256')}",
+            f"packet_json: {out / 'dispute_packet.json'}",
+            f"letter_en_txt: {out / 'settlement_letter_en.txt'}",
+            f"letter_es_txt: {out / 'settlement_letter_es.txt'}",
+            f"summary_json: {out / 'summary.json'}",
+        ]
+        gate = packet.get("benchmark_gate") or {}
+        if gate.get("gate_status") or gate.get("status"):
+            lines.append(f"benchmark_gate: {gate.get('gate_status') or gate.get('status')}")
+        route = packet.get("statute_route") or {}
+        if route.get("includes"):
+            lines.append("statutes: " + ", ".join(i.get("id","") for i in route.get("includes", []) if isinstance(i, dict)))
+        ns = packet.get("next_steps") or []
+        if ns:
+            lines.append("next_steps:")
+            for step in ns[:8]:
+                lines.append(f"- {step}")
+        print("\n".join(lines))
+    else:
+        print(json.dumps(payload, sort_keys=True))
     return 0
 
 

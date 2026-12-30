@@ -143,6 +143,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--as-of", default=None)
     ap.add_argument("--out-dir", required=True)
     ap.add_argument("--lock-file", default=None)
+    ap.add_argument("--summary-format", choices=["json","text"], default="json", help="Stdout summary format forwarded to autopilot")
     args = ap.parse_args(argv)
 
     os.umask(0o077)
@@ -189,6 +190,8 @@ def main(argv: list[str] | None = None) -> int:
                 cmd += ["--billed-cents", str(args.billed_cents)]
             if args.as_of:
                 cmd += ["--as-of", args.as_of]
+            if args.summary_format:
+                cmd += ["--summary-format", args.summary_format]
             proc = subprocess.run(cmd, capture_output=True, text=True)
             if proc.returncode != 0:
                 sys.stderr.write(proc.stderr)
@@ -198,7 +201,10 @@ def main(argv: list[str] | None = None) -> int:
             _verify_manifest(stage)
             _promote(stage, out_dir)
 
-    print(json.dumps({"ok": True, "out_dir": str(out_dir), "manifest": str(out_dir / "MANIFEST.sha256")}, sort_keys=True))
+    if args.summary_format == "text":
+        print(f"ok: true\nout_dir: {out_dir}\nmanifest: {out_dir / 'MANIFEST.sha256'}")
+    else:
+        print(json.dumps({"ok": True, "out_dir": str(out_dir), "manifest": str(out_dir / "MANIFEST.sha256")}, sort_keys=True))
     return 0
 
 
