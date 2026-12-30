@@ -284,4 +284,32 @@ ACTION_METADATA: Dict[str, Dict[str, Dict[str, Any]]] = {
         "en": {"label":"Cash Rate Snapshot Diff","summary":"Compares billed lines to a posted-cash snapshot and flags over-threshold lines (informational).","talkback":"Cash Rate Snapshot Diff. Compares billed lines to a posted cash snapshot and flags over-threshold lines. Informational.","category":"math","statute_refs":[],"requires_cents":True,"unverified_term_policy":"flag_as_unverified"},
         "es": {"label":"Diferencia de tarifas en efectivo","summary":"Compara líneas facturadas con una captura de precios en efectivo publicados y marca líneas sobre el umbral (informativo).","talkback":"Diferencia de tarifas en efectivo. Compara líneas facturadas con precios en efectivo publicados y marca sobre el umbral. Informativo.","category":"math","statute_refs":[],"requires_cents":True,"unverified_term_policy":"flag_as_unverified"},
     },
+    "reference_ceiling": {
+        "en": {"label":"Reference Ceiling","summary":"Computes lowest defensible ceiling from posted-cash/state-median/Medicare references (informational).","talkback":"Reference Ceiling. Computes lowest defensible ceiling from reference packs. Informational.","category":"math","statute_refs":[],"requires_cents":True,"unverified_term_policy":"flag_as_unverified"},
+        "es": {"label":"Techo de referencia","summary":"Calcula el techo de referencia más bajo con precios publicados/mediana/Medicare (informativo).","talkback":"Techo de referencia. Calcula el techo de referencia más bajo. Informativo.","category":"math","statute_refs":[],"requires_cents":True,"unverified_term_policy":"flag_as_unverified"},
+    },
+    "itemized_bill_completeness": {
+        "en": {"label":"Itemized Bill Completeness","summary":"Fail-closed check for missing itemized-bill fields before dispute (informational).","talkback":"Itemized Bill Completeness. Fail-closed check for missing itemized bill fields. Informational.","category":"validation","statute_refs":[],"requires_cents":False,"unverified_term_policy":"flag_as_unverified"},
+        "es": {"label":"Completitud de factura detallada","summary":"Revisión fail-closed de campos faltantes en factura detallada antes de disputar (informativo).","talkback":"Completitud de factura detallada. Revisión fail-closed de campos faltantes. Informativo.","category":"validation","statute_refs":[],"requires_cents":False,"unverified_term_policy":"flag_as_unverified"},
+    },
+    "counter_offer_outcome_simulator": {
+        "en": {"label":"Counter-Offer Outcome Simulator","summary":"Deterministic worksheet of pay/offer options and savings in cents (informational).","talkback":"Counter-Offer Outcome Simulator. Deterministic worksheet of pay options and savings in cents. Informational.","category":"math","statute_refs":[],"requires_cents":True,"unverified_term_policy":"not_applicable"},
+        "es": {"label":"Simulador de contraofertas","summary":"Hoja determinista de opciones de pago y ahorro en centavos (informativo).","talkback":"Simulador de contraofertas. Hoja determinista de opciones de pago y ahorro en centavos. Informativo.","category":"math","statute_refs":[],"requires_cents":True,"unverified_term_policy":"not_applicable"},
+    },
+    "fap_eligibility_preflight": {
+        "en": {"label":"FAP Eligibility Preflight","summary":"Evidence-only financial assistance/charity-care preflight checklist (informational).","talkback":"FAP Eligibility Preflight. Evidence-only financial assistance preflight checklist. Informational.","category":"validation","statute_refs":["IRC 501(r)"],"requires_cents":False,"unverified_term_policy":"flag_as_unverified"},
+        "es": {"label":"Prevalidación de asistencia financiera","summary":"Lista de verificación de asistencia financiera/charity care basada en evidencia (informativo).","talkback":"Prevalidación de asistencia financiera. Lista basada en evidencia. Informativo.","category":"validation","statute_refs":["IRC 501(r)"],"requires_cents":False,"unverified_term_policy":"flag_as_unverified"},
+    },
+    "facility_fee_anomaly": {
+        "en": {"label":"Facility Fee Anomaly","summary":"Flags duplicate/misc/facility-fee charge anomalies for review (informational).","talkback":"Facility Fee Anomaly. Flags duplicate, misc, and facility fee anomalies for review. Informational.","category":"validation","statute_refs":[],"requires_cents":False,"unverified_term_policy":"flag_as_unverified"},
+        "es": {"label":"Anomalía de cargo de instalación","summary":"Marca anomalías de cargos duplicados/misceláneos/de instalación para revisión (informativo).","talkback":"Anomalía de cargo de instalación. Marca anomalías para revisión. Informativo.","category":"validation","statute_refs":[],"requires_cents":False,"unverified_term_policy":"flag_as_unverified"},
+    },
+    "dispute_timeline_packet": {
+        "en": {"label":"Dispute Timeline Packet","summary":"Builds a neutral dispute timeline from ledger events (informational).","talkback":"Dispute Timeline Packet. Builds a neutral dispute timeline from ledger events. Informational.","category":"audit","statute_refs":[],"requires_cents":False,"unverified_term_policy":"not_applicable"},
+        "es": {"label":"Cronología de disputa","summary":"Crea una cronología neutral de disputa a partir de eventos del ledger (informativo).","talkback":"Cronología de disputa. Crea una cronología neutral de disputa. Informativo.","category":"audit","statute_refs":[],"requires_cents":False,"unverified_term_policy":"not_applicable"},
+    },
+    "advocate_handoff_summary": {
+        "en": {"label":"Advocate Handoff Summary","summary":"Privacy-safe handoff summary (no raw PII) with totals, citations, hashes, and next steps.","talkback":"Advocate Handoff Summary. Privacy-safe handoff summary with totals, citations, hashes, and next steps.","category":"validation","statute_refs":["HIPAA Privacy Rule"],"requires_cents":True,"unverified_term_policy":"flag_as_unverified"},
+        "es": {"label":"Resumen para defensor","summary":"Resumen seguro para entrega (sin PII cruda) con totales, citas, hashes y próximos pasos.","talkback":"Resumen para defensor. Resumen seguro para entrega sin PII cruda. Informativo.","category":"validation","statute_refs":["HIPAA Privacy Rule"],"requires_cents":True,"unverified_term_policy":"flag_as_unverified"},
+    },
 }

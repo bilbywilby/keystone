@@ -78,6 +78,13 @@ make wc-api ACTION=wc10_replay
 | `dispute_preflight_gate` | Fail-closed preflight combining benchmark provenance + disclosure checks before compile. |
 | `direct_pay_audit_pack` | One-call direct-pay audit: benchmark + coding sanity + preflight + next steps (informational). |
 | `cash_rate_snapshot_diff` | Compare billed lines to a posted-cash snapshot (hash/provenance, over-threshold flags). |
+| `reference_ceiling` | Lowest defensible ceiling from posted-cash/state-median/Medicare reference packs (informational). |
+| `itemized_bill_completeness` | Fail-closed missing-field check before dispute compile. |
+| `counter_offer_outcome_simulator` | Deterministic pay/offer worksheet in cents (informational). |
+| `fap_eligibility_preflight` | Evidence-only financial assistance/charity-care checklist (informational). |
+| `facility_fee_anomaly` | Flags duplicate/misc/facility-fee anomalies for review. |
+| `dispute_timeline_packet` | Neutral timeline from ledger/dispute events. |
+| `advocate_handoff_summary` | Privacy-safe handoff summary (no raw PII). |
 
 ## Bridge actions (existing Keystone modules)
 `bridge_pii_redact`, `bridge_sol_clock`, `bridge_timeline`, `bridge_cost_variance`, `bridge_deadline_copilot`, `bridge_evidence_integrity`, `bridge_evidence_chain`.

@@ -163,6 +163,22 @@ class New10Wave2Tests(unittest.TestCase):
         g = dispatch('dispute_preflight_gate', {'lines':[{'line_id':'1','billed_cents':15000,'benchmark_cents':10000}],'benchmark_source':'posted','benchmark_date':'2026-01-01','text':'ok','cohort_size':20,'min_k':11})['result']
         self.assertTrue(g['ready_to_compile'])
 
+    def test_more_direct_pay_actions(self):
+        r = dispatch('reference_ceiling', {'snapshot_source':'mrf','snapshot_date':'2026-01-01','lines':[{'line_id':'1','code':'99213','billed_cents':15000}],'posted_cash_rates':[{'code':'99213','cents':9000}],'state_median_rates':[{'code':'99213','cents':10000}]})['result']
+        self.assertTrue(r['source_verified']); self.assertEqual(r['lines'][0]['lowest_reference_source'],'posted_cash')
+        r = dispatch('itemized_bill_completeness', {'claim_id':'C1','provider_npi':'123','lines':[{'line_id':'1','code':'99213','billed_cents':100,'units':1,'date_of_service':'2026-01-01'}]})['result']
+        self.assertTrue(r['ok'])
+        r = dispatch('counter_offer_outcome_simulator', {'billed_cents':50000,'posted_cash_cents':30000,'reference_ceiling_cents':33000})['result']
+        self.assertEqual(r['lowest_option']['option'],'posted_cash')
+        r = dispatch('fap_eligibility_preflight', {'is_nonprofit':True,'fap_policy_seen':False})['result']
+        self.assertFalse(r['ok'])
+        r = dispatch('facility_fee_anomaly', {'lines':[{'line_id':'1','code':'99213','date_of_service':'2026-01-01','billed_cents':100,'description':'facility fee'}]})['result']
+        self.assertTrue(any(i['code']=='FACILITY_FEE_REVIEW' for i in r['issues']))
+        r = dispatch('dispute_timeline_packet', {'case_id':'C1','events':[{'ts_utc':'2026-01-01T00:00:00Z','event_type':'DISPUTE_SENT','dispute_hold_until':'2026-02-01'}]})['result']
+        self.assertTrue(r['has_hold'])
+        r = dispatch('advocate_handoff_summary', {'case_id':'C1','flagged_lines':[{'line_id':'1'}],'total_billed_cents':50000,'total_target_cents':30000,'citation_ids':['CIT-1'],'evidence_hashes':['abc'],'next_steps':['verify']})['result']
+        self.assertFalse(r['contains_raw_pii'])
+
     def test_cash_rate_snapshot_diff(self):
         r = dispatch('cash_rate_snapshot_diff', {'snapshot_source':'hospital_mrf','snapshot_date':'2026-01-01','threshold_pct':10,'lines':[{'line_id':'1','code':'99213','billed_cents':15000}],'posted_rates':[{'code':'99213','posted_cash_cents':10000}]})['result']
         self.assertTrue(r['ok']); self.assertEqual(r['flagged_count'],1); self.assertIn('snapshot_sha256', r)
