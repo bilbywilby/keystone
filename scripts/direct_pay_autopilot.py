@@ -79,7 +79,7 @@ def main(argv=None) -> int:
         bill_obj = {}
     elif isinstance(bill, dict):
         bill_obj = bill
-        billed_lines = _as_list(bill.get("billed_lines") or bill.get("lines") or bill.get("items") or bill.get("claim_lines"))
+        billed_lines = _as_list(bill.get("billed_lines") or bill.get("lines") or bill.get("line_items") or bill.get("items") or bill.get("claim_lines") or bill.get("charges") or bill.get("services"))
     else:
         raise ValueError("bill-json must be a JSON object or array")
 
@@ -179,7 +179,7 @@ def main(argv=None) -> int:
 
     letter = plan_settlement_offer(
         account_ref=args.account_ref or args.case_id,
-        provider_or_collector=args.provider or str(bill_obj.get("provider") or "Provider"),
+        provider_or_collector=args.provider or str((bill_obj.get("provider") or bill_obj.get("provider_name") or bill_obj.get("facility") or bill_obj.get("facility_name") or bill_obj.get("hospital") or "Provider") if isinstance(bill_obj, dict) else "Provider"),
         billed_cents=resolved_billed_cents if resolved_billed_cents is not None else 0,
         cash_cents=bill_obj.get("cash_cents") if isinstance(bill_obj, dict) else None,
         medicare_cents=bill_obj.get("medicare_cents") if isinstance(bill_obj, dict) else None,
