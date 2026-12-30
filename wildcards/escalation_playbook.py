@@ -13,7 +13,20 @@ def route_escalation(
     ncci_unbundled: bool = False,
     junk_fees: bool = False,
     provider_unresponsive: bool = False,
+    packet: Dict[str, Any] | None = None,
 ) -> Dict[str, Any]:
+    # convenience: derive signals from an autobuilder/packet result
+    if isinstance(packet, dict):
+        gate = packet.get("itemized_bill_gate") or {}
+        dispute = packet.get("dispute") or {}
+        junk = packet.get("junk_fees") or {}
+        variance = (dispute.get("variance") or {}).get("totals") or {}
+        ppdr = dispute.get("gfe_ppdr_eligibility") or {}
+        gfe = dispute.get("gfe_drift") or {}
+        itemized_bill_ready = itemized_bill_ready or (gate.get("status") == "READY_FOR_DISPUTE_REVIEW")
+        over_benchmark = over_benchmark or bool(variance.get("over_band")) or bool(junk.get("flagged_count"))
+        ppdr_eligible = ppdr_eligible or bool(ppdr.get("ppdr_eligible")) or bool(gfe.get("ppdr_eligible"))
+        junk_fees = junk_fees or bool(junk.get("flagged_count"))
     actions: List[Dict[str, Any]] = []
     if not itemized_bill_ready:
         actions.append({"action": "REQUEST_ITEMIZED_BILL", "priority": 1, "evidence": ["bill", "DOS", "CPT/HCPCS", "units", "NPI"]})

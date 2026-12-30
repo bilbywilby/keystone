@@ -74,6 +74,16 @@ make wc-api ACTION=wc10_replay
 | `section_501r_gate` | IRC 501(r) gate: 240-day post-discharge window, FAP-pending/ECA hold, AGB-excess flag. `hospital_tax_exempt_501c3`, dates, `eca_actions_taken`. |
 | `provenance_poison_pill` | Provenance SHA-256 (hmac.compare_digest) + prompt/markup poison-pill quarantine. `records[]`. |
 | `bilingual_counter_offer` | Deterministic EN/ES counter-offer + optional 15 U.S.C. §1692g / Reg F validation demand. `account_ref`, `provider_or_collector`, amounts. |
+| `mrf_snapshot_indexer` | Index local MRF rows (provenance-guarded) by NPI+code+setting; returns accepted rows + quarantine. `rows[]`, `as_of`. |
+| `state_rate_benchmark` | Flag billed lines over local state/area benchmark band (default 110%). `billed_lines[]`, `benchmark_rows[]`, `band_pct`. |
+| `itemized_bill_gate_v2` | Fail-closed itemized-bill preflight (code/amount/DOS/NPI/units). `lines[]`. |
+| `junk_fee_detector` | Heuristic junk/facility/supply/unclassified fee flags. `lines[]`. |
+| `gfe_ppdr_autopack` | GFE drift + PPDR eligibility evidence pack. `gfe_lines/actual_lines/gfe_items/claim_lines` + dates. |
+| `settlement_offer_planner` | Cash ladder + bilingual counter-offer letter. account/provider + billed/anchor cents. |
+| `coverage_charity_router` | Route to 501(r) FAP hold/screening vs self-pay negotiation. `section_501r`, `fap_profile`. |
+| `dispute_packet_autobuilder` | One-shot packet: itemized gate + junk + split-bill + self-pay dispute + escalation + SHA-256. case/lines/refs/gfe/mrf inputs. |
+| `dispute_timeline_ledger` | Hash-chained local dispute event ledger. `case_id`, `events[]`, `prev_hash`. |
+| `escalation_playbook` | Deterministic next-action router with evidence checklist. boolean signals (over_benchmark/ppdr_eligible/etc.). |
 | `reading_mode` | Accessibility-friendly short-line reading format. |
 | `proof_bundle` | Verification bundle (manifest + contract snapshot) with attestation hash. |
 | `contradiction_detector` | Finds claim/EOB mismatches (codes/dates/amounts) and math that does not add up. |
