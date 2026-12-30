@@ -14,6 +14,8 @@ def build_dispute_timeline_ledger(*, case_id: str, events: List[Dict[str, Any]],
     chain = []
     prev = str(prev_hash)
     for i, ev in enumerate(events or []):
+        if not isinstance(ev, dict):
+            raise ValueError(f"events[{i}] must be an object")
         item = {
             "index": i,
             "case_id": str(case_id),

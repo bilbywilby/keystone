@@ -32,6 +32,9 @@ def evaluate_mrf_rows(
     quarantined: List[Dict[str, Any]] = []
     for i, row in enumerate(rows):
         reasons: List[str] = []
+        if not isinstance(row, dict):
+            quarantined.append({"index": i, "npi": "", "code": "", "reasons": ["MALFORMED_ROW_NOT_OBJECT"]})
+            continue
         code = str(row.get("code") or row.get("cpt") or row.get("hcpcs") or "").strip().upper()
         npi = str(row.get("npi") or row.get("type2_npi") or "").strip()
         if not code:
