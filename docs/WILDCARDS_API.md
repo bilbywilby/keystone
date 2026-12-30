@@ -84,6 +84,9 @@ make wc-api ACTION=wc10_replay
 | `dispute_packet_autobuilder` | One-shot packet: itemized gate + junk + split-bill + self-pay dispute + escalation + SHA-256. case/lines/refs/gfe/mrf inputs. |
 | `dispute_timeline_ledger` | Hash-chained local dispute event ledger. `case_id`, `events[]`, `prev_hash`. |
 | `escalation_playbook` | Deterministic next-action router with evidence checklist. boolean signals (over_benchmark/ppdr_eligible/etc.). |
+| `mrf_snapshot_index_file` | Load local MRF JSON/CSV file (fail-closed), hash provenance, quarantine bad rows, and index accepted rows. `path`, `format`, `as_of`. |
+| `installment_plan_matrix` | Deterministic 0%-interest installment schedules (integer cents, remainder-safe). `balance_cents`, `months_options`, `min_monthly_cents`. |
+| `collector_freeze_guard` | Collections/dunning handoff guard; emits written validation/dispute/hold next steps. `account_status`, `collector_contacted`, flags. |
 | `reading_mode` | Accessibility-friendly short-line reading format. |
 | `proof_bundle` | Verification bundle (manifest + contract snapshot) with attestation hash. |
 | `contradiction_detector` | Finds claim/EOB mismatches (codes/dates/amounts) and math that does not add up. |
