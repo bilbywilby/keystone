@@ -9,6 +9,7 @@ from .itemized_bill_gate_v2 import evaluate_itemized_bill_gate_v2
 from .self_pay_dispute_engine import build_self_pay_dispute
 from .junk_fee_detector import detect_junk_fees
 from .split_bill_reconciler import reconcile_split_bills
+from .escalation_playbook import route_escalation
 
 
 def _sha(obj: Any) -> str:
@@ -29,6 +30,12 @@ def autobuild_dispute_packet(
     invoices: List[Dict[str, Any]] | None = None,
     as_of: str | None = None,
     bill_date: str | None = None,
+    billed_cents: int | str | None = None,
+    medicare_cents: int | str | None = None,
+    fmv_cents: int | str | None = None,
+    mrf_p10_cents: int | str | None = None,
+    mrf_p50_cents: int | str | None = None,
+    cash_cents: int | str | None = None,
 ) -> Dict[str, Any]:
     billed_lines = list(billed_lines or [])
     gate = evaluate_itemized_bill_gate_v2(lines=billed_lines)
@@ -47,6 +54,21 @@ def autobuild_dispute_packet(
         bill_date=bill_date,
         initial_bill_date=bill_date,
         evaluation_date=as_of,
+        billed_cents=billed_cents,
+        medicare_cents=medicare_cents,
+        fmv_cents=fmv_cents,
+        mrf_p10_cents=mrf_p10_cents,
+        mrf_p50_cents=mrf_p50_cents,
+        cash_cents=cash_cents,
+    )
+    escalation = route_escalation(
+        itemized_bill_ready=(gate.get("status") == "READY_FOR_DISPUTE_REVIEW"),
+        over_benchmark=bool((dispute.get("variance") or {}).get("totals", {}).get("over_band")) or bool(junk.get("flagged_count")),
+        ppdr_eligible=bool(((dispute.get("gfe_ppdr_eligibility") or {}).get("ppdr_eligible")) or ((dispute.get("gfe_drift") or {}).get("ppdr_eligible"))),
+        section_501r_hold=False,
+        ncci_unbundled=False,
+        junk_fees=bool(junk.get("flagged_count")),
+        provider_unresponsive=False,
     )
     packet = {
         "engine": "dispute_packet_autobuilder",
@@ -55,6 +77,7 @@ def autobuild_dispute_packet(
         "junk_fees": junk,
         "split_bill": split,
         "dispute": dispute,
+        "escalation": escalation,
     }
     packet["packet_sha256"] = _sha(packet)
     next_steps = []
@@ -63,6 +86,7 @@ def autobuild_dispute_packet(
         next_steps.extend(dispute.get("next_steps") or [])
         next_steps.extend(junk.get("next_steps") or [])
         if split: next_steps.extend(split.get("next_steps") or [])
+    next_steps.extend(escalation.get("next_steps") or [])
     # dedupe
     seen=set(); deduped=[]
     for s in next_steps:

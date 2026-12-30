@@ -19,8 +19,10 @@ def route_coverage_charity(
     if gate and gate.get("gate_status") in {"HOLD_ECA_AND_DEMAND_FAP", "REVIEW_REQUIRED"}:
         route = "501R_FAP_HOLD"
         next_steps.extend(gate.get("next_steps") or [])
-    if fap and fap.get("flags"):
+    if fap and (fap.get("issues") or fap.get("next_steps")) and not fap.get("ok", False):
         route = "FAP_SCREENING" if route == "SELF_PAY_NEGOTIATION" else route
+        next_steps.extend(fap.get("next_steps") or [])
+    if fap and fap.get("next_steps"):
         next_steps.extend(fap.get("next_steps") or [])
     if not next_steps:
         next_steps.append("Proceed with itemized-bill/MRF/GFE dispute review and prompt-pay or settlement negotiation.")
