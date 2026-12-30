@@ -58,6 +58,21 @@ make wc-api ACTION=wc10_replay
 | `table_span_normalizer` | Normalize HTML tables with rowspan/colspan into rectangular grids. |
 | `appeal_packet_compiler` | Deterministic appeal packet compiler with exhibit hash checks. |
 | `release_bundle_gate` | Verify manifest digests for release/evidence bundle. |
+
+## Self-pay / MRF / GFE / dispute actions (deterministic, stdlib-only)
+| Action | Purpose / key payload |
+|---|---|
+| `mrf_variance_engine` | Compare billed lines vs MRF/reference rows; flags over-band variance (cents). `billed_lines[]`, `reference_rows[]`, optional band. |
+| `gfe_drift_engine` | GFE-vs-actual drift + PPDR threshold/120-day window signal. `gfe_lines[]`, `actual_lines[]`, `gfe_date/bill_date/as_of`. |
+| `cash_settlement_ladder` | Deterministic counter-offer ladder (Medicare/FMV/MRF/cash anchors). `billed_cents`, anchor cents, `prompt_pay_discount_pct`. |
+| `self_pay_dispute_engine` | Composer: MRF variance + GFE drift + cash ladder (+ optional MRF/provenance ingestion guards, + optional GFE PPDR eligibility). `billed_lines/reference_rows/mrf_rows/provenance_records/gfe_lines/actual_lines/claim_lines/gfe_items/...` |
+| `mrf_provenance_guard` | Quarantine stale/zeroed/unit-mismatched/missing-hash MRF rows before citation. `rows[]`, `as_of`, `max_age_days`. |
+| `gfe_ppdr_eligibility` | Per-provider 45 CFR 149.620 PPDR eligibility (>= $400/40000¢ threshold + 120-day filing window; no cross-provider pooling). `claim_lines[]`, `gfe_items[]`, `initial_bill_date/evaluation_date`. |
+| `split_bill_reconciler` | Reconcile ancillary/ghost-provider split bills against convening-facility GFE; flags unquoted charges. `gfe_lines[]`, `invoices[]`. |
+| `ncci_unbundling_engine` | Direct-bill NCCI PTP col1/col2 audit (indicator 0/1/9), 59/XE/XP/XS/XU modifier check, disputed cents. `lines[]`, `ptp_pairs[]`. |
+| `section_501r_gate` | IRC 501(r) gate: 240-day post-discharge window, FAP-pending/ECA hold, AGB-excess flag. `hospital_tax_exempt_501c3`, dates, `eca_actions_taken`. |
+| `provenance_poison_pill` | Provenance SHA-256 (hmac.compare_digest) + prompt/markup poison-pill quarantine. `records[]`. |
+| `bilingual_counter_offer` | Deterministic EN/ES counter-offer + optional 15 U.S.C. §1692g / Reg F validation demand. `account_ref`, `provider_or_collector`, amounts. |
 | `reading_mode` | Accessibility-friendly short-line reading format. |
 | `proof_bundle` | Verification bundle (manifest + contract snapshot) with attestation hash. |
 | `contradiction_detector` | Finds claim/EOB mismatches (codes/dates/amounts) and math that does not add up. |
