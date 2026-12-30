@@ -502,6 +502,38 @@ def _build_unverified_contract_term_entry(payload: dict) -> dict:
     return _attach_contract_term_provenance(entry, payload)
 
 
+def _human_summary(result: Dict[str, Any]) -> str:
+    lines = []
+    action = result.get("action")
+    if action:
+        lines.append(f"action: {action}")
+    if result.get("ok") is False:
+        err = result.get("error") or {}
+        lines.append(f"error: {err.get('type','Error')}: {err.get('message',err)}")
+        return "\n".join(lines) + "\n"
+    res = result.get("result")
+    if isinstance(res, dict):
+        for k in ("gate_status","ppdr_eligible","over_threshold","total_disputed","total_disputed_cents","unquoted_total_cents","quarantined_count","poison_pill_detected"):
+            if k in res:
+                lines.append(f"{k}: {res[k]}")
+        totals = res.get("totals")
+        if isinstance(totals, dict):
+            for k in ("billed_total","gfe_total","gfe_variance","gfe_ppdr_eligible","flagged_line_count"):
+                if k in totals:
+                    lines.append(f"totals.{k}: {totals[k]}")
+        next_steps = res.get("next_steps")
+        if isinstance(next_steps, list) and next_steps:
+            lines.append("next_steps:")
+            for step in next_steps[:8]:
+                lines.append(f"- {step}")
+        reason_codes = res.get("reason_codes")
+        if isinstance(reason_codes, list) and reason_codes:
+            lines.append("reason_codes: " + ", ".join(str(x) for x in reason_codes[:12]))
+    if not lines:
+        lines.append(json.dumps(result, sort_keys=True, ensure_ascii=False))
+    return "\n".join(lines) + "\n"
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="Keystone wildcards JSON API")
     ap.add_argument("--action", help="Action name (see --list-actions)")
@@ -510,6 +542,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--list-actions", action='store_true', help="List supported actions as JSON and exit")
     ap.add_argument("--describe", action='store_true', help="Include plain-language action descriptions (use with --list-actions)")
     ap.add_argument("--lang", default='en', help="Language for --describe (en|es)")
+    ap.add_argument("--format", choices=["json", "text"], default="json", help="Output format (json default; text prints a human summary)")
     args = ap.parse_args(argv)
     try:
         if args.list_actions:
@@ -550,7 +583,7 @@ def main(argv: list[str] | None = None) -> int:
         if not isinstance(payload, dict):
             raise ValueError("payload must be a JSON object")
         result = dispatch(args.action, payload)
-        text = json.dumps(result, sort_keys=True, ensure_ascii=False, indent=2) + "\n"
+        text = _human_summary(result) if args.format == "text" else (json.dumps(result, sort_keys=True, ensure_ascii=False, indent=2) + "\n")
         if args.output and args.output != '-':
             atomic_write_bytes(Path(args.output), text.encode('utf-8'))
         else:
@@ -558,7 +591,8 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     except Exception as e:
         err = {"ok": False, "error": {"type": e.__class__.__name__, "message": str(e)}, "action": getattr(args, "action", None)}
-        sys.stdout.write(json.dumps(err, sort_keys=True, ensure_ascii=False, indent=2) + "\n")
+        text = _human_summary(err) if getattr(args, "format", "json") == "text" else (json.dumps(err, sort_keys=True, ensure_ascii=False, indent=2) + "\n")
+        sys.stdout.write(text)
         return 2
 
 
