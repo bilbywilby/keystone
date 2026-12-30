@@ -392,4 +392,8 @@ ACTION_METADATA: Dict[str, Dict[str, Dict[str, Any]]] = {
         "en": {"label":"MRF Provenance Guard","summary":"Quarantines stale/zeroed/unit-mismatched/missing-hash MRF rows before citing prices in disputes.","talkback":"MRF provenance guard. Quarantines bad price rows before dispute use. Informational.","category":"security","statute_refs":["45 C.F.R. Part 180"],"requires_cents":False,"unverified_term_policy":"flag_as_unverified"},
         "es": {"label":"Guardia de procedencia MRF","summary":"Pone en cuarentena filas MRF obsoletas/cero/incompatibles o sin hash antes de citarlas en disputas.","talkback":"Guardia de procedencia MRF. Pone en cuarentena filas de precios inválidas. Informativo.","category":"security","statute_refs":["45 C.F.R. Part 180"],"requires_cents":False,"unverified_term_policy":"flag_as_unverified"},
     },
+    "split_bill_reconciler": {
+        "en": {"label":"Split-Bill Reconciler","summary":"Reconciles ancillary/provider split bills against convening-facility GFE to surface unquoted charges.","talkback":"Split bill reconciler. Flags unquoted ancillary charges not in the GFE. Informational.","category":"validation","statute_refs":["45 C.F.R. § 149.610"],"requires_cents":True,"unverified_term_policy":"flag_as_unverified"},
+        "es": {"label":"Conciliador de facturas divididas","summary":"Concilia facturas auxiliares/proveedor contra GFE de instalación para detectar cargos no cotizados.","talkback":"Conciliador de facturas divididas. Marca cargos auxiliares no cotizados. Informativo.","category":"validation","statute_refs":["45 C.F.R. § 149.610"],"requires_cents":True,"unverified_term_policy":"flag_as_unverified"},
+    },
 }
