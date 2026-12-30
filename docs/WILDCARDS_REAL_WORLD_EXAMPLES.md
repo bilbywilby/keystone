@@ -13,6 +13,7 @@
 | 7 | Direct-pay vs OON/NSA compare | `direct_pay_vs_oon_diff` | Side-by-side cash benchmark vs OON/NSA exposure | Verify benchmark + EOB/plan terms before choosing path |
 | 8 | One-call direct-pay audit pack | `direct_pay_audit_pack` | Benchmark + coding sanity + disclosure preflight + next steps | Fix missing source/disclosure; then compile dispute packet |
 | 9 | Posted cash-rate snapshot diff | `cash_rate_snapshot_diff` | Billed lines above posted cash snapshot (+threshold) | Verify snapshot source/date/hash before disputing |
+| 10 | Lowest defensible reference ceiling | `reference_ceiling` | Lowest verified reference (posted/median/Medicare) + ceiling | Use lowest verified ceiling with provenance |
 
 ## 1) EOB math does not add up (claim vs. EOB)
 **Action:** `contradiction_detector` (or `reconciliation_graph`)
@@ -88,6 +89,15 @@ python3 -m wildcards.wc_api --action direct_pay_audit_pack --input - <<'JSON'
 JSON
 ```
 **Look for:** `ok/ready_to_compile`, benchmark over-threshold lines, coding sanity issues, disclosure/preflight status, and plain-language next steps. Informational only.
+
+## 10) Lowest defensible reference ceiling (posted cash + median + Medicare)
+**Action:** `reference_ceiling`
+```bash
+python3 -m wildcards.wc_api --action reference_ceiling --input - <<'JSON'
+{"snapshot_source":"local_packs","snapshot_date":"2026-01-01","threshold_pct":10,"lines":[{"line_id":"1","code":"99213","billed_cents":15000}],"posted_cash_rates":[{"code":"99213","cents":9000}],"state_median_rates":[{"code":"99213","cents":10000}]}
+JSON
+```
+**Look for:** `lowest_reference_source/cents`, `ceiling_cents`, `over_ceiling`, and provenance/hash. Informational only.
 
 ## 9) Posted cash-rate snapshot diff
 **Action:** `cash_rate_snapshot_diff`
