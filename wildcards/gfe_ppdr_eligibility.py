@@ -11,21 +11,10 @@ from datetime import date, timedelta
 from decimal import Decimal, ROUND_HALF_UP
 from typing import Any, Dict, List
 
+from .money import to_cents as _cents
+
 GFE_PPDR_THRESHOLD_CENTS = 40000
 GFE_PPDR_FILING_WINDOW_DAYS = 120
-
-
-def _cents(v: Any, field: str) -> int:
-    if isinstance(v, bool):
-        raise ValueError(f"{field} must not be boolean")
-    if isinstance(v, int):
-        return v
-    if isinstance(v, str) and v.strip():
-        s = v.strip()
-        if "." in s:
-            return int((Decimal(s) * Decimal("100")).quantize(Decimal("1"), rounding=ROUND_HALF_UP))
-        return int(s)
-    raise ValueError(f"{field} must be integer cents or decimal string")
 
 
 def _parse_iso_date(value: Any, field_name: str) -> date:

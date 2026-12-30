@@ -178,7 +178,9 @@ def main(argv=None) -> int:
         "ok": True,
         "out_dir": str(out),
         "packet_json": str(out / "dispute_packet.json"),
-        "letter_txt": str(out / "counter_offer_letter.txt"),
+        "letter_en_txt": str(out / "settlement_letter_en.txt"),
+        "letter_es_txt": str(out / "settlement_letter_es.txt"),
+        "summary_json": str(out / "summary.json"),
         "packet_sha256": packet.get("packet_sha256"),
     }, sort_keys=True))
     return 0

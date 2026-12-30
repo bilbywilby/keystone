@@ -8,19 +8,7 @@ from __future__ import annotations
 from decimal import Decimal, ROUND_HALF_UP
 from typing import Any, Dict, List, Optional
 
-
-def _cents(v: Any, field: str) -> int:
-    if isinstance(v, bool):
-        raise ValueError(f"{field} must not be boolean")
-    if isinstance(v, int):
-        return v
-    if isinstance(v, str) and v.strip():
-        s = v.strip()
-        if "." in s:
-            d = Decimal(s)
-            return int((d * Decimal("100")).quantize(Decimal("1"), rounding=ROUND_HALF_UP))
-        return int(s)
-    raise ValueError(f"{field} must be integer cents or decimal string")
+from .money import to_cents as _cents
 
 
 def _usd(cents: int) -> str:
