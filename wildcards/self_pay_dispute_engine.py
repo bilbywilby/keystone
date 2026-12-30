@@ -12,6 +12,7 @@ from .gfe_drift_engine import evaluate_gfe_drift
 from .mrf_provenance_guard import evaluate_mrf_rows
 from .mrf_variance_engine import evaluate_variance
 from .provenance_poison_pill import verify_provenance_records
+from .gfe_ppdr_eligibility import evaluate_gfe_ppdr_eligibility
 
 
 def build_self_pay_dispute(
@@ -33,6 +34,10 @@ def build_self_pay_dispute(
     cash_cents: int | str | None = None,
     prompt_pay_discount_pct: str = "0.05",
     mrf_max_age_days: int = 365,
+    claim_lines: List[Dict[str, Any]] | None = None,
+    gfe_items: List[Dict[str, Any]] | None = None,
+    initial_bill_date: str | None = None,
+    evaluation_date: str | None = None,
 ) -> Dict[str, Any]:
     billed_lines = list(billed_lines or [])
     reference_rows = list(reference_rows or [])
@@ -57,6 +62,20 @@ def build_self_pay_dispute(
     variance = evaluate_variance(billed_lines=billed_lines, reference_rows=reference_rows) if (billed_lines or reference_rows) else None
     gfe = evaluate_gfe_drift(gfe_lines=gfe_lines, actual_lines=actual_lines, gfe_date=gfe_date, bill_date=bill_date, as_of=as_of) if (gfe_lines or actual_lines) else None
 
+    ppdr = None
+    ppdr_claims = list(claim_lines or [])
+    ppdr_gfe = list(gfe_items or [])
+    if ppdr_gfe:
+        if not ppdr_claims:
+            # fall back to actual_lines/billed_lines when explicit claim lines not provided
+            ppdr_claims = list(actual_lines or billed_lines)
+        ppdr = evaluate_gfe_ppdr_eligibility(
+            claim_lines=ppdr_claims,
+            gfe_items=ppdr_gfe,
+            initial_bill_date=initial_bill_date or bill_date or gfe_date,
+            evaluation_date=evaluation_date or as_of,
+        )
+
     total_billed = billed_cents
     if total_billed is None and gfe is not None:
         total_billed = gfe.get("actual_total_cents")
@@ -79,6 +98,8 @@ def build_self_pay_dispute(
         reason_codes.extend([c for f in variance.get("findings", []) for c in (f.get("reason_codes") or [])])
     if gfe:
         reason_codes.extend(gfe.get("reason_codes") or [])
+    if ppdr and ppdr.get("ppdr_eligible"):
+        reason_codes.append("PPDR_ELIGIBLE_45_CFR_149_620")
     # dedupe stable
     seen = set()
     deduped = []
@@ -90,6 +111,7 @@ def build_self_pay_dispute(
         "engine": "self_pay_dispute_engine",
         "variance": variance,
         "gfe_drift": gfe,
+        "gfe_ppdr_eligibility": ppdr,
         "settlement_ladder": ladder,
         "reason_codes": deduped,
         "disclaimer": "Informational only. Verify MRF provenance, GFE eligibility, and rights before dispute/payment. Not legal/medical/financial advice.",

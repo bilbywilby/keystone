@@ -438,6 +438,10 @@ def dispatch(action: str, payload: Dict[str, Any] | None = None) -> Dict[str, An
             cash_cents=p.get("cash_cents"),
             prompt_pay_discount_pct=str(p.get("prompt_pay_discount_pct", "0.05")),
             mrf_max_age_days=int(p.get("mrf_max_age_days", 365)),
+            claim_lines=list(p.get("claim_lines") or []),
+            gfe_items=list(p.get("gfe_items") or []),
+            initial_bill_date=p.get("initial_bill_date"),
+            evaluation_date=p.get("evaluation_date"),
         )}
 
     if action == "mrf_provenance_guard":
