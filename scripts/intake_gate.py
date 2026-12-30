@@ -17,6 +17,13 @@ import tempfile
 from pathlib import Path
 from typing import Any
 
+# Reuse the stdlib sanitizer for NFKC + invisible-char scrub + homoglyph detection.
+try:
+    from sanitize_eob import sanitize_text as _sanitize_eob_text
+except Exception:  # script execution fallback
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from sanitize_eob import sanitize_text as _sanitize_eob_text
+
 SCHEMA_VERSION = "1.0"
 MAX_BYTES = 5 * 1024 * 1024
 MAX_LINES = 50000
@@ -37,17 +44,23 @@ def sha256_bytes(b: bytes) -> str:
 
 def scrub_text(s: str) -> tuple[str, list[str]]:
     reasons: list[str] = []
-    out = []
+    # NFKC + invisible/control scrub via sanitize_eob (deterministic, stdlib-only).
+    sr = _sanitize_eob_text(s)
+    cleaned = sr.sanitized_text
+    if sr.stripped_invisible:
+        reasons.append(f"invisible_chars_removed:{sr.stripped_invisible}")
+    # Preserve explicit invisible/control reason codes for compatibility.
     for ch in s:
         if ch in INVISIBLE:
             reasons.append(f"invisible:U+{ord(ch):04X}")
-            continue
-        o = ord(ch)
-        if o < 32 and ch not in ("\t", "\n", "\r"):
-            reasons.append(f"ctrl:U+{o:04X}")
-            continue
-        out.append(ch)
-    cleaned = "".join(out)
+        else:
+            o = ord(ch)
+            if o < 32 and ch not in ("\t", "\n", "\r"):
+                reasons.append(f"ctrl:U+{o:04X}")
+    # Homoglyph warnings are quarantined as suspicious (not PII).
+    for w in sr.warnings:
+        if "homoglyph" in w.lower():
+            reasons.append("suspicious:homoglyph")
     for name, rx in (("email", EMAIL_RE), ("ssn", SSN_RE), ("phone", PHONE_RE), ("dob_label", DOB_RE)):
         if rx.search(cleaned):
             reasons.append(f"pii:{name}")
@@ -138,7 +151,7 @@ def ingest(args: argparse.Namespace) -> int:
             row_reasons = sorted(set(row_reasons))
             for r in row_reasons:
                 reason_counts[r] = reason_counts.get(r, 0) + 1
-            if any(r.startswith("pii:") for r in row_reasons):
+            if any(r.startswith("pii:") or r.startswith("suspicious:") for r in row_reasons):
                 quarantine.append({"line": i, "format": "csv", "reasons": row_reasons, "row_sha256": sha256_bytes(json.dumps(row, sort_keys=True, ensure_ascii=False).encode("utf-8"))})
             clean_rows.append(row2)
         buf = io.StringIO()
@@ -159,8 +172,9 @@ def ingest(args: argparse.Namespace) -> int:
             for r in reasons:
                 reason_counts[r] = reason_counts.get(r, 0) + 1
             pii_reasons = [r for r in reasons if r.startswith("pii:")]
-            invis_reasons = [r for r in reasons if not r.startswith("pii:")]
-            if pii_reasons:
+            suspicious_reasons = [r for r in reasons if r.startswith("suspicious:")]
+            invis_reasons = [r for r in reasons if not r.startswith("pii:") and not r.startswith("suspicious:")]
+            if pii_reasons or suspicious_reasons:
                 quarantine.append({"line": i, "format": "jsonl", "reasons": reasons, "line_sha256": sha256_bytes(line.encode("utf-8"))})
                 try:
                     obj = json.loads(cleaned)
@@ -184,7 +198,7 @@ def ingest(args: argparse.Namespace) -> int:
             cleaned, reasons = scrub_text(line)
             for r in reasons:
                 reason_counts[r] = reason_counts.get(r, 0) + 1
-            if any(r.startswith("pii:") for r in reasons):
+            if any(r.startswith("pii:") or r.startswith("suspicious:") for r in reasons):
                 quarantine.append({"line": i, "format": "text", "reasons": reasons, "line_sha256": sha256_bytes(line.encode("utf-8"))})
                 cleaned = redact_pii(cleaned)
             elif reasons:
@@ -201,7 +215,7 @@ def ingest(args: argparse.Namespace) -> int:
 
     manifest = {
         "schema_version": SCHEMA_VERSION,
-        "ok": len([q for q in quarantine if "invalid_json" in q.get("reasons", []) or any(r.startswith("pii:") for r in q.get("reasons", []))]) == 0,
+        "ok": len([q for q in quarantine if "invalid_json" in q.get("reasons", []) or any(r.startswith("pii:") or r.startswith("suspicious:") for r in q.get("reasons", []))]) == 0,
         "input": str(inp),
         "input_sha256": sha256_bytes(raw),
         "bytes": len(raw),
