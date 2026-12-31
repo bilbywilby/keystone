@@ -77,6 +77,24 @@ class DirectPayAutopilotSmokeTests(unittest.TestCase):
             self.assertGreaterEqual(packet["claim_fingerprints"]["duplicate_fingerprint_count"], 1)
             self.assertTrue(any("duplicate line fingerprints" in s.lower() for s in packet.get("next_steps", [])))
 
+    def test_manual_review_flag_unifies_source_and_ocr_signals(self):
+        with tempfile.TemporaryDirectory() as td:
+            td = Path(td)
+            bill = td / "bill.json"
+            bill.write_text(json.dumps({
+                "provider": "Example Hospital",
+                "bill_date": "2026-06-01",
+                "source_document": {"kind": "scanned", "ocr": {"confidence": 0.99, "engine": "tesseract", "engine_version": "5", "manual_review_required": True}},
+                "lines": [{"code": "99285", "billed_cents": 13000, "date_of_service": "2026-06-01", "npi": "1234567890", "units": 1}],
+            }), encoding="utf-8")
+            out = td / "out"
+            p = subprocess.run([sys.executable, str(SCRIPT), "--bill-json", str(bill), "--out-dir", str(out)], cwd=ROOT, capture_output=True, text=True)
+            self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+            packet = json.loads((out / "dispute_packet.json").read_text(encoding="utf-8"))
+            summary = json.loads((out / "summary.json").read_text(encoding="utf-8"))
+            self.assertTrue(packet["manual_review_required"])
+            self.assertTrue(summary["manual_review_required"])
+
     def test_packet_sha256_covers_final_payload(self):
         with tempfile.TemporaryDirectory() as td:
             td = Path(td)

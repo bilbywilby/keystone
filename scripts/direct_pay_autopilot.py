@@ -409,15 +409,17 @@ def main(argv=None) -> int:
     if ocr_items:
         salt = hashlib.sha256((packet.get("claim_fingerprint_sha256") or str(args.case_id)).encode("utf-8")).digest()
         ocr_handoff = build_handoff_queue(ocr_items, salt)
+        ocr_manual_review = ocr_handoff["needs_review"] > 0
         packet["ocr_handoff"] = {
             "engine": ocr_handoff["schema_version"],
             "total": ocr_handoff["total"],
             "needs_review": ocr_handoff["needs_review"],
             "ready_for_audit": ocr_handoff["ready_for_audit"],
-            "manual_review_required": ocr_handoff["needs_review"] > 0,
+            "manual_review_required": ocr_manual_review,
             "queue": ocr_handoff["queue"],
         }
     else:
+        ocr_manual_review = False
         packet["ocr_handoff"] = {
             "engine": "none",
             "total": 0,
@@ -426,6 +428,8 @@ def main(argv=None) -> int:
             "manual_review_required": False,
             "queue": [],
         }
+    source_manual_review = bool(source_document_review.get("manual_review_required"))
+    packet["manual_review_required"] = bool(source_manual_review or ocr_manual_review)
 
     charity_profile = None
     if isinstance(bill_obj.get("section_501r"), dict) or isinstance(bill_obj.get("fap_profile"), dict):
@@ -511,6 +515,7 @@ def main(argv=None) -> int:
         "case_id": args.case_id,
         "billed_cents": resolved_billed_cents,
         "packet_sha256": packet.get("packet_sha256"),
+        "manual_review_required": bool(packet.get("manual_review_required")),
         "benchmark_gate": (packet.get("benchmark_gate") or {}).get("gate_status") or (packet.get("benchmark_gate") or {}).get("status"),
         "coding_checks_present": bool(packet.get("coding_checks")),
         "statute_ids": [i.get("id") for i in (packet.get("statute_route") or {}).get("includes", []) if isinstance(i, dict)],
@@ -526,6 +531,7 @@ def main(argv=None) -> int:
         "letter_es_txt": str(out / "settlement_letter_es.txt"),
         "summary_json": str(out / "summary.json"),
         "packet_sha256": packet.get("packet_sha256"),
+        "manual_review_required": bool(packet.get("manual_review_required")),
         "billed_cents": resolved_billed_cents,
     }
     if args.summary_format == "text":
