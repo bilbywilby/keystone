@@ -7,9 +7,16 @@ and a bilingual counter-offer/validation letter text.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
+import re
+from datetime import date
 import os
+import stat
 import sys
+import re
+from datetime import date
+from decimal import Decimal, InvalidOperation
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
@@ -23,13 +30,145 @@ from wildcards.cash_price_benchmark_gate import evaluate_cash_price_benchmark_ga
 from wildcards.charge_code_crosswalk import apply_charge_code_crosswalk
 from wildcards.unbundling_stripper import strip_unbundling_and_duplicates
 from wildcards.statute_packet_router import route_statute_packet
+from wildcards.bill_intake import normalize_bill_lines
+from wildcards.duplicate_line_detector import detect_duplicate_lines
+from wildcards.coverage_charity_router import route_coverage_charity
+from wildcards.dispute_timeline_ledger import build_dispute_timeline_ledger
+from wildcards.ocr_handoff_queue import build_handoff_queue
 from wildcards.money import to_cents as _money_to_cents
 
 
-def _load_json(path: str | Path):
+def _canonical_fingerprint(payload: Any) -> str:
+    canonical = json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+    return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+
+
+def _claim_line_fingerprint(line: Mapping[str, Any]) -> str:
+    key = {
+        "date_of_service": str(line.get("date_of_service") or line.get("dos") or line.get("service_date") or ""),
+        "code": str(line.get("code") or line.get("cpt") or line.get("hcpcs") or line.get("cpt_hcpcs") or "").strip().upper(),
+        "modifier": str(line.get("modifier") or line.get("modifiers") or "").strip().upper(),
+        "units": str(line.get("units", "1")),
+        "billed_cents": str(line.get("billed_cents") or line.get("charged_cents") or line.get("amount_cents") or "0"),
+    }
+    return _canonical_fingerprint(key)
+
+
+def _reject_duplicate_keys(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(f"duplicate JSON key: {key}")
+        result[key] = value
+    return result
+
+
+def _read_regular_text(path: str | Path) -> str:
     if str(path) == "-":
-        return json.loads(sys.stdin.read())
-    return json.loads(Path(path).read_text(encoding="utf-8"))
+        return sys.stdin.read()
+    target = Path(path)
+    if target.is_symlink():
+        raise ValueError(f"Refusing symlinked input: {target}")
+    flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0)
+    fd = os.open(target, flags)
+    try:
+        mode = os.fstat(fd).st_mode
+        if not stat.S_ISREG(mode):
+            raise ValueError(f"Not a regular input file: {target}")
+        chunks = []
+        while True:
+            chunk = os.read(fd, 65536)
+            if not chunk:
+                break
+            chunks.append(chunk)
+    finally:
+        os.close(fd)
+    raw = b"".join(chunks)
+    if raw.startswith(b"\xef\xbb\xbf"):
+        raise ValueError(f"UTF-8 BOM is not accepted: {target}")
+    return raw.decode("utf-8")
+
+
+def _load_json(path: str | Path):
+    text = _read_regular_text(path)
+    return json.loads(text, object_pairs_hook=_reject_duplicate_keys)
+
+
+def _validate_iso_date(value: Any, field: str, *, required: bool = False) -> str:
+    if value is None or str(value).strip() == "":
+        if required:
+            raise ValueError(f"{field} is required")
+        return ""
+    text = str(value).strip()
+    try:
+        date.fromisoformat(text)
+    except ValueError as exc:
+        raise ValueError(f"{field} must be an ISO-8601 date") from exc
+    return text
+
+
+def _validate_cents(value: Any, field: str) -> int:
+    if isinstance(value, bool) or isinstance(value, float):
+        raise ValueError(f"{field} must be integer cents or a decimal-dollar string")
+    if isinstance(value, int):
+        if value < 0:
+            raise ValueError(f"{field} cannot be negative")
+        return value
+    if isinstance(value, str):
+        text = value.strip().replace("$", "").replace(",", "")
+        if not text:
+            raise ValueError(f"{field} cannot be empty")
+        try:
+            amount = Decimal(text)
+        except InvalidOperation as exc:
+            raise ValueError(f"{field} must be integer cents or a decimal-dollar string") from exc
+        if amount < 0:
+            raise ValueError(f"{field} cannot be negative")
+        if "." in text:
+            cents = amount * Decimal("100")
+            if cents != cents.to_integral_value():
+                raise ValueError(f"{field} may have at most two decimal places")
+            return int(cents)
+        return int(amount)
+    raise ValueError(f"{field} must be integer cents or a decimal-dollar string")
+
+
+def _validate_direct_pay_schema(payload: Any) -> None:
+    if not isinstance(payload, dict):
+        raise ValueError("bill-json must be a JSON object or array")
+    if "lines" not in payload and "billed_lines" not in payload and "line_items" not in payload and "items" not in payload and "charges" not in payload and "services" not in payload:
+        raise ValueError("bill-json must contain a supported line/items collection")
+    bill_date = payload.get("bill_date") or payload.get("initial_bill_date") or payload.get("service_date")
+    _validate_iso_date(bill_date, "bill_date")
+
+    line_key = None
+    for key in ("billed_lines", "lines", "line_items", "items", "charges", "services"):
+        if isinstance(payload.get(key), list):
+            line_key = key
+            break
+    if line_key:
+        for index, line in enumerate(payload[line_key]):
+            if not isinstance(line, dict):
+                raise ValueError(f"lines[{index}] must be a JSON object")
+            code = line.get("code") or line.get("cpt") or line.get("hcpcs") or line.get("cpt_hcpcs") or line.get("procedure_code") or line.get("charge_code")
+            if code is None or not str(code).strip():
+                raise ValueError(f"lines[{index}.code] is required")
+            code_text = str(code).strip().upper()
+            if not re.fullmatch(r"[A-Z0-9][A-Z0-9.-]{1,19}", code_text):
+                raise ValueError(f"lines[{index}.code] has unsupported characters")
+            billed = None
+            billed_field = None
+            for key in ("billed_cents", "charged_cents", "amount_cents", "charge_cents", "billed", "charge", "amount"):
+                if key in line:
+                    billed = line[key]
+                    billed_field = key
+                    break
+            if billed is None:
+                raise ValueError(f"lines[{index}.billed_cents] is required")
+            _validate_cents(billed, f"lines[{index}.{billed_field}]")
+            dos = line.get("date_of_service") or line.get("dos") or line.get("service_date")
+            if dos is not None:
+                _validate_iso_date(dos, f"lines[{index}.date_of_service]")
 
 
 def _atomic_write(path: Path, text: str) -> None:
@@ -53,6 +192,41 @@ def _as_list(v):
     return []
 
 
+def _validate_bill_payload(bill_obj: dict) -> dict:
+    source = bill_obj.get("source_document")
+    if source is None:
+        return {"status": "NO_SOURCE_METADATA", "manual_review_required": False}
+    if not isinstance(source, dict):
+        raise ValueError("source_document must be an object")
+    kind = str(source.get("kind") or source.get("type") or "").strip().lower()
+    ocr = source.get("ocr") if isinstance(source.get("ocr"), dict) else {}
+    scanned = kind in {"scan", "scanned", "pdf_scan", "image", "photo", "ocr"} or bool(ocr)
+    if not scanned:
+        return {"status": "STRUCTURED_SOURCE", "manual_review_required": bool(source.get("manual_review_required", False)), "kind": kind}
+    confidence = ocr.get("confidence", source.get("ocr_confidence"))
+    engine = ocr.get("engine", source.get("ocr_engine"))
+    version = ocr.get("engine_version", source.get("ocr_engine_version"))
+    manual = ocr.get("manual_review_required", source.get("manual_review_required"))
+    if confidence is None or engine in (None, "") or version in (None, "") or manual is None:
+        raise ValueError("scanned/OCR inputs require ocr.confidence, ocr.engine, ocr.engine_version, and ocr.manual_review_required")
+    if isinstance(confidence, bool) or not isinstance(confidence, (int, float)) or not (0.0 <= float(confidence) <= 1.0):
+        raise ValueError("ocr.confidence must be a number between 0 and 1")
+    if not isinstance(engine, str) or not engine.strip() or not isinstance(version, str) or not version.strip():
+        raise ValueError("ocr engine metadata must be non-empty strings")
+    if not isinstance(manual, bool):
+        raise ValueError("ocr.manual_review_required must be boolean")
+    if float(confidence) < 0.95 and manual is not True:
+        raise ValueError("low-confidence OCR requires manual_review_required=true")
+    return {
+        "status": "OCR_METADATA_PRESENT",
+        "kind": kind or "ocr",
+        "confidence": float(confidence),
+        "engine": engine.strip(),
+        "engine_version": version.strip(),
+        "manual_review_required": manual,
+    }
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(
         description="Direct-pay dispute autopilot: bill + optional MRF/GFE/benchmark/crosswalk -> dispute packet + counter-offer letter.",
@@ -73,15 +247,25 @@ def main(argv=None) -> int:
     ap.add_argument("--summary-format", choices=["json","text"], default="json", help="Stdout summary format (default: json)")
     args = ap.parse_args(argv)
 
+    for input_arg in (args.bill_json, args.mrf_json, args.gfe_json, args.benchmark_json, args.crosswalk_json):
+        if input_arg and str(input_arg) != "-":
+            target = Path(input_arg)
+            if target.is_symlink():
+                raise ValueError(f"Refusing symlinked input: {target}")
+
     bill = _load_json(Path(args.bill_json))
     if isinstance(bill, list):
+        _validate_direct_pay_schema({"lines": bill})
         billed_lines = bill
         bill_obj = {}
     elif isinstance(bill, dict):
+        _validate_direct_pay_schema(bill)
         bill_obj = bill
         billed_lines = _as_list(bill.get("billed_lines") or bill.get("lines") or bill.get("line_items") or bill.get("items") or bill.get("claim_lines") or bill.get("charges") or bill.get("services"))
     else:
         raise ValueError("bill-json must be a JSON object or array")
+
+    source_document_review = _validate_bill_payload(bill_obj) if isinstance(bill_obj, dict) else {"status": "NO_SOURCE_METADATA", "manual_review_required": False}
 
     mrf_rows = []
     mrf_meta = None
@@ -93,7 +277,9 @@ def main(argv=None) -> int:
     gfe_lines = []
     gfe_items = []
     actual_lines = []
-    claim_lines = list(billed_lines)
+
+    normalized = normalize_bill_lines(list(billed_lines))
+    packet_errors = normalized.get("errors") or []
     bill_date = (bill_obj.get("bill_date") or bill_obj.get("initial_bill_date") or bill_obj.get("service_date"))
     if args.gfe_json:
         gfe = _load_json(Path(args.gfe_json))
@@ -115,6 +301,12 @@ def main(argv=None) -> int:
         claim_lines = list(billed_lines)
     else:
         cw = None
+
+    normalized = normalize_bill_lines(list(billed_lines))
+    packet_errors = normalized.get("errors") or []
+    if not packet_errors:
+        billed_lines = list(normalized.get("lines") or [])
+    claim_lines = list(billed_lines)
 
     benchmark_rows = _as_list(_load_json(Path(args.benchmark_json))) if args.benchmark_json else []
     if not benchmark_rows and mrf_rows:
@@ -177,6 +369,100 @@ def main(argv=None) -> int:
         state=str(bill_obj.get("state") or "PA"),
     )
 
+    packet["bill_intake"] = normalized
+    packet["duplicate_line_review"] = detect_duplicate_lines(lines=billed_lines)
+
+    line_fingerprints = []
+    seen_line_fingerprints = set()
+    duplicate_line_fingerprints = []
+    for index, line in enumerate(billed_lines):
+        fingerprint = _claim_line_fingerprint(line)
+        row = {"index": index, "line_fingerprint_sha256": fingerprint}
+        if fingerprint in seen_line_fingerprints:
+            duplicate_line_fingerprints.append(fingerprint)
+        else:
+            seen_line_fingerprints.add(fingerprint)
+        line_fingerprints.append(row)
+    packet["source_document_review"] = source_document_review
+    packet["claim_fingerprints"] = {
+        "claim_fingerprint_sha256": _canonical_fingerprint({
+            "case_id": args.case_id,
+            "bill_sha256": packet.get("input_provenance", {}).get("bill_sha256"),
+            "line_fingerprints": [row["line_fingerprint_sha256"] for row in line_fingerprints],
+        }),
+        "line_count": len(line_fingerprints),
+        "lines": line_fingerprints,
+        "duplicate_fingerprint_count": len(set(duplicate_line_fingerprints)),
+    }
+    if duplicate_line_fingerprints:
+        packet.setdefault("next_steps", [])
+        msg = "Review duplicate line fingerprints before dispute; same service/code/modifier/amount appears more than once."
+        if msg not in packet["next_steps"]:
+            packet["next_steps"].append(msg)
+    if source_document_review.get("manual_review_required"):
+        packet.setdefault("next_steps", [])
+        msg = "Manual OCR/document review required before sending any dispute."
+        if msg not in packet["next_steps"]:
+            packet["next_steps"].insert(0, msg)
+
+    ocr_items = bill_obj.get("ocr_items") if isinstance(bill_obj.get("ocr_items"), list) else []
+    if ocr_items:
+        salt = hashlib.sha256((packet.get("claim_fingerprint_sha256") or str(args.case_id)).encode("utf-8")).digest()
+        ocr_handoff = build_handoff_queue(ocr_items, salt)
+        packet["ocr_handoff"] = {
+            "engine": ocr_handoff["schema_version"],
+            "total": ocr_handoff["total"],
+            "needs_review": ocr_handoff["needs_review"],
+            "ready_for_audit": ocr_handoff["ready_for_audit"],
+            "manual_review_required": ocr_handoff["needs_review"] > 0,
+            "queue": ocr_handoff["queue"],
+        }
+    else:
+        packet["ocr_handoff"] = {
+            "engine": "none",
+            "total": 0,
+            "needs_review": 0,
+            "ready_for_audit": 0,
+            "manual_review_required": False,
+            "queue": [],
+        }
+
+    charity_profile = None
+    if isinstance(bill_obj.get("section_501r"), dict) or isinstance(bill_obj.get("fap_profile"), dict):
+        raw_fap = bill_obj.get("fap_profile") if isinstance(bill_obj.get("fap_profile"), dict) else {}
+        allowed_fap_keys = {
+            "is_nonprofit", "fap_policy_seen", "fap_application_submitted",
+            "income_docs_ready", "bill_in_collections", "financial_assistance_screened",
+        }
+        fap_profile = {key: value for key, value in raw_fap.items() if key in allowed_fap_keys}
+        unsupported_fap_fields = sorted(set(raw_fap) - allowed_fap_keys)
+        charity_profile = route_coverage_charity(
+            section_501r=bill_obj.get("section_501r") if isinstance(bill_obj.get("section_501r"), dict) else None,
+            fap_profile=fap_profile or None,
+        )
+        if unsupported_fap_fields:
+            charity_profile["unsupported_profile_fields"] = unsupported_fap_fields
+            charity_profile["next_steps"] = list(charity_profile.get("next_steps") or []) + [
+                "Review unsupported FAP profile fields manually; they were not used to determine eligibility."]
+    packet["charity_coverage_route"] = charity_profile or {
+        "engine": "coverage_charity_router",
+        "route": "UNKNOWN_PENDING_REVIEW",
+        "next_steps": ["Ask the hospital for financial-assistance/FAP and 501(r) policy information; do not infer eligibility."],
+        "disclaimer": "Informational routing only. Verify hospital policy, eligibility, and coverage options before action.",
+    }
+
+    events = bill_obj.get("timeline_events") if isinstance(bill_obj.get("timeline_events"), list) else []
+    packet["dispute_timeline"] = build_dispute_timeline_ledger(
+        case_id=args.case_id,
+        events=events,
+    )
+
+    for block in (packet["charity_coverage_route"],):
+        packet.setdefault("next_steps", [])
+        for step in block.get("next_steps") or []:
+            if step not in packet["next_steps"]:
+                packet["next_steps"].append(step)
+
     letter = plan_settlement_offer(
         account_ref=args.account_ref or args.case_id,
         provider_or_collector=args.provider or str((bill_obj.get("provider") or bill_obj.get("provider_name") or bill_obj.get("facility") or bill_obj.get("facility_name") or bill_obj.get("hospital") or "Provider") if isinstance(bill_obj, dict) else "Provider"),
@@ -186,6 +472,38 @@ def main(argv=None) -> int:
     )
 
     out = Path(args.out_dir)
+    if out.is_symlink():
+        raise ValueError(f"Refusing symlinked output directory: {out}")
+
+    def _path_sha(path: str | None) -> str | None:
+        if not path or str(path) == "-":
+            return None
+        target = Path(path)
+        if target.is_symlink():
+            raise ValueError(f"Refusing symlinked provenance input: {target}")
+        return hashlib.sha256(target.read_bytes()).hexdigest()
+
+    packet["input_provenance"] = {
+        "bill_sha256": _path_sha(args.bill_json),
+        "mrf_sha256": _path_sha(args.mrf_json),
+        "gfe_sha256": _path_sha(args.gfe_json),
+        "benchmark_sha256": _path_sha(args.benchmark_json),
+        "crosswalk_sha256": _path_sha(args.crosswalk_json),
+    }
+    packet["claim_fingerprints"] = {
+        "claim_fingerprint_sha256": _canonical_fingerprint({
+            "case_id": args.case_id,
+            "bill_sha256": packet["input_provenance"].get("bill_sha256"),
+            "line_fingerprints": [row["line_fingerprint_sha256"] for row in line_fingerprints],
+        }),
+        "line_count": len(line_fingerprints),
+        "lines": line_fingerprints,
+        "duplicate_fingerprint_count": len(set(duplicate_line_fingerprints)),
+    }
+    packet["packet_sha256"] = hashlib.sha256(
+        json.dumps({k: v for k, v in packet.items() if k != "packet_sha256"}, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+    ).hexdigest()
+
     _atomic_write(out / "dispute_packet.json", json.dumps(packet, indent=2, sort_keys=True, ensure_ascii=False) + "\n")
     _atomic_write(out / "settlement_letter_en.txt", (letter["letter"]["en"] or "") + "\n")
     _atomic_write(out / "settlement_letter_es.txt", (letter["letter"]["es"] or "") + "\n")

@@ -28,8 +28,12 @@ def _require_regular_file(p: Path, label: str) -> Path:
 
 
 def _require_safe_dir_target(p: Path, label: str) -> Path:
-    if p.exists() and p.is_symlink():
-        _die(f"{label} must not be a symlink: {p}")
+    absolute = p if p.is_absolute() else (Path.cwd() / p)
+    current = Path(absolute.anchor)
+    for part in absolute.parts[1:] if absolute.anchor else absolute.parts:
+        current = current / part
+        if current.is_symlink():
+            _die(f"{label} has symlinked path component: {current}")
     if p.exists() and not p.is_dir():
         _die(f"{label} must be a directory: {p}")
     return p
@@ -77,15 +81,24 @@ def _verify_manifest(stage: Path) -> None:
     _require_regular_file(manifest, "MANIFEST.sha256")
     lines = [ln for ln in manifest.read_text(encoding="utf-8").splitlines() if ln.strip()]
     seen = []
-    for ln in lines:
+    rel_parts_seen = set()
+    for ln in manifest.read_text(encoding="utf-8").splitlines():
+        if not ln:
+            _die("blank manifest line")
         parts = ln.split("  ", 1)
         if len(parts) != 2:
             _die(f"malformed manifest line: {ln!r}")
         digest, rel = parts
+        if len(digest) != 64 or any(c not in "0123456789abcdef" for c in digest.lower()):
+            _die(f"invalid sha256 digest: {digest}")
+        rel_path = Path(rel)
+        if rel_path.is_absolute() or ".." in rel_path.parts or rel in rel_parts_seen:
+            _die(f"unsafe or duplicate manifest path: {rel}")
+        rel_parts_seen.add(rel)
         target = stage / rel
         _require_regular_file(target, f"manifest target {rel}")
         actual = _sha256(target)
-        if actual != digest:
+        if actual != digest.lower():
             _die(f"sha256 mismatch for {rel}")
         seen.append(rel)
     if seen != sorted(seen, key=lambda s: s.encode("utf-8")):
@@ -115,13 +128,14 @@ def _promote(stage: Path, out_dir: Path) -> None:
         finally:
             if os.path.exists(tmp):
                 os.unlink(tmp)
-    # remove stale regular files not in staged set
+    # remove stale regular files not in staged set (preserve local append-only receipt ledger)
     staged_rels = {p.relative_to(stage).as_posix() for p in staged}
+    preserve = {"audit_receipts.jsonl"}
     for p in sorted(out_dir.rglob("*")):
         if p.is_dir():
             continue
         rel = p.relative_to(out_dir).as_posix()
-        if rel in staged_rels:
+        if rel in staged_rels or rel in preserve:
             continue
         if p.is_symlink() or not p.is_file():
             _die(f"refusing to remove non-regular stale file: {p}")
@@ -205,10 +219,38 @@ def main(argv: list[str] | None = None) -> int:
             _verify_manifest(stage)
             _promote(stage, out_dir)
 
+        receipt = {
+            "schema_version": "direct-pay-audit-receipt/1.0",
+            "ok": True,
+            "case_id": args.case_id,
+            "out_dir": str(out_dir),
+            "manifest_path": str(out_dir / "MANIFEST.sha256"),
+            "manifest_sha256": _sha256(out_dir / "MANIFEST.sha256"),
+            "manifest_verified": True,
+        }
+        summary_path = out_dir / "summary.json"
+        packet_path = out_dir / "dispute_packet.json"
+        if summary_path.exists():
+            summary = json.loads(summary_path.read_text(encoding="utf-8"))
+            receipt["packet_sha256"] = summary.get("packet_sha256")
+        if packet_path.exists():
+            packet = json.loads(packet_path.read_text(encoding="utf-8"))
+            receipt["input_provenance"] = packet.get("input_provenance")
+            receipt["packet_sha256"] = packet.get("packet_sha256") or receipt.get("packet_sha256")
+        receipt_path = out_dir / "audit_receipt.json"
+        receipt_path.write_text(json.dumps(receipt, sort_keys=True, separators=(",", ":")) + "\n", encoding="utf-8")
+        os.chmod(receipt_path, 0o600)
+        ledger_path = out_dir / "audit_receipts.jsonl"
+        with open(ledger_path, "a", encoding="utf-8") as fh:
+            fh.write(json.dumps(receipt, sort_keys=True, separators=(",", ":")) + "\n")
+            fh.flush()
+            os.fsync(fh.fileno())
+        os.chmod(ledger_path, 0o600)
+
     if args.summary_format == "text":
-        print(f"ok: true\nout_dir: {out_dir}\nmanifest: {out_dir / 'MANIFEST.sha256'}")
+        print(f"ok: true\nout_dir: {out_dir}\nmanifest: {out_dir / 'MANIFEST.sha256'}\nreceipt: {out_dir / 'audit_receipt.json'}")
     else:
-        print(json.dumps({"ok": True, "out_dir": str(out_dir), "manifest": str(out_dir / "MANIFEST.sha256")}, sort_keys=True))
+        print(json.dumps({"ok": True, "out_dir": str(out_dir), "manifest": str(out_dir / "MANIFEST.sha256"), "receipt": str(out_dir / "audit_receipt.json")}, sort_keys=True))
     return 0
 
 

@@ -25,6 +25,13 @@ class DirectPayAutopilotWrapperSmokeTests(unittest.TestCase):
             self.assertTrue((out / "settlement_letter_es.txt").is_file())
             self.assertTrue((out / "summary.json").is_file())
             self.assertTrue((out / "MANIFEST.sha256").is_file())
+            receipt = json.loads((out / "audit_receipt.json").read_text(encoding="utf-8"))
+            self.assertTrue(receipt["manifest_verified"])
+            self.assertEqual(len(receipt["manifest_sha256"]), 64)
+            self.assertEqual(receipt["packet_sha256"], json.loads((out / "summary.json").read_text(encoding="utf-8"))["packet_sha256"])
+            ledger = (out / "audit_receipts.jsonl").read_text(encoding="utf-8").strip().splitlines()
+            self.assertEqual(len(ledger), 1)
+            self.assertEqual(json.loads(ledger[0])["case_id"], "C1")
             # manifest should verify (script already does), but confirm format
             manifest = (out / "MANIFEST.sha256").read_text(encoding="utf-8").strip().splitlines()
             self.assertTrue(any(line.endswith("  dispute_packet.json") for line in manifest))
