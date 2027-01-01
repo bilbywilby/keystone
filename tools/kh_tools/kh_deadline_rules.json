@@ -1,0 +1,30 @@
+{
+  "internal_appeal": {
+    "title": "Internal appeal of a health plan denial", "amount": 180, "unit": "days",
+    "start": "date on the denial notice",
+    "applies": "ACA-compliant and most employer plans. Medicare, Medicaid and CHIP differ. The plan notice controls.",
+    "source": "https://www.healthcare.gov/appeal-insurance-company-decision/internal-appeals",
+    "checked": "2027-01-01", "review_by": "2027-07-01"
+  },
+  "pa_external_review": {
+    "title": "Pennsylvania independent external review", "amount": 4, "unit": "months",
+    "start": "date on the Final Adverse Benefit Determination letter",
+    "applies": "Plans under the PA process. Self-funded employer plans use a different process.",
+    "source": "https://www.pa.gov/services/insurance/request-a-review-of-denied-health-insurance-claims",
+    "checked": "2027-01-01", "review_by": "2027-07-01"
+  },
+  "ppdr": {
+    "title": "Patient-provider dispute resolution (uninsured or self-pay)", "amount": 120, "unit": "days",
+    "start": "date on the initial bill", "min_excess": "400.00",
+    "applies": "No insurance used, a good faith estimate exists, and one provider or facility billed at least $400 over its own estimate.",
+    "source": "https://www.cms.gov/initiatives/your-patient-rights/medical-bill-rights/get-help/dispute-medical-bill",
+    "checked": "2027-01-01", "review_by": "2027-07-01"
+  },
+  "financial_assistance": {
+    "title": "Hospital financial assistance application (minimum window)", "amount": 240, "unit": "days",
+    "start": "date of the first billing statement after discharge",
+    "applies": "Tax-exempt hospitals under IRS 501(r). The window can be longer, so ask even after this date.",
+    "source": "https://www.irs.gov/charities-non-profits/billing-and-collections-section-501r6",
+    "checked": "2027-01-01", "review_by": "2027-07-01"
+  }
+}
