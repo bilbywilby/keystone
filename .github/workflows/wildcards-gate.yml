@@ -45,7 +45,7 @@ jobs:
           umask 077
           mkdir -p "${RUNNER_TEMP}/wildcards-artifacts"
           # git checkout does not preserve 0600; gate enforces strict fixture/manifest modes.
-          chmod 0600 MANIFEST.sha256 wildcards/fixtures/*.json 2>/dev/null || true
+          chmod 0600 MANIFEST.sha256 wildcards/fixtures/*.json wildcards/tests/fixtures/*.json 2>/dev/null || true
 
           make wc-snapshot
           python3 scripts/audit_wildcards_gate.py
