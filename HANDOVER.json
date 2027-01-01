@@ -1,44 +1,48 @@
 {
-  "handover_version": "1.1",
-  "generated_at": "2026-12-28",
+  "handover_version": "1.2",
+  "generated_at": "2027-01-01",
   "operator": "bilbywilby",
   "repository": {
     "path": "/data/user/0/ai.antigem/files/home/Keystone Health",
     "remote": "https://github.com/bilbywilby/keystone.git",
     "branch": "master",
     "upstream": "origin/master",
-    "current_commit": "d7d136e"
+    "head_at_generation": "0534191",
+    "note": "HEAD will advance when this handover is committed; use `git rev-parse --short HEAD` for the live commit."
   },
   "current_state": {
-    "manifest_entry_count": 120,
-    "remote_branch_reachable": true,
-    "merged_sources": [
-      "bilbywilby-mini-apps/local-main",
-      "bilbywilby-github/local-main"
-    ]
+    "manifest_sha256_entries": 187,
+    "ci_status": "4fe6fcf addressed the last known Wildcards Gate CI failure (fixture/manifest mode on checkout). Verify latest runs with `gh run list --repo bilbywilby/keystone --limit 6`.",
+    "recent_fixes_2027_01_01": [
+      "fd906c4: scripts/outlier_detector.py guards statistics.quantiles() for <2 data points (fixes Python 3.12 StatisticsError in audit_report/golden/wildcard batch tests).",
+      "fd906c4: scripts/run_direct_pay_autopilot.py uses $TMPDIR/tempfile.gettempdir() fallback instead of hardcoded Android lock path (fixes CI PermissionError).",
+      "a62bd1f: refreshed MANIFEST.sha256 for scripts/run_direct_pay_autopilot.py.",
+      "0534191: wildcards-gate workflow chmods MANIFEST.sha256 and wildcard fixture JSONs to 0600 before gate (git checkout cannot preserve 0600)."
+    ],
+    "canonical_focus": "Keystone Health roadmap: ship bill -> flag -> letter loop (on-device, no account) before 2027-11-01; freeze add-on scope until v1.0 core loop works."
   },
   "known_issues": [
     {
-      "id": "HOOK-001",
-      "priority": "high",
-      "status": "open",
-      "description": "grep: Invalid range end during Git operations.",
-      "suspected_source": "/home/droid/.config/git-hooks",
-      "next_action": "Inspect executable global hooks for malformed bracket expressions."
-    },
-    {
-      "id": "TOOL-001",
+      "id": "CI-UI-001",
       "priority": "medium",
       "status": "open",
-      "description": "repo-ctl may lack the original discovery engine and --plan.",
-      "next_action": "Confirm the intended command set and add tests."
+      "description": "Hosted UI Build, Manifest, and CSP Smoke Test fails when triggered: dist/hosted/assets/triage.*.js uses forbidden inline-handler patterns (.onclick=...).",
+      "evidence": "GitHub Actions run 53115822869 (75ea3d0).",
+      "next_action": "Refactor triage JS to use addEventListener / CSP-safe bindings; rebuild hosted dist; re-run workflow."
     },
     {
-      "id": "RESTORE-001",
+      "id": "DATA-001",
       "priority": "high",
       "status": "open",
-      "description": "No fresh-clone recovery test recorded yet.",
-      "next_action": "git clone origin into a temp dir and run doctor."
+      "description": "Rating-area reports/public files show requested 2027 rates; must be replaced with PID-approved rates before public use.",
+      "next_action": "Update per-carrier rate tables from PID approved rates; mark source URL/date/SHA-256 per record."
+    },
+    {
+      "id": "DOC-001",
+      "priority": "low",
+      "status": "open",
+      "description": "Roadmap/status notes previously referenced non-existent commit 20da9bb; use actual git history/CI runs.",
+      "next_action": "Keep handover/status docs tied to real commit hashes from `git log` / `gh run list`."
     }
   ],
   "destructive_operations": [
@@ -47,7 +51,11 @@
     "rm -rf"
   ],
   "verification_commands": [
-    "git ls-remote --exit-code --heads origin refs/heads/master",
+    "git status --short --branch",
+    "gh run list --repo bilbywilby/keystone --limit 6",
+    "python3 -m unittest discover -s tests -p 'test_*.py'",
+    "python3 -m unittest discover -s wildcards/tests -p 'test_*.py'",
+    "python3 -c \"from wildcards.wc_api import dispatch; print(dispatch('release_bundle_gate', {'root':'.','manifest_path':'MANIFEST.sha256'})['result']['ok'])\"",
     "sha256sum -c MANIFEST.sha256"
   ]
 }

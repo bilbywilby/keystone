@@ -11,6 +11,12 @@ Zero-dependency Python (stdlib-only) toolkit for forensic medical-claim audit wo
 - `scripts/` — verification gate scripts.
 - `.github/workflows/` — read-only CI gate.
 
+## Current status (2027-01-01)
+- **Canonical repo:** `bilbywilby/keystone` (`master`). Handover snapshot: [`HANDOVER.json`](HANDOVER.json).
+- **Focus:** Keystone Health 2027 roadmap — ship the on-device core loop **bill → flag → letter** (no account) before 2027-11-01; freeze add-on scope until that loop works.
+- **CI:** 2027-01-01 fixes landed for the prior red gates (outlier small-sample guard, portable autopilot lock path, manifest refresh, wildcards gate fixture-mode chmod on checkout). Verify live status with `gh run list --repo bilbywilby/keystone --limit 6`.
+- **Known open issues:** Hosted UI CSP smoke fails when triggered (`.onclick=` in `dist/hosted/assets/triage.*.js`); public rate tables still need PID-approved 2027 rates (not requested rates). See `HANDOVER.json`.
+
 ## Architecture / status
 - Full architecture + mermaid + GitHub tracking: [`docs/PROJECT_ARCHITECTURE_STATUS.md`](docs/PROJECT_ARCHITECTURE_STATUS.md)
 - Upgrade/review manifest (all scripts + key files): [`docs/UPGRADE_MANIFEST.md`](docs/UPGRADE_MANIFEST.md)
@@ -27,8 +33,12 @@ python3 Health/src/fixtures_manifest_tool.py verify --json
 # run manifest/validation gate (Termux/POSIX)
 sh scripts/verify_manifest_gate.sh
 
-# run full test suite
+# run Health test suite
 PYTHONPATH="Health:Health/src" python3 -m unittest discover -s Health/tests -p "test_*.py" -v
+
+# run root + wildcards suites (same as CI gates)
+python3 -m unittest discover -s tests -p 'test_*.py'
+python3 -m unittest discover -s wildcards/tests -p 'test_*.py'
 
 # run manifest/leak guard
 python3 -m unittest test_manifest_and_leak_guard -v
