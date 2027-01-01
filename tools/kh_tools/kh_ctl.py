@@ -130,6 +130,16 @@ def _scan_for_unredacted_pii(paths: list[Path]) -> list[dict[str, object]]:
     return findings
 
 
+def cmd_golden_replay(args: argparse.Namespace) -> int:
+    from wildcards.wc10_replay_harness import run_golden_replay
+
+    salt = (args.salt or "0123456789abcdef").encode("utf-8")
+    result = run_golden_replay(salt=salt)
+    ok = all(result.values())
+    _emit({"ok": ok, "action": "golden_replay", "result": result})
+    return 0 if ok else 1
+
+
 def cmd_promote_check(args: argparse.Namespace) -> int:
     from wildcards.release_bundle_gate import verify_manifest_entries
 
@@ -225,6 +235,10 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--scan-path", action="append", default=[], help="File/dir path to scan for unredacted PII patterns (repeatable)")
     p.add_argument("--scan-staged", action="store_true", help="Also scan git staged files for unredacted PII patterns")
     p.set_defaults(func=cmd_promote_check)
+
+    p = sub.add_parser("golden-replay", help="Run WC01-WC10 golden replay harness")
+    p.add_argument("--salt", default="0123456789abcdef")
+    p.set_defaults(func=cmd_golden_replay)
 
     args = ap.parse_args(argv)
     try:
