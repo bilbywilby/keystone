@@ -35,8 +35,13 @@ def main(argv=None):
             score=abs(v-med)/denom
             if score>args.threshold:
                 outliers.append({"index":i,"value":v,"robust_z":round(score,4)})
-        q1,q3 = statistics.quantiles(vals, n=4)[0], statistics.quantiles(vals, n=4)[2]
-        iqr=q3-q1
+        if len(vals) >= 2:
+            qs = statistics.quantiles(vals, n=4)
+            q1,q3 = qs[0], qs[2]
+            iqr = q3-q1
+        else:
+            q1,q3 = vals[0], vals[0]
+            iqr = 0.0
         report={"ok":True,"count":len(vals),"median":med,"mad":madv,"iqr":iqr,"outliers":outliers}
     Path(args.out).write_text(json.dumps(report, indent=2, ensure_ascii=False)+"\n", encoding='utf-8')
     print(json.dumps({"ok":True,"outliers":len(report.get('outliers',[]))}, ensure_ascii=False))

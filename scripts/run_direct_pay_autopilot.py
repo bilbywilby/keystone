@@ -173,7 +173,7 @@ def main(argv: list[str] | None = None) -> int:
         _require_regular_file(Path(args.crosswalk_json), "crosswalk-json")
     out_dir = _require_safe_dir_target(Path(args.out_dir), "out-dir")
 
-    lock_base = Path(os.environ.get("TMPDIR") or "/data/user/0/ai.antigem/files/usr/tmp/opencode")
+    lock_base = Path(os.environ.get("TMPDIR") or tempfile.gettempdir()) / "opencode"
     lock_base.mkdir(parents=True, exist_ok=True)
     lock_file = Path(args.lock_file) if args.lock_file else (lock_base / "keystone_direct_pay_autopilot.lock")
     if lock_file.exists() and lock_file.is_symlink():
