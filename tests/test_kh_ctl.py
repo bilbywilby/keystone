@@ -42,6 +42,26 @@ class KhCtlTests(unittest.TestCase):
         obj = json.loads(r.stdout)
         self.assertFalse(obj["ok"])
 
+    def test_promote_check_fails_closed_on_unredacted_pii(self):
+        with tempfile.TemporaryDirectory() as td:
+            bad = Path(td) / "bad.txt"
+            bad.write_text("ssn 123-45-6789", encoding="utf-8")
+            r = run("promote-check", "--root", ".", "--manifest", "MANIFEST.sha256", "--scan-path", str(bad))
+        self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
+        obj = json.loads(r.stdout)
+        self.assertFalse(obj["ok"])
+        self.assertEqual(obj["result"]["pii_scan"]["findings"][0]["pattern"], "ssn")
+
+    def test_promote_check_passes_clean_scan(self):
+        with tempfile.TemporaryDirectory() as td:
+            ok = Path(td) / "ok.txt"
+            ok.write_text("no sensitive data here", encoding="utf-8")
+            r = run("promote-check", "--root", ".", "--manifest", "MANIFEST.sha256", "--scan-path", str(ok))
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        obj = json.loads(r.stdout)
+        self.assertTrue(obj["ok"])
+        self.assertTrue(obj["result"]["manifest"]["ok"])
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -104,6 +104,82 @@ def cmd_verify_manifest(args: argparse.Namespace) -> int:
     return 0 if res.get("status") == "PASS" else 1
 
 
+def _git_staged_paths(root: str) -> list[str]:
+    import subprocess
+    p = subprocess.run(["git", "diff", "--cached", "--name-only", "--diff-filter=ACMR"], cwd=root, capture_output=True, text=True)
+    if p.returncode != 0:
+        raise ValueError((p.stderr or "git diff --cached failed").strip())
+    return [l.strip() for l in p.stdout.splitlines() if l.strip()]
+
+
+def _scan_for_unredacted_pii(paths: list[Path]) -> list[dict[str, object]]:
+    from wildcards.pii_guard import PII_PATTERNS
+    findings: list[dict[str, object]] = []
+    for path in paths:
+        if not path.exists() or path.is_dir():
+            continue
+        try:
+            text = path.read_text(encoding="utf-8", errors="ignore")
+        except Exception:
+            continue
+        for label, pat in PII_PATTERNS.items():
+            m = pat.search(text)
+            if m:
+                findings.append({"path": str(path), "pattern": label, "sample": "[REDACTED]"})
+                break
+    return findings
+
+
+def cmd_promote_check(args: argparse.Namespace) -> int:
+    from wildcards.release_bundle_gate import verify_manifest_entries
+
+    root = Path(args.root).resolve()
+    manifest = Path(args.manifest)
+    if not manifest.is_absolute():
+        manifest = (root / manifest).resolve()
+    if not manifest.exists():
+        raise ValueError(f"manifest not found: {manifest}")
+
+    manifest_res = verify_manifest_entries(root, manifest)
+
+    attestation: dict[str, object] = {"checked": False, "verified": None}
+    if bool(args.signature) != bool(args.public_key_hex_file):
+        raise ValueError("provide both --signature and --public-key-hex-file, or neither")
+    if args.signature and args.public_key_hex_file:
+        from wildcards.bundle_attest import verify_bundle_signature
+        sig = Path(args.signature).read_text(encoding="utf-8").strip()
+        pub = bytes.fromhex(Path(args.public_key_hex_file).read_text(encoding="utf-8").strip())
+        ok = verify_bundle_signature(manifest.read_text(encoding="utf-8"), sig, pub)
+        attestation = {"checked": True, "verified": ok}
+
+    scan_paths: list[Path] = [Path(p) for p in (args.scan_path or [])]
+    if args.scan_staged:
+        for rel in _git_staged_paths(str(root)):
+            scan_paths.append(root / rel)
+    # dedupe while preserving order
+    seen: set[str] = set()
+    uniq: list[Path] = []
+    for p in scan_paths:
+        rp = str(p)
+        if rp not in seen:
+            seen.add(rp)
+            uniq.append(p)
+    pii_findings = _scan_for_unredacted_pii(uniq) if uniq else []
+
+    ok = bool(manifest_res.get("ok")) and (attestation["verified"] is not False) and len(pii_findings) == 0
+    out = {
+        "ok": ok,
+        "action": "promote_check",
+        "result": {
+            "manifest": manifest_res,
+            "attestation": attestation,
+            "pii_scan": {"checked": len(uniq), "findings": pii_findings},
+        },
+    }
+    _emit(out)
+    return 0 if ok else 1
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -140,6 +216,15 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--ref", default="HEAD")
     p.add_argument("--manifest", default="MANIFEST.sha256")
     p.set_defaults(func=cmd_verify_manifest)
+
+    p = sub.add_parser("promote-check", help="Fail-closed promotion gate (manifest + optional attestation + PII scan)")
+    p.add_argument("--root", default=".")
+    p.add_argument("--manifest", default="MANIFEST.sha256")
+    p.add_argument("--signature", help="Path to signature hex file (requires --public-key-hex-file)")
+    p.add_argument("--public-key-hex-file", help="Path to Ed25519 public key hex file")
+    p.add_argument("--scan-path", action="append", default=[], help="File/dir path to scan for unredacted PII patterns (repeatable)")
+    p.add_argument("--scan-staged", action="store_true", help="Also scan git staged files for unredacted PII patterns")
+    p.set_defaults(func=cmd_promote_check)
 
     args = ap.parse_args(argv)
     try:
