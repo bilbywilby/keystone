@@ -95,6 +95,12 @@ python3 Health/src/validate_audit_json.py --json Health/fixtures/claim_fixtures_
 # Refresh MANIFEST.sha256 after tracked gate/manifest changes
 sh scripts/refresh_manifest.sh
 
+# Fail-closed promotion gate (manifest + optional attestation + PII scan)
+sh scripts/promote_gate.sh --scan-staged
+
+# WC golden replay / baseline CLI
+python3 tools/kh_tools/kh_ctl.py golden-replay
+
 # Run all local checks
 sh scripts/run_all_checks.sh
 ```
