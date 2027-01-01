@@ -1,0 +1,619 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <title>Keystone Health — State & Roadmap</title>
+  <style>
+    :root {
+      --primary:#0b6e6a; --on-primary:#ffffff; --primary-container:#9ef2ec; --on-primary-container:#00201f;
+      --secondary:#4a6361; --secondary-container:#cce8e5; --on-secondary-container:#05201f;
+      --tertiary:#4c5f7c; --tertiary-container:#d4e3ff; --on-tertiary-container:#061c36;
+      --error:#ba1a1a; --error-container:#ffdad6; --on-error-container:#410002;
+      --success:#1f6c3f; --success-container:#d7f0df;
+      --warn:#8a5a00; --warn-container:#ffeed2;
+      --surface:#f6fbfa; --surface-dim:#d7dbda; --surface-bright:#f6fbfa;
+      --surface-container-lowest:#ffffff; --surface-container-low:#f0f5f4; --surface-container:#eaeef0;
+      --surface-container-high:#e4e9e8; --surface-container-highest:#dfe4e3;
+      --on-surface:#161d1d; --on-surface-variant:#3f4948; --outline:#6f7978; --outline-variant:#bec9c7;
+      --shadow:rgba(0,0,0,.12); --radius:20px; --radius-sm:12px; --radius-xs:8px;
+      --font: "Roboto", "Noto Sans", system-ui, -apple-system, sans-serif;
+      --mono: ui-monospace, "SFMono-Regular", Consolas, monospace;
+      --transition: 220ms cubic-bezier(.2,.8,.2,1);
+    }
+    [data-theme="dark"] {
+      --primary:#82d5cf; --on-primary:#003735; --primary-container:#00504d; --on-primary-container:#9ef2ec;
+      --secondary:#b0ccca; --secondary-container:#324b4a; --on-secondary-container:#cce8e5;
+      --tertiary:#b4c8e9; --tertiary-container:#344863; --on-tertiary-container:#d4e3ff;
+      --error:#ffb4ab; --error-container:#93000a; --on-error-container:#ffdad6;
+      --success:#9ad4a9; --success-container:#1f4f33;
+      --warn:#f6c06a; --warn-container:#5a3a00;
+      --surface:#0f1514; --surface-dim:#0f1514; --surface-bright:#353a3a;
+      --surface-container-lowest:#0a0f0f; --surface-container-low:#171d1c; --surface-container:#1b2120;
+      --surface-container-high:#252b2b; --surface-container-highest:#303635;
+      --on-surface:#dfe4e3; --on-surface-variant:#bec9c7; --outline:#889392; --outline-variant:#3f4948;
+      --shadow:rgba(0,0,0,.35);
+    }
+    * { box-sizing: border-box; }
+    html, body { margin:0; padding:0; }
+    body {
+      font-family: var(--font); background: var(--surface); color: var(--on-surface);
+      line-height: 1.45; min-height: 100vh; -webkit-tap-highlight-color: transparent;
+    }
+    button, input { font: inherit; color: inherit; }
+    button { cursor: pointer; border: none; background: none; padding: 0; }
+    .app { max-width: 1120px; margin: 0 auto; padding: 12px 14px 40px; }
+    /* Top bar */
+    .topbar {
+      display:flex; align-items:flex-start; justify-content:space-between; gap:12px;
+      padding: 10px 4px 14px; position: sticky; top: 0; background: color-mix(in srgb, var(--surface) 92%, transparent);
+      backdrop-filter: blur(10px); z-index: 20; border-bottom: 1px solid color-mix(in srgb, var(--outline-variant) 60%, transparent);
+    }
+    .brand { display:flex; gap:12px; align-items:flex-start; min-width:0; }
+    .logo {
+      width:44px; height:44px; border-radius: 14px; background: linear-gradient(135deg, var(--primary), #2aa39b);
+      color: var(--on-primary); display:grid; place-items:center; flex:0 0 auto; box-shadow: 0 2px 8px var(--shadow);
+    }
+    .logo svg { width:24px; height:24px; }
+    .eyebrow { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--primary); }
+    h1 { margin:2px 0 2px; font-size: clamp(22px, 5vw, 30px); line-height:1.15; font-weight: 700; letter-spacing:-.01em; }
+    .subtitle { margin:0; color: var(--on-surface-variant); font-size: 13px; max-width: 720px; }
+    .top-actions { display:flex; gap:8px; align-items:center; flex:0 0 auto; }
+    .icon-btn {
+      width:44px; height:44px; border-radius: 22px; display:grid; place-items:center;
+      background: var(--surface-container-high); color: var(--on-surface-variant); transition: background var(--transition), transform var(--transition);
+    }
+    .icon-btn:hover { background: var(--surface-container-highest); }
+    .icon-btn:active { transform: scale(.96); }
+    .icon-btn:focus-visible, .tab:focus-visible, .chip-btn:focus-visible, .step-check:focus-visible, .filter-chip:focus-visible {
+      outline: 2px solid var(--primary); outline-offset: 2px;
+    }
+    /* Tabs */
+    .tabs {
+      display:flex; gap:8px; padding: 14px 0 10px; overflow-x:auto; scrollbar-width:none;
+    }
+    .tabs::-webkit-scrollbar { display:none; }
+    .tab {
+      min-height:44px; padding: 10px 16px; border-radius: 22px; white-space:nowrap;
+      background: var(--surface-container-low); color: var(--on-surface-variant); font-size: 14px; font-weight: 600;
+      border:1px solid transparent; transition: all var(--transition); display:inline-flex; align-items:center; gap:8px;
+    }
+    .tab:hover { background: var(--surface-container-high); }
+    .tab.active { background: var(--secondary-container); color: var(--on-secondary-container); border-color: color-mix(in srgb, var(--secondary) 20%, transparent); }
+    .tab .count {
+      font-size:11px; min-width:20px; height:20px; padding:0 6px; border-radius:10px; display:inline-grid; place-items:center;
+      background: color-mix(in srgb, var(--primary) 14%, transparent); color: var(--primary);
+    }
+    .tab.active .count { background: var(--primary); color: var(--on-primary); }
+    /* Hero summary */
+    .hero {
+      display:grid; grid-template-columns: 1.4fr 1fr; gap:14px; margin: 8px 0 18px;
+    }
+    .panel {
+      background: var(--surface-container-low); border:1px solid var(--outline-variant); border-radius: var(--radius);
+      padding: 18px; box-shadow: 0 1px 2px var(--shadow);
+    }
+    .panel h2 { margin:0 0 6px; font-size: 18px; font-weight: 700; }
+    .panel p { margin:0; color: var(--on-surface-variant); font-size: 14px; }
+    .hero-main { background: linear-gradient(160deg, var(--primary-container) 0%, var(--surface-container-low) 55%); }
+    [data-theme="dark"] .hero-main { background: linear-gradient(160deg, color-mix(in srgb, var(--primary-container) 70%, #000) 0%, var(--surface-container-low) 60%); }
+    .status-row { display:flex; flex-wrap:wrap; gap:8px; margin-top:14px; }
+    .chip {
+      display:inline-flex; align-items:center; gap:6px; min-height:32px; padding: 6px 12px;
+      border-radius: 8px; font-size: 12px; font-weight: 600; background: var(--surface-container-lowest);
+      color: var(--on-surface-variant); border:1px solid var(--outline-variant);
+    }
+    .chip.good { background: var(--success-container); color: var(--success); border-color: transparent; }
+    .chip.warn { background: var(--warn-container); color: var(--warn); border-color: transparent; }
+    .chip.info { background: var(--tertiary-container); color: var(--tertiary); border-color: transparent; }
+    .dot { width:8px; height:8px; border-radius:50%; background: currentColor; flex:0 0 auto; }
+    .metric-grid { display:grid; grid-template-columns: repeat(2,1fr); gap:10px; }
+    .metric {
+      background: var(--surface-container-lowest); border-radius: 16px; padding: 14px; border:1px solid var(--outline-variant);
+    }
+    .metric .label { font-size: 12px; color: var(--on-surface-variant); margin-bottom:4px; }
+    .metric .value { font-size: 24px; font-weight: 700; color: var(--on-surface); line-height:1.1; }
+    .metric .note { font-size: 11px; color: var(--primary); margin-top:4px; font-weight: 600; }
+    /* Sections */
+    .section { display:none; animation: fade .28s ease-out; }
+    .section.active { display:block; }
+    @keyframes fade { from { opacity:.4; transform: translateY(4px);} to { opacity:1; transform:none;} }
+    .section-head { display:flex; align-items:flex-end; justify-content:space-between; gap:12px; margin: 6px 0 14px; flex-wrap:wrap; }
+    .section-head h2 { margin:0; font-size: 22px; }
+    .section-head p { margin:4px 0 0; color: var(--on-surface-variant); font-size: 14px; max-width: 760px; }
+    /* Cards grid */
+    .grid { display:grid; grid-template-columns: repeat(3, 1fr); gap:14px; }
+    .grid-2 { display:grid; grid-template-columns: repeat(2, 1fr); gap:14px; }
+    .card {
+      background: var(--surface-container-low); border:1px solid var(--outline-variant); border-radius: var(--radius);
+      padding: 16px; display:flex; flex-direction:column; gap:10px; min-width:0;
+      transition: transform var(--transition), box-shadow var(--transition);
+    }
+    .card:hover { transform: translateY(-1px); box-shadow: 0 4px 14px var(--shadow); }
+    .card-head { display:flex; gap:10px; align-items:flex-start; justify-content:space-between; }
+    .card-icon {
+      width:40px; height:40px; border-radius: 12px; display:grid; place-items:center; flex:0 0 auto;
+      background: var(--secondary-container); color: var(--on-secondary-container);
+    }
+    .card-icon.primary { background: var(--primary-container); color: var(--on-primary-container); }
+    .card-icon.tertiary { background: var(--tertiary-container); color: var(--on-tertiary-container); }
+    .card-icon.warn { background: var(--warn-container); color: var(--warn); }
+    .card h3 { margin:0; font-size: 16px; line-height:1.25; }
+    .card p { margin:0; color: var(--on-surface-variant); font-size: 13px; }
+    .meta { font-size: 11px; color: var(--outline); font-family: var(--mono); word-break: break-word; }
+    .tag-row { display:flex; flex-wrap:wrap; gap:6px; margin-top:auto; padding-top:4px; }
+    .tag {
+      font-size: 11px; padding: 5px 9px; border-radius: 999px; background: var(--surface-container-high);
+      color: var(--on-surface-variant); border:1px solid transparent;
+    }
+    .tag.m3 { background: color-mix(in srgb, var(--primary) 12%, transparent); color: var(--primary); font-weight:600; }
+    /* Roadmap */
+    .progress-wrap { background: var(--surface-container-low); border:1px solid var(--outline-variant); border-radius: var(--radius); padding: 16px; margin-bottom: 14px; }
+    .progress-top { display:flex; justify-content:space-between; gap:10px; align-items:center; margin-bottom:10px; flex-wrap:wrap; }
+    .progress-label { font-size: 14px; font-weight: 600; }
+    .progress-pct { font-size: 13px; color: var(--primary); font-weight:700; }
+    .bar { height: 10px; background: var(--surface-container-highest); border-radius: 999px; overflow:hidden; }
+    .bar-fill { height:100%; width:0%; background: linear-gradient(90deg, var(--primary), #4db6ac); border-radius:999px; transition: width .35s ease; }
+    .roadmap-list { display:flex; flex-direction:column; gap:10px; }
+    .step {
+      background: var(--surface-container-low); border:1px solid var(--outline-variant); border-radius: 16px;
+      padding: 14px; display:flex; gap:12px; align-items:flex-start;
+    }
+    .step.done { border-color: color-mix(in srgb, var(--success) 30%, var(--outline-variant)); }
+    .step-check {
+      width:44px; height:44px; border-radius: 14px; border:2px solid var(--outline); background: var(--surface-container-lowest);
+      display:grid; place-items:center; flex:0 0 auto; color: var(--on-primary); transition: all var(--transition);
+    }
+    .step-check[aria-pressed="true"] { background: var(--success); border-color: var(--success); }
+    .step-check:hover { background: var(--surface-container-high); }
+    .step-check[aria-pressed="true"]:hover { background: #1a5e37; }
+    .step-body { flex:1; min-width:0; }
+    .step-top { display:flex; gap:8px; align-items:flex-start; justify-content:space-between; flex-wrap:wrap; }
+    .step-title { margin:0; font-size: 15px; font-weight: 700; }
+    .step-desc { margin:5px 0 0; color: var(--on-surface-variant); font-size: 13px; }
+    .badges { display:flex; gap:6px; flex-wrap:wrap; }
+    .badge {
+      font-size: 10px; font-weight: 700; letter-spacing:.03em; text-transform: uppercase;
+      padding: 5px 8px; border-radius: 6px; background: var(--surface-container-high); color: var(--on-surface-variant);
+    }
+    .badge.next { background: var(--primary-container); color: var(--on-primary-container); }
+    .badge.done { background: var(--success-container); color: var(--success); }
+    .badge.planned { background: var(--tertiary-container); color: var(--on-tertiary-container); }
+    .badge.phase { background: transparent; border:1px solid var(--outline-variant); }
+    .step-details { margin-top:10px; padding-top:10px; border-top:1px dashed var(--outline-variant); display:none; }
+    .step.expanded .step-details { display:block; }
+    .detail-line { font-size: 12px; color: var(--on-surface-variant); margin:4px 0; }
+    .detail-line strong { color: var(--on-surface); }
+    .ghost-btn {
+      min-height:36px; padding: 6px 10px; border-radius: 10px; font-size: 12px; font-weight: 600;
+      color: var(--primary); align-self:flex-start;
+    }
+    .ghost-btn:hover { background: color-mix(in srgb, var(--primary) 8%, transparent); }
+    /* Filters */
+    .filters { display:flex; gap:8px; flex-wrap:wrap; margin: 0 0 14px; }
+    .filter-chip {
+      min-height:40px; padding: 8px 14px; border-radius: 10px; border:1px solid var(--outline-variant);
+      background: var(--surface-container-low); color: var(--on-surface-variant); font-size: 13px; font-weight:600;
+    }
+    .filter-chip.active { background: var(--secondary-container); color: var(--on-secondary-container); border-color: transparent; }
+    /* Callout */
+    .callout {
+      margin-top: 16px; padding: 14px 16px; border-radius: 16px; background: var(--warn-container); color: var(--on-surface);
+      border: 1px solid color-mix(in srgb, var(--warn) 20%, transparent); font-size: 13px;
+    }
+    .callout strong { color: var(--warn); }
+    .callout ul { margin:8px 0 0 18px; padding:0; }
+    .callout li { margin:4px 0; }
+    .footer {
+      margin-top: 22px; padding: 16px 4px; color: var(--on-surface-variant); font-size: 12px;
+      display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; border-top:1px solid var(--outline-variant);
+    }
+    .footer a { color: var(--primary); text-decoration: none; font-weight: 600; }
+    @media (max-width: 900px) { .grid { grid-template-columns: repeat(2, 1fr); } .hero { grid-template-columns: 1fr; } }
+    @media (max-width: 640px) {
+      .app { padding: 10px 12px 28px; }
+      .grid, .grid-2 { grid-template-columns: 1fr; }
+      .metric-grid { grid-template-columns: repeat(2,1fr); }
+      .topbar { align-items:flex-start; }
+      .subtitle { font-size: 12px; }
+      .step { padding: 12px; }
+    }
+    @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+  </style>
+</head>
+<body>
+  <div class="app" id="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3l7 3v5c0 5-3 7.5-7 9-4-1.5-7-4-7-9V6l7-3z"/><path d="M9 12l2 2 4-5"/>
+          </svg>
+        </div>
+        <div>
+          <div class="eyebrow">FOSS • Pennsylvania • Patient-first</div>
+          <h1>Keystone Health</h1>
+          <p class="subtitle">Public information & research audit app for Pennsylvania health insurance patients. Kotlin + Material 3 product direction, backed by a Python forensic audit engine.</p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button class="icon-btn" id="themeToggle" aria-label="Toggle dark mode" title="Toggle theme">
+          <svg id="themeIcon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 12.79A9 9 0 1 1 11.21 3c.2 0 .4 0 .6.02A7 7 0 0 0 21 12.17c0 .21.01.41 0 .62z"/></svg>
+        </button>
+      </div>
+    </header>
+    <nav class="tabs" aria-label="Sections">
+      <button class="tab active" data-tab="overview" aria-selected="true">Overview <span class="count" id="countOverview">0</span></button>
+      <button class="tab" data-tab="roadmap" aria-selected="false">Roadmap <span class="count" id="countRoadmap">10</span></button>
+      <button class="tab" data-tab="addons" aria-selected="false">M3 Add-ons <span class="count" id="countAddons">10</span></button>
+    </nav>
+
+    <section class="hero" aria-label="Project snapshot">
+      <div class="panel hero-main">
+        <h2>Complete project state</h2>
+        <p>Keystone Health is a patient-facing audit workspace for Pennsylvania insurance claims. The core engine is real and test-backed; the product surface is moving toward a Kotlin/Compose Material 3 Android app.</p>
+        <div class="status-row" id="heroChips"></div>
+      </div>
+      <div class="panel">
+        <div class="metric-grid" id="metrics"></div>
+      </div>
+    </section>
+
+    <main>
+      <section class="section active" id="section-overview">
+        <div class="section-head">
+          <div>
+            <h2>What's shipped</h2>
+            <p>Built modules, integrity controls, and recent milestones from the Keystone Health repository (master, clean working tree).</p>
+          </div>
+        </div>
+        <div class="grid" id="shippedGrid"></div>
+
+        <div class="section-head" style="margin-top:22px;">
+          <div>
+            <h2>Trust & integrity guards</h2>
+            <p>Defenses against data dark patterns, ingestion traps, and audit drift. These are product requirements, not optional polish.</p>
+          </div>
+        </div>
+        <div class="grid-2" id="guardsGrid"></div>
+        <div class="callout" role="note">
+          <strong>Evidence labels (keep honest)</strong>
+          <ul>
+            <li><strong>HMAC pseudonymization is not anonymization.</strong> Suppress small groups before publishing any aggregate outcome bundle.</li>
+            <li><strong>A gap above a Medicare rate is a benchmark variance,</strong> not proof of commercial overcharge. Label findings accordingly.</li>
+            <li>This tool organizes facts for review; it is not legal or medical advice.</li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="section" id="section-roadmap">
+        <div class="section-head">
+          <div>
+            <h2>Next 10 steps</h2>
+            <p>A practical roadmap from the current engine to a polished, FOSS, offline-first PA patient audit app. Tap a step to mark it done locally.</p>
+          </div>
+          <button class="ghost-btn" id="resetRoadmap" type="button">Reset local progress</button>
+        </div>
+        <div class="progress-wrap">
+          <div class="progress-top">
+            <div class="progress-label" id="progressLabel">0 of 10 steps marked done</div>
+            <div class="progress-pct" id="progressPct">0%</div>
+          </div>
+          <div class="bar" aria-hidden="true"><div class="bar-fill" id="progressFill"></div></div>
+        </div>
+        <div class="roadmap-list" id="roadmapList"></div>
+      </section>
+
+      <section class="section" id="section-addons">
+        <div class="section-head">
+          <div>
+            <h2>10 Material 3 add-ons</h2>
+            <p>Powerful, patient-friendly features that use Material 3 components intentionally — for clarity, trust, and calm under stressful billing situations.</p>
+          </div>
+        </div>
+        <div class="filters" id="addonFilters"></div>
+        <div class="grid" id="addonsGrid"></div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div><strong>Keystone Health</strong> · Python stdlib engine + offline web app · Kotlin/Compose Material 3 direction · FOSS.</div>
+      <div>Repo: <span style="font-family:var(--mono)">bilbywilby/keystone</span> (master) · Built for PA patients.</div>
+    </footer>
+  </div>
+  <script>
+    const STORAGE_KEY = 'kh_state_roadmap_v1';
+    const state = {
+      metrics: [
+        { label: 'Automated tests', value: '324', note: 'passing (memory log)' },
+        { label: 'Roadmap done', value: '4/14', note: 'Items 5,1,2,3 complete' },
+        { label: 'Engine stack', value: 'Stdlib', note: 'Python 3, zero deps' },
+        { label: 'Privacy posture', value: 'Local', note: 'offline-first, no raw PII' }
+      ],
+      heroChips: [
+        { text: '324 tests passing', cls: 'good' },
+        { text: 'Manifest/leak guard OK', cls: 'good' },
+        { text: 'Clean working tree', cls: 'good' },
+        { text: 'Kotlin + Material 3 direction', cls: 'info' },
+        { text: 'FOSS / GitHub', cls: 'info' },
+        { text: 'Not legal/medical advice', cls: 'warn' }
+      ],
+      shipped: [
+        { icon: 'engine', tone: 'primary', title: 'Forensic audit engine', desc: 'Schema validation, statutory-rule checks, audit math, and claim evaluation in pure Python (stdlib-only).', meta: 'Health/src/ · audit_engine.py · schema.py', tags: ['Python 3', 'Integer cents', 'Deterministic'] },
+        { icon: 'shield', tone: 'primary', title: 'PII-safe intake model', desc: 'HMAC-SHA256 pseudonymization pattern for joinable records; no raw PII in logs/exports. Designed for air-gapped use.', meta: 'PII fields: SSN/DOB/MRN/Member ID/name/address', tags: ['HMAC-SHA256', 'Offline'] },
+        { icon: 'doc', tone: 'tertiary', title: 'Appeal/IDR packet renderer', desc: 'Renders appeal/IDR evidence packets with atomic IO and human-readable validation summaries.', meta: 'Health/src/cli_driver.py · appeal-packet', tags: ['CLI', 'Markdown/JSON'] },
+        { icon: 'check', tone: 'primary', title: 'Manifest & integrity gates', desc: 'Deterministic fixture manifest (sha256 + byte length), MANIFEST.sha256 ledger, leak guard, pre-commit, CI gate.', meta: 'scripts/verify_manifest_gate.sh · CI workflow', tags: ['CI', 'Tamper-evident'] },
+        { icon: 'app', tone: 'tertiary', title: 'Offline web app', desc: 'Browser app for loading claim JSON and explaining results in plain English. No internet needed.', meta: 'app/index.html · triage.html', tags: ['Offline', 'Accessible'] },
+        { icon: 'bolt', tone: 'warn', title: 'Wildcards / direct-pay tools', desc: 'Direct-pay autopilot, packet export CLIs, wc_api integrations, quickstart and real-world examples.', meta: 'keystone_dispute/ · wildcards/ · docs/DIRECT_PAY_QUICKSTART.md', tags: ['CLI', 'Recent commits'] },
+        { icon: 'book', tone: 'tertiary', title: 'Docs, briefings & templates', desc: 'Use cases, quick reference, file guide, architecture status, APA dark-patterns audit, PA briefings, case templates.', meta: 'docs/ · briefings/ · templates/ · examples/', tags: ['PA-focused', 'Evidence-led'] },
+        { icon: 'lab', tone: 'primary', title: 'Fixtures & test suites', desc: 'JSON claim fixtures, contract/determinism/manifest tests, and regression coverage for audit behavior.', meta: 'Health/fixtures/ · Health/tests/ · tests/', tags: ['324 tests', 'Contracts'] },
+        { icon: 'map', tone: 'tertiary', title: 'Completed roadmap items', desc: 'Item 5: citation kill switch. Item 1: deterministic audit receipt. Item 2: time machine. Item 3: GPCI/MPFS coverage map & UnverifiedGpciError.', meta: 'Commits: 6fae1ed · 12178ce · 6e39fec · 90c82d9', tags: ['4 done', 'Pushed'] }
+      ],
+      guards: [
+        { title: 'Baseline poisoning defense', desc: 'Use multi-method consensus (MAD + IQR + percentile) instead of Z-score alone; flag only when methods agree.', tag: 'Statistical integrity' },
+        { title: 'Rationale masking checks', desc: 'Reject vague denial placeholders ("OTHER", "N/A") and flag $0 paid with allowed > 0 but no formal denial code.', tag: 'Rules engine' },
+        { title: 'Replay/idempotency', desc: 'Deterministic SHA-256 hashing + composite-key idempotent inserts prevent duplicate ingestion side effects.', tag: 'Ingestion' },
+        { title: 'Safe parsing & version pinning', desc: 'Linear-time regex patterns (no ReDoS traps), canonical path handling, and rule/benchmark version recorded per audit.', tag: 'Security' }
+      ],
+      roadmap: [
+        { id: 'r4', item: 'Item 4', status: 'next', phase: 'Quality', title: 'Mutation gauntlet', desc: 'Add mutation/property-based tests around audit rules to catch silent logic regressions and boundary slips.', detail: ['Target: rule evaluator, SOL accrual, NSA/501(r) checks, amount math.', 'Acceptance: mutants on critical branches fail CI; no flaky tests.', 'Risk reduced: "passing tests" that miss real defects.'], m3: 'M3 support: test-result cards with tonal status chips.' },
+        { id: 'r6', item: 'Item 6', status: 'next', phase: 'Engine + UX', title: 'Appeal evidence gap list', desc: 'Generate a per-claim "missing evidence" checklist before packet export so patients know exactly what to gather.', detail: ['Inputs: claim record, denial codes, dates, auth fields, EOB lines.', 'Output: prioritized missing items + why each matters.', 'Patient value: fewer incomplete appeals and less back-and-forth.'], m3: 'M3 support: checkbox Lists, Assist chips, progress indicator.' },
+        { id: 'r7', item: 'Item 7', status: 'planned', phase: 'UX', title: 'Deadline radar (.ics)', desc: 'Compute appeal, SOL, and 501(r) moratorium deadlines and export calendar reminders as .ics.', detail: ['Includes: FDCPA/FCEUA timeline, PA SOL accrual, ECA 120/240-day markers.', 'Output: deterministic .ics file; local-only reminders.', 'Guardrail: label dates as calculated from provided records.'], m3: 'M3 support: Date picker, Snackbars, Linear progress countdown.' },
+        { id: 'r8', item: 'Item 8', status: 'planned', phase: 'Integrity', title: 'Signed offline outcome bundles', desc: 'Produce deterministic, signed audit outcome bundles for safe sharing/verification.', detail: ['Suppress small groups; never publish re-identifiable aggregates.', 'HMAC pseudonymization != anonymization (explicit label in bundle).', 'Include manifest hash, rules version, and audit_run_id.'], m3: 'M3 support: export sheet, hash chips, warning banners.' },
+        { id: 'r9', item: 'Item 9', status: 'planned', phase: 'Safety', title: 'Synthetic patient lab', desc: 'Create synthetic PA claim scenarios for demos, QA, and training with zero real PII.', detail: ['Covers: NSA OON emergency, 501(r) ECA, SOL-expired debt, COB/Medicare secondary, missing-info denials.', 'Use deterministic generators for reproducible tests.', 'Benefit: safe public demos and contributor onboarding.'], m3: 'M3 support: Filter chips, sample cards, "Load scenario" FAB.' },
+        { id: 'r10', item: 'Item 10', status: 'planned', phase: 'Trust', title: 'Red-team rebuttal mode', desc: 'Adversarial review mode that stress-tests findings against common insurer rebuttals and missing-citation risks.', detail: ['Checks: citation presence, evidence sufficiency, date/rule-version alignment.', 'Output: "rebuttal risks" with confidence and needed proof.', 'Guardrail: never invent citations; show uncertainty clearly.'], m3: 'M3 support: Alert cards, expandable rationale, severity badges.' },
+        { id: 'r11', item: 'Step 7', status: 'planned', phase: 'Product', title: 'Kotlin Material 3 app shell (FOSS)', desc: 'Build an offline-first Android app (Kotlin/Jetpack Compose, Material 3) that loads audit outputs and guides patients.', detail: ['Architecture: clean modules, local storage, no telemetry by default.', 'FOSS hygiene: reproducible builds, license/NOTICE, GitHub Actions.', 'Accessibility: large type, TalkBack labels, calm error states.'], m3: 'M3 support: Navigation bar/rail, Top app bar, tonal surfaces.' },
+        { id: 'r12', item: 'Step 8', status: 'planned', phase: 'Privacy', title: 'On-device claim intake + PII vault', desc: 'Capture EOB/bill details on-device, pseudonymize PII with HMAC-SHA256, and store encrypted local case data.', detail: ['Inputs: manual form, photo/PDF metadata (no cloud OCR required).', 'PII policy: raw PII never written to logs/exports; salted HMAC for joinability.', 'User control: explicit delete/export actions.'], m3: 'M3 support: Text fields, Bottom sheets, Dialogs, biometric prompt flow.' },
+        { id: 'r13', item: 'Step 9', status: 'planned', phase: 'Integrity', title: 'Signed rule-pack & data-version updates', desc: 'Package MPFS/GPCI/NCCI/PA rule data as signed, versioned artifacts with diffs and pinned provenance.', detail: ['Each audit record stores rules_version + source manifest hash.', 'Updates are opt-in, verified offline, and reversible.', 'UI shows "what changed" before applying.'], m3: 'M3 support: List detail, Badges, Side sheet diff, Confirm dialog.' },
+        { id: 'r14', item: 'Step 10', status: 'planned', phase: 'Distribution', title: 'Public audit report & F-Droid release', desc: 'Ship deterministic public-report export, verification instructions, and a reproducible FOSS release pipeline.', detail: ['Exports: plain-English summary + evidence packet + hash receipt.', 'Release: signed APK, F-Droid metadata, changelog, privacy policy.', 'Community: issue templates for PA-specific rule evidence.'], m3: 'M3 support: Share sheet, Tabs, Print/Export actions, Snackbar confirmations.' }
+      ],
+      addons: [
+        { id:'a1', category:'Intake', icon:'inbox', title:'Evidence Inbox', value:'Keeps EOBs, bills, denial letters, and notes organized so nothing gets lost during a dispute.', m3:['Navigation drawer','Lists','Badges','FAB','Swipe actions'], note:'Use a persistent drawer on wide screens and modal drawer on phone. Badge counts show "needs review" items; FAB adds a document or note.' },
+        { id:'a2', category:'Audit', icon:'timeline', title:'Claim Audit Timeline', value:'Shows the claim lifecycle in order — service date, EOB, denial, appeal, deadline — so patients see what happened and what is next.', m3:['Carousel/cards','Date picker','Assist chips','Linear progress'], note:'Cards use tonal surfaces per event type; chips label statutes (NSA, 501(r), FDCPA/FCEUA). Progress shows deadline proximity, not urgency panic.' },
+        { id:'a3', category:'Audit', icon:'alert', title:'Statute Violation Cards', value:'Turns dense findings into clear, evidence-linked cards with severity and the exact rule that triggered.', m3:['Elevated cards','Color roles','Expandable sections','Icon buttons'], note:'Use error/warn/neutral color roles consistently. Expansion reveals citation, evidence, and "what this means" in plain English.' },
+        { id:'a4', category:'Action', icon:'build', title:'Guided Dispute Builder', value:'Walks patients through building an appeal/IDR packet step by step, using the facts they already have.', m3:['Segmented buttons','Filled text fields','Bottom sheet','Stepper layout'], note:'Segmented buttons choose track (provider/payer/collector). Bottom sheet offers templates; inline validation prevents missing required fields.' },
+        { id:'a5', category:'Action', icon:'clock', title:'Deadline Radar', value:'Makes time limits visible (appeal windows, SOL, 501(r) moratorium) with calm, local reminders.', m3:['Date picker','Snackbars','Progress indicators','Chips'], note:'Show "calculated from your dates" label. Export .ics locally. Snackbar confirms save; no background telemetry required.' },
+        { id:'a6', category:'Audit', icon:'chart', title:'Cost Variance Explorer', value:'Compares billed/allowed/paid amounts and highlights benchmark variance with honest labeling.', m3:['Search bar','Filter chips','Bottom sheet','Tonal cards'], note:'Filter by claim, code, provider, date. Bottom sheet holds advanced filters. Labels read "benchmark variance," not "overcharge proven."' },
+        { id:'a7', category:'Privacy', icon:'vault', title:'Case Vault', value:'A local, encrypted-feeling case workspace where patients control what is stored, exported, or deleted.', m3:['Top app bar','Checkbox lists','FAB','Dialogs'], note:'Contextual action mode for multi-select export/delete. Confirmation dialogs for destructive actions. No raw PII in exports by default.' },
+        { id:'a8', category:'Accessibility', icon:'plain', title:'Plain-English Summary Sheet', value:'Explains findings in simple language for patients and caregivers, including "what to do next."', m3:['Modal bottom sheet','Typography scale','Assist chips','Icon actions'], note:'Use M3 type scale (headline/title/body) for readability. Optional read-aloud action; keep text short, factual, and printable.' },
+        { id:'a9', category:'Action', icon:'packet', title:'Appeal Packet Preview', value:'Previews the full packet before export so users can verify evidence, citations, and missing items.', m3:['Tabs','Side sheet','Icon buttons','List detail'], note:'Tabs: Summary / Evidence / Citations. Side sheet shows metadata on wide screens. Share/print actions produce deterministic exports.' },
+        { id:'a10', category:'Trust', icon:'trust', title:'Trust & Integrity Dashboard', value:'Shows how the audit was computed: rule versions, manifest hashes, guards triggered, and data-quality warnings.', m3:['Badges','Tooltips/supporting text','Progress indicators','Cards'], note:'Expose audit_run_id, rules_version, hash status, and guard results. Tooltips explain MAD/IQR/idempotency in plain language.' }
+      ]
+    };
+
+    const icons = {
+      engine:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M9 9h6v6H9z"/></svg>',
+      shield:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l7 3v5c0 5-3 7.5-7 9-4-1.5-7-4-7-9V6l7-3z"/><path d="M9 12l2 2 4-5"/></svg>',
+      doc:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H7a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7z"/><path d="M14 2v5h5M9 13h6M9 17h6"/></svg>',
+      check:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 11l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg>',
+      app:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>',
+      bolt:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M13 2 4 14h7l-1 8 10-12h-7z"/></svg>',
+      book:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>',
+      lab:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 3h6M10 9V3h4v6l4.5 7.8A2 2 0 0 1 16.8 20H7.2a2 2 0 0 1-1.7-3.2L10 9z"/></svg>',
+      map:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/></svg>',
+      inbox:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22 13V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v7l4 5h3l1 2h4l1-2h3z"/><path d="M6 10h12"/></svg>',
+      timeline:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="6" cy="6" r="2"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="12" r="2"/><path d="M8 7l8 4M8 17l8-4"/></svg>',
+      alert:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l9 16H3l9-16z"/><path d="M12 9v4M12 16h.01"/></svg>',
+      build:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14.7 6.3a4 4 0 0 0-5.66 5.66L3 18l3 3 6.04-6.04a4 4 0 0 0 5.66-5.66l-3 3-2.7-2.7z"/></svg>',
+      clock:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>',
+      chart:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 3v18h18"/><path d="M7 16l4-6 4 3 4-8"/></svg>',
+      vault:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M12 14.5V17"/></svg>',
+      plain:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 9h8M8 13h5"/></svg>',
+      packet:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>',
+      trust:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2l7 3v5c0 5-3 7.5-7 9-4-1.5-7-4-7-9V5z"/><path d="M9 12h6M9 9h6"/></svg>'
+    };
+    function loadPrefs() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch { return {}; }
+    }
+    function savePrefs(p) {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(p)); } catch {}
+    }
+    const prefs = loadPrefs();
+    if (!prefs.done) prefs.done = {};
+    if (!prefs.tab) prefs.tab = 'overview';
+    if (!prefs.theme) {
+      prefs.theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    }
+    if (!prefs.addonFilter) prefs.addonFilter = 'All';
+
+    function applyTheme() {
+      document.documentElement.setAttribute('data-theme', prefs.theme === 'dark' ? 'dark' : 'light');
+      const icon = document.getElementById('themeIcon');
+      icon.innerHTML = prefs.theme === 'dark'
+        ? '<circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M4.22 4.22l1.77 1.77M17.01 17.01l1.77 1.77M2 12h2.5M19.5 12H22M4.22 19.78l1.77-1.77M17.01 6.99l1.77-1.77"/>'
+        : '<path d="M21 12.79A9 9 0 1 1 11.21 3c.2 0 .4 0 .6.02A7 7 0 0 0 21 12.17c0 .21.01.41 0 .62z"/>';
+      document.getElementById('themeToggle').setAttribute('aria-label', prefs.theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode');
+    }
+
+    function esc(s) {
+      return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    }
+
+    function renderHero() {
+      document.getElementById('heroChips').innerHTML = state.heroChips.map(c =>
+        `<span class="chip ${esc(c.cls)}"><span class="dot"></span>${esc(c.text)}</span>`
+      ).join('');
+      document.getElementById('metrics').innerHTML = state.metrics.map(m => `
+        <div class="metric">
+          <div class="label">${esc(m.label)}</div>
+          <div class="value">${esc(m.value)}</div>
+          <div class="note">${esc(m.note)}</div>
+        </div>`).join('');
+    }
+
+    function renderShipped() {
+      document.getElementById('shippedGrid').innerHTML = state.shipped.map(item => `
+        <article class="card">
+          <div class="card-head">
+            <div class="card-icon ${esc(item.tone)}">${icons[item.icon] || icons.doc}</div>
+          </div>
+          <div>
+            <h3>${esc(item.title)}</h3>
+            <p>${esc(item.desc)}</p>
+          </div>
+          <div class="meta">${esc(item.meta)}</div>
+          <div class="tag-row">${item.tags.map(t => `<span class="tag">${esc(t)}</span>`).join('')}</div>
+        </article>`).join('');
+      document.getElementById('countOverview').textContent = state.shipped.length;
+    }
+
+    function renderGuards() {
+      document.getElementById('guardsGrid').innerHTML = state.guards.map(g => `
+        <article class="card">
+          <div class="card-head">
+            <div class="card-icon primary">${icons.shield}</div>
+            <span class="badge phase">${esc(g.tag)}</span>
+          </div>
+          <div>
+            <h3>${esc(g.title)}</h3>
+            <p>${esc(g.desc)}</p>
+          </div>
+        </article>`).join('');
+    }
+    function renderRoadmap() {
+      const list = document.getElementById('roadmapList');
+      list.innerHTML = state.roadmap.map((s, idx) => {
+        const done = !!prefs.done[s.id];
+        const expanded = !!prefs['exp_' + s.id];
+        const statusClass = done ? 'done' : s.status;
+        const statusLabel = done ? 'Done (local)' : (s.status === 'next' ? 'Next' : 'Planned');
+        return `
+          <article class="step ${done ? 'done' : ''} ${expanded ? 'expanded' : ''}" id="step-${esc(s.id)}">
+            <button class="step-check" data-toggle="${esc(s.id)}" aria-pressed="${done ? 'true' : 'false'}" aria-label="Mark ${esc(s.title)} as ${done ? 'not done' : 'done'}">
+              ${done ? '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>' : '<span style="font-size:12px;font-weight:700;color:var(--on-surface-variant)">' + (idx + 1) + '</span>'}
+            </button>
+            <div class="step-body">
+              <div class="step-top">
+                <div>
+                  <h3 class="step-title">${esc(s.item)} — ${esc(s.title)}</h3>
+                  <p class="step-desc">${esc(s.desc)}</p>
+                </div>
+                <div class="badges">
+                  <span class="badge ${esc(statusClass)}">${esc(statusLabel)}</span>
+                  <span class="badge phase">${esc(s.phase)}</span>
+                </div>
+              </div>
+              <button class="ghost-btn" data-expand="${esc(s.id)}" aria-expanded="${expanded ? 'true' : 'false'}" aria-controls="details-${esc(s.id)}">
+                ${expanded ? 'Hide details' : 'Show details'}
+              </button>
+              <div class="step-details" id="details-${esc(s.id)}">
+                ${s.detail.map(d => `<div class="detail-line">• ${esc(d)}</div>`).join('')}
+                <div class="detail-line"><strong>Material 3 note:</strong> ${esc(s.m3)}</div>
+              </div>
+            </div>
+          </article>`;
+      }).join('');
+
+      list.querySelectorAll('[data-toggle]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-toggle');
+          prefs.done[id] = !prefs.done[id];
+          savePrefs(prefs);
+          renderRoadmap();
+          updateProgress();
+        });
+      });
+      list.querySelectorAll('[data-expand]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-expand');
+          prefs['exp_' + id] = !prefs['exp_' + id];
+          savePrefs(prefs);
+          renderRoadmap();
+        });
+      });
+    }
+
+    function updateProgress() {
+      const total = state.roadmap.length;
+      const done = state.roadmap.filter(s => prefs.done[s.id]).length;
+      const pct = total ? Math.round((done / total) * 100) : 0;
+      document.getElementById('progressLabel').textContent = `${done} of ${total} steps marked done`;
+      document.getElementById('progressPct').textContent = pct + '%';
+      document.getElementById('progressFill').style.width = pct + '%';
+      document.getElementById('countRoadmap').textContent = total;
+    }
+
+    function renderAddonFilters() {
+      const cats = ['All', ...Array.from(new Set(state.addons.map(a => a.category)))];
+      const wrap = document.getElementById('addonFilters');
+      wrap.innerHTML = cats.map(c => `
+        <button class="filter-chip ${prefs.addonFilter === c ? 'active' : ''}" data-filter="${esc(c)}" aria-pressed="${prefs.addonFilter === c ? 'true' : 'false'}">${esc(c)}</button>
+      `).join('');
+      wrap.querySelectorAll('[data-filter]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          prefs.addonFilter = btn.getAttribute('data-filter');
+          savePrefs(prefs);
+          renderAddonFilters();
+          renderAddons();
+        });
+      });
+    }
+
+    function renderAddons() {
+      const filter = prefs.addonFilter || 'All';
+      const items = state.addons.filter(a => filter === 'All' || a.category === filter);
+      document.getElementById('addonsGrid').innerHTML = items.map(a => `
+        <article class="card">
+          <div class="card-head">
+            <div class="card-icon tertiary">${icons[a.icon] || icons.app}</div>
+            <span class="badge phase">${esc(a.category)}</span>
+          </div>
+          <div>
+            <h3>${esc(a.title)}</h3>
+            <p>${esc(a.value)}</p>
+          </div>
+          <div>
+            <div class="meta" style="margin-bottom:6px;color:var(--on-surface);font-weight:600;font-family:var(--font);font-size:12px;">Material 3 components</div>
+            <div class="tag-row" style="margin-top:0;padding-top:0;">
+              ${a.m3.map(m => `<span class="tag m3">${esc(m)}</span>`).join('')}
+            </div>
+          </div>
+          <p style="font-size:12px;color:var(--on-surface-variant);border-top:1px dashed var(--outline-variant);padding-top:10px;margin-top:auto;"><strong style="color:var(--on-surface);">Implementation note:</strong> ${esc(a.note)}</p>
+        </article>`).join('');
+      document.getElementById('countAddons').textContent = state.addons.length;
+    }
+    function showTab(tab) {
+      prefs.tab = tab;
+      savePrefs(prefs);
+      document.querySelectorAll('.tab').forEach(t => {
+        const active = t.getAttribute('data-tab') === tab;
+        t.classList.toggle('active', active);
+        t.setAttribute('aria-selected', active ? 'true' : 'false');
+      });
+      document.querySelectorAll('.section').forEach(s => s.classList.toggle('active', s.id === 'section-' + tab));
+    }
+
+    function init() {
+      applyTheme();
+      renderHero();
+      renderShipped();
+      renderGuards();
+      renderRoadmap();
+      updateProgress();
+      renderAddonFilters();
+      renderAddons();
+      showTab(['overview','roadmap','addons'].includes(prefs.tab) ? prefs.tab : 'overview');
+
+      document.querySelectorAll('.tab').forEach(t => {
+        t.addEventListener('click', () => showTab(t.getAttribute('data-tab')));
+      });
+      document.getElementById('themeToggle').addEventListener('click', () => {
+        prefs.theme = prefs.theme === 'dark' ? 'light' : 'dark';
+        savePrefs(prefs);
+        applyTheme();
+      });
+      document.getElementById('resetRoadmap').addEventListener('click', () => {
+        prefs.done = {};
+        Object.keys(prefs).forEach(k => { if (k.startsWith('exp_')) delete prefs[k]; });
+        savePrefs(prefs);
+        renderRoadmap();
+        updateProgress();
+      });
+    }
+
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+    else init();
+  </script>
+</body>
+</html>
